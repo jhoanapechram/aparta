@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { db } from "./db";
+import { db, transaction } from "./db";
 import { config } from "./config";
 import { lotChanged as eventChanged } from "./events";
 import { round2 } from "./format";
@@ -141,7 +141,7 @@ export async function join(eventId: string, input: { name: string; phone: string
   if (!name) throw new DomainError("invalid", "Escribe tu nombre");
   if (!/^\d{10}$/.test(phone)) throw new DomainError("invalid", "El celular debe tener 10 dígitos");
 
-  const decide = db().transaction(() => {
+  const decide = transaction(() => {
     const ev = getEvent(eventId);
     if (!ev) throw new DomainError("not_found", "Evento no encontrado", 404);
     if (ev.status !== "abierto") throw new DomainError("closed", "Las inscripciones están cerradas", 409);
@@ -218,7 +218,7 @@ async function issueCharges(holdId: number): Promise<boolean> {
  * Cada promovido recibe su propio apartado y su cobro CoDi.
  */
 export function promoteNext(eventId: string): number[] {
-  const promote = db().transaction(() => {
+  const promote = transaction(() => {
     const ev = getEvent(eventId);
     if (!ev || ev.status !== "abierto") return [] as number[];
     const created: number[] = [];
@@ -263,7 +263,7 @@ export function leaveWaitlist(id: number) {
 
 /** Asistente que ya pagó por fuera (efectivo, transferencia previa). No cuenta como ingreso CoDi. */
 export function addManual(eventId: string, name: string) {
-  const tx = db().transaction(() => {
+  const tx = transaction(() => {
     const ev = getEvent(eventId);
     if (!ev) throw new DomainError("not_found", "Evento no encontrado", 404);
     if (activeCount(eventId) >= ev.capacity) throw new DomainError("full", "El cupo está lleno", 409);
@@ -310,7 +310,7 @@ export type IncomingPayment = {
  * - Sin lugar, monto menor o doble pago → "huérfano": aparece en el panel para devolver por SPEI.
  */
 export function applyPayment(p: IncomingPayment) {
-  const tx = db().transaction(() => {
+  const tx = transaction(() => {
     const seen = db().prepare(`SELECT outcome FROM payments WHERE transaction_id = ?`).get(p.transactionId) as { outcome: string } | undefined;
     if (seen) return { outcome: seen.outcome, duplicate: true, eventId: null as string | null };
 
@@ -379,7 +379,7 @@ export function sweepExpired(now = Date.now()) {
   const rows = db().prepare(`SELECT id, event_id FROM holds WHERE status = 'pendiente' AND expires_at <= ?`).all(now) as { id: number; event_id: string }[];
   if (!rows.length) return 0;
   const upd = db().prepare(`UPDATE holds SET status = 'expirado' WHERE id = ? AND status = 'pendiente'`);
-  db().transaction(() => rows.forEach((r) => upd.run(r.id)))();
+  transaction(() => rows.forEach((r) => upd.run(r.id)))();
   for (const eventId of new Set(rows.map((r) => r.event_id))) {
     eventChanged(eventId);
     promoteNext(eventId); // ← la cascada

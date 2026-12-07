@@ -8,11 +8,16 @@ que recibe su cobro CoDi en el celular. Nadie toca nada.
 
 Proyecto para Hackatón México 2026 (CoDi + API de Pey).
 
+## Requisitos
+
+- **Node.js 22.13 o más reciente** (probado en 22 y 24). La base de datos usa el SQLite que ya trae Node: no hay nada que compilar.
+- En Windows, **no pongas el proyecto dentro de OneDrive** (por ejemplo, Escritorio sincronizado): OneDrive bloquea archivos de `node_modules` y `npm install` falla con `EPERM`. Usa algo como `C:\dev\aparta`.
+
 ## Arranque rápido (modo simulado, sin Pey)
 
 ```bash
 npm install
-cp .env.example .env.local      # PEY_MOCK=1 por defecto
+cp .env.example .env.local      # PEY_MOCK=1 por defecto (en PowerShell: copy .env.example .env.local)
 npm run dev                      # http://localhost:3000
 ```
 
@@ -107,4 +112,4 @@ Build `npm run build`, start `npm start`. **Una sola instancia.**
 
 ## Componentes de terceros (para la declaración de la entrega)
 
-Next.js, React, Tailwind CSS, better-sqlite3, standardwebhooks, qrcode. El código de la aplicación se escribió durante el periodo del hackatón.
+Next.js, React, Tailwind CSS, Archivo (fuente, OFL), standardwebhooks, qrcode. Base de datos: SQLite integrado en Node. El código de la aplicación se escribió durante el periodo del hackatón.

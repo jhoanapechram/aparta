@@ -1,19 +1,27 @@
-import Database from "better-sqlite3";
+import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
 import { config } from "./config";
 
-// Un solo proceso, un solo archivo SQLite: las transacciones son síncronas,
-// así que dos personas nunca pueden quedarse con el mismo lugar.
-const globalForDb = globalThis as unknown as { __apartaDb?: Database.Database };
+// SQLite integrado en Node (node:sqlite, Node ≥ 22.13): sin módulos nativos que compilar.
+// Un solo proceso y transacciones síncronas: dos personas nunca se quedan con el mismo lugar.
 
-function open(): Database.Database {
+type Params = unknown[];
+type Stmt = {
+  get: (...p: Params) => any;
+  all: (...p: Params) => any[];
+  run: (...p: Params) => { changes: number; lastInsertRowid: number };
+};
+export type Db = { prepare: (sql: string) => Stmt; exec: (sql: string) => void };
+
+const g = globalThis as unknown as { __apartaDb?: Db; __apartaTxDepth?: number };
+
+function open(): Db {
   const file = path.resolve(config.databasePath);
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  const db = new Database(file);
-  db.pragma("journal_mode = WAL");
-  db.pragma("foreign_keys = ON");
-  db.exec(`
+  const raw = new DatabaseSync(file);
+  raw.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 3000;");
+  raw.exec(`
     CREATE TABLE IF NOT EXISTS events (
       id            TEXT PRIMARY KEY,
       name          TEXT NOT NULL,
@@ -25,7 +33,7 @@ function open(): Database.Database {
       created_at    INTEGER NOT NULL
     );
 
-    -- Lista de espera: se atiende en orden de llegada (id ascendente).
+    -- Fila de espera: se atiende en orden de llegada (id ascendente).
     CREATE TABLE IF NOT EXISTS waitlist (
       id          INTEGER PRIMARY KEY AUTOINCREMENT,
       event_id    TEXT NOT NULL REFERENCES events(id),
@@ -85,10 +93,43 @@ function open(): Database.Database {
       raw          TEXT
     );
   `);
-  return db;
+  return {
+    exec: (sql) => raw.exec(sql),
+    prepare: (sql) => {
+      const s = raw.prepare(sql);
+      return {
+        get: (...p) => s.get(...(p as never[])),
+        all: (...p) => s.all(...(p as never[])),
+        run: (...p) => {
+          const r = s.run(...(p as never[]));
+          return { changes: Number(r.changes), lastInsertRowid: Number(r.lastInsertRowid) };
+        },
+      };
+    },
+  };
 }
 
-export function db(): Database.Database {
-  if (!globalForDb.__apartaDb) globalForDb.__apartaDb = open();
-  return globalForDb.__apartaDb;
+export function db(): Db {
+  if (!g.__apartaDb) g.__apartaDb = open();
+  return g.__apartaDb;
+}
+
+/** Envuelve fn en una transacción (BEGIN IMMEDIATE … COMMIT). Las anidadas se unen a la exterior. */
+export function transaction<T>(fn: () => T): () => T {
+  return () => {
+    const depth = g.__apartaTxDepth ?? 0;
+    if (depth > 0) return fn();
+    db().exec("BEGIN IMMEDIATE");
+    g.__apartaTxDepth = 1;
+    try {
+      const r = fn();
+      db().exec("COMMIT");
+      return r;
+    } catch (e) {
+      db().exec("ROLLBACK");
+      throw e;
+    } finally {
+      g.__apartaTxDepth = 0;
+    }
+  };
 }
