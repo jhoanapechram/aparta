@@ -1,0 +1,164 @@
+"use client";
+import { use, useEffect, useRef, useState } from "react";
+import { useEventStream } from "@/lib/useEventStream";
+import type { EventSnapshot } from "@/lib/aparta";
+import { clock, mxn } from "@/lib/format";
+
+type Note = { id: number; text: string; tone: "ok" | "free" | "move" };
+
+// Pantalla grande del evento: el tablero de "¿Quién sigue?".
+export default function Pantalla({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const { snap, now, connected } = useEventStream(id);
+  const [origin, setOrigin] = useState("");
+  const [notes, setNotes] = useState<Note[]>([]);
+  const prev = useRef<EventSnapshot | null>(null);
+
+  useEffect(() => setOrigin(window.location.origin), []);
+
+  // Narrar los cambios comparando la foto anterior con la nueva.
+  useEffect(() => {
+    if (!snap) return;
+    const before = new Map((prev.current?.holds ?? []).map((h) => [h.id, h.status]));
+    const fresh: Note[] = [];
+    if (prev.current) {
+      for (const h of snap.holds) {
+        const was = before.get(h.id);
+        if (was === h.status) continue;
+        if (h.status === "pagado" && h.source !== "manual") fresh.push({ id: Math.random(), text: `${h.name} pagó y su lugar quedó confirmado`, tone: "ok" });
+        if (h.status === "expirado") fresh.push({ id: Math.random(), text: `${h.name} no pagó a tiempo. Su lugar se libera`, tone: "free" });
+        if (h.status === "cancelado") fresh.push({ id: Math.random(), text: `${h.name} cedió su lugar`, tone: "free" });
+        if (!was && h.source === "cascada") fresh.push({ id: Math.random(), text: `Sigue ${h.name}: le llegó el cobro a su celular`, tone: "move" });
+      }
+    }
+    prev.current = snap;
+    if (fresh.length) {
+      setNotes((n) => [...n, ...fresh].slice(-2));
+      fresh.forEach((f) => setTimeout(() => setNotes((n) => n.filter((x) => x.id !== f.id)), 5500));
+    }
+  }, [snap]);
+
+  if (!snap) return <div className="grid min-h-dvh place-items-center text-papel/70">Cargando el tablero…</div>;
+  const { event } = snap;
+  const joinUrl = `${origin}/e/${event.id}`;
+
+  return (
+    <main className="grid min-h-dvh grid-cols-1 gap-10 p-8 lg:grid-cols-[1fr_360px] lg:p-12">
+      <section className="flex min-w-0 flex-col">
+        <header>
+          <p className="cond text-2xl text-boleto">Aparta</p>
+          <h1 className="cond mt-2 text-6xl lg:text-7xl">{event.name}</h1>
+          <p className="mt-3 text-xl text-papel/80">
+            {event.description}, {mxn(event.price)} por lugar
+          </p>
+        </header>
+
+        <ol className="mt-10 grid grid-cols-1 gap-5 xl:grid-cols-2" aria-label="Lugares">
+          {snap.seats.map((s, i) => (
+            <li key={"holdId" in s ? `h${s.holdId}` : `f${i}`}>
+              <Seat n={i + 1} seat={s} now={now} />
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-6 flex min-h-[120px] flex-col items-start gap-2" aria-live="polite">
+          {notes.map((n) => (
+            <p
+              key={n.id}
+              className={`animate-pop rounded-xl px-6 py-3 text-2xl font-bold ${
+                n.tone === "ok" ? "bg-sello text-papel" : n.tone === "free" ? "bg-boleto text-tinta" : "bg-papel text-tinta"
+              }`}
+            >
+              {n.text}
+            </p>
+          ))}
+        </div>
+
+        <p className="mt-auto pt-6 text-2xl text-papel/85">
+          La fila ya recuperó{" "}
+          <span key={snap.stats.recovered} className="cond animate-pop inline-block align-baseline text-5xl text-boleto">
+            {mxn(snap.stats.recovered)}
+          </span>{" "}
+          de lugares que se iban a quedar vacíos
+        </p>
+      </section>
+
+      <aside className="flex flex-col gap-8">
+        <div>
+          <h2 className="cond text-5xl">¿Quién sigue?</h2>
+          <ol className="mt-5 space-y-3" aria-label="Fila de espera">
+            {snap.waitlist.length === 0 && <li className="text-lg text-papel/60">Nadie en la fila por ahora.</li>}
+            {snap.waitlist.map((w) => (
+              <li key={w.id} className="ticket animate-pop flex h-16 items-center" style={{ ["--cut" as string]: "56px", ["--notch" as string]: "8px" }}>
+                <span className="cond grid w-14 place-items-center text-3xl">{w.position}</span>
+                <span className="truncate pl-5 pr-4 text-xl font-semibold">{w.name}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="ticket-v mt-auto p-6 text-center" style={{ ["--cuty" as string]: "78%" }}>
+          <p className="cond text-3xl">Toma tu lugar</p>
+          {origin && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={`/api/qr?text=${encodeURIComponent(joinUrl)}`} alt="Código QR para apartar un lugar" className="mx-auto mt-3 w-52" />
+          )}
+          <p className="mt-8 text-sm text-tinta-soft">Pagas con CoDi desde la app de tu banco</p>
+        </div>
+        {!connected && <p className="text-sm text-boleto">Reconectando con el servidor…</p>}
+      </aside>
+
+    </main>
+  );
+}
+
+function Seat({ n, seat, now }: { n: number; seat: EventSnapshot["seats"][number]; now: number }) {
+  const stub = (
+    <div className="grid w-[78px] shrink-0 place-items-center">
+      <span className="cond text-5xl">{n}</span>
+    </div>
+  );
+
+  if (seat.state === "libre")
+    return (
+      <div className="ticket ticket--free flex h-32 items-center">
+        {stub}
+        <p className="pl-6 text-2xl">Libre</p>
+      </div>
+    );
+
+  if (seat.state === "pagado")
+    return (
+      <div className="ticket flex h-32 items-center overflow-hidden">
+        {stub}
+        <div className="min-w-0 flex-1 pl-6">
+          <p className="cond truncate text-4xl">{seat.name}</p>
+          <p className="mt-1 text-base text-tinta-soft">{seat.source === "cascada" ? "Llegó desde la fila" : seat.source === "manual" ? "Pagó antes" : "Confirmado"}</p>
+        </div>
+        {seat.source !== "manual" && (
+          <span className="sello sello--in mr-6 text-3xl" role="img" aria-label="Pagado">
+            PAGADO
+          </span>
+        )}
+      </div>
+    );
+
+  const total = seat.expiresAt - seat.createdAt;
+  const left = Math.max(0, seat.expiresAt - now);
+  const pct = total > 0 ? (left / total) * 100 : 0;
+  return (
+    <div className={`ticket ticket--pending flex h-32 items-center ${seat.source === "cascada" ? "from-queue" : ""}`}>
+      {stub}
+      <div className="min-w-0 flex-1 px-6">
+        <div className="flex items-baseline justify-between gap-4">
+          <p className="cond truncate text-4xl">{seat.name}</p>
+          <p className="cond text-4xl tabular-nums">{clock(left)}</p>
+        </div>
+        <p className="mt-1 text-base">{seat.source === "cascada" ? "Viene de la fila. Pagando…" : "Pagando…"}</p>
+        <div className="drain mt-2">
+          <span style={{ width: `${pct}%` }} />
+        </div>
+      </div>
+    </div>
+  );
+}

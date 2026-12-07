@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+/*
+  Aparta · "¿Quién sigue?"
+  Cada lugar es un boleto de turno. Pagar = recibir el sello.
+  Azul Talavera de fondo, papel blanco, amarillo de boleto pendiente, tinta verde de sello.
+*/
+@theme {
+  --color-talavera: #1c3faa;
+  --color-talavera-deep: #132c7a;
+  --color-talavera-soft: #2b52c9;
+  --color-papel: #fffefa;
+  --color-papel-line: #dcdad2;
+  --color-tinta: #14182b;
+  --color-tinta-soft: #545a72;
+  --color-boleto: #ffd447;
+  --color-boleto-deep: #e9b800;
+  --color-sello: #0b7a4b;
+  --color-aviso: #c8332b;
+
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  background: var(--color-talavera);
+  color: var(--color-papel);
+  font-family: var(--font-sans);
+}
+
+/* Condensada y pesada: números, títulos, el sello. */
+.cond {
+  font-stretch: 62%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+}
+.wide {
+  font-stretch: 112%;
+}
+
+/* Foco visible para teclado en todo lo interactivo. */
+:where(a, button, input):focus-visible {
+  outline: 3px solid var(--color-boleto);
+  outline-offset: 3px;
+}
+
+/* ---------- Boleto horizontal: talón a la izquierda (lugares en la pantalla) ---------- */
+.ticket {
+  --cut: 78px;
+  --notch: 11px;
+  position: relative;
+  background: var(--color-papel);
+  color: var(--color-tinta);
+  border-radius: 14px;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at var(--cut) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--cut) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at var(--cut) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--cut) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+.ticket::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--cut) - 1px);
+  top: calc(var(--notch) + 6px);
+  bottom: calc(var(--notch) + 6px);
+  border-left: 2px dashed var(--color-papel-line);
+}
+.ticket--pending {
+  background: var(--color-boleto);
+}
+.ticket--pending::before {
+  border-color: rgba(20, 24, 43, 0.25);
+}
+.ticket--free {
+  background: transparent;
+  color: rgba(255, 254, 250, 0.7);
+  -webkit-mask: none;
+  mask: none;
+  outline: 2px dashed rgba(255, 254, 250, 0.35);
+  outline-offset: -2px;
+}
+.ticket--free::before {
+  border-color: rgba(255, 254, 250, 0.25);
+}
+
+/* ---------- Boleto vertical: talón abajo (celular) ---------- */
+.ticket-v {
+  --cuty: 70%;
+  --notch: 14px;
+  position: relative;
+  background: var(--color-papel);
+  color: var(--color-tinta);
+  border-radius: 20px;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 var(--cuty), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--cuty), #0000 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 var(--cuty), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--cuty), #0000 98%, #000) right / 51% 100% no-repeat;
+}
+.ticket-v::after {
+  content: "";
+  position: absolute;
+  top: var(--cuty);
+  left: calc(var(--notch) + 8px);
+  right: calc(var(--notch) + 8px);
+  border-top: 2px dashed var(--color-papel-line);
+}
+.ticket-v--pending {
+  background: var(--color-boleto);
+}
+.ticket-v--pending::after {
+  border-color: rgba(20, 24, 43, 0.25);
+}
+
+/* ---------- El sello ---------- */
+.sello {
+  display: inline-block;
+  border: 5px solid var(--color-sello);
+  border-radius: 10px;
+  padding: 0.1em 0.4em 0.05em;
+  color: var(--color-sello);
+  font-stretch: 62%;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  transform: rotate(-11deg);
+  mix-blend-mode: multiply;
+  /* tinta irregular */
+  -webkit-mask: repeating-linear-gradient(115deg, #000 0 7px, #000c 7px 8px, #000 8px 15px);
+  mask: repeating-linear-gradient(115deg, #000 0 7px, #000c 7px 8px, #000 8px 15px);
+}
+@keyframes stamp {
+  0% { transform: rotate(-24deg) scale(2.1); opacity: 0; }
+  55% { transform: rotate(-9deg) scale(0.94); opacity: 1; }
+  75% { transform: rotate(-12deg) scale(1.03); }
+  100% { transform: rotate(-11deg) scale(1); }
+}
+.sello--in {
+  animation: stamp 420ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+/* Barra que se vacía con el tiempo del apartado */
+.drain {
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(20, 24, 43, 0.15);
+  overflow: hidden;
+}
+.drain > span {
+  display: block;
+  height: 100%;
+  background: var(--color-tinta);
+  transition: width 250ms linear;
+}
+
+/* Boleto que llega desde la fila (la cascada) */
+@keyframes from-queue {
+  0% { transform: translateX(60px) rotate(3deg); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+.from-queue {
+  animation: from-queue 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.9); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.animate-pop { animation: pop 300ms ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sello--in, .from-queue, .animate-pop { animation: none; }
+  .drain > span { transition: none; }
+}
