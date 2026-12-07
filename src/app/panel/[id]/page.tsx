@@ -5,7 +5,6 @@ import { useEventStream } from "@/lib/useEventStream";
 import { clock, mxn } from "@/lib/format";
 import { personName } from "@/lib/validate";
 import { CopyButton, EstadoInscripciones, Field, ShareWhatsApp, TopNav } from "@/components/ui";
-import type { EventSnapshot } from "@/lib/aparta";
 
 const statusLabel: Record<string, string> = {
   pagado: "Pagado",
@@ -205,8 +204,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
           </div>
         </section>
         <section>
-          <GuionDemo snap={snap} />
-          <h2 className="mt-8 font-semibold">Fila de espera</h2>
+          <h2 className="font-semibold">Fila de espera</h2>
           <ol className="mt-3 space-y-2">
             {snap.waitlist.length === 0 && <li className="text-papel/55">Nadie esperando</li>}
             {snap.waitlist.map((w) => (
@@ -219,49 +217,6 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
       </div>
       </div>
     </main>
-  );
-}
-
-/** Guion de la demo: cada paso se marca solo cuando ocurre. */
-function GuionDemo({ snap }: { snap: EventSnapshot }) {
-  const h = snap.holds;
-  const pasos = [
-    { t: "Agrega a quienes ya pagaron", d: "Deja 1 o 2 lugares libres.", ok: h.some((x) => x.source === "manual") },
-    { t: "Alguien aparta y paga", d: "Su lugar recibe el sello PAGADO.", ok: h.some((x) => x.source === "directo" && x.status === "pagado") },
-    { t: "Alguien aparta y no paga", d: "Su tiempo se acaba o cede el lugar.", ok: h.some((x) => ["expirado", "cancelado", "huerfano"].includes(x.status)) },
-    { t: "El lugar pasa al de la fila", d: "Le llega el cobro a su celular.", ok: snap.stats.cascades > 0 },
-    { t: "Quien venía en la fila paga", d: "\"La fila ya recuperó…\" sube.", ok: snap.stats.recovered > 0 },
-  ];
-  const done = pasos.filter((p) => p.ok).length;
-  return (
-    <div className="rounded-[24px] bg-amarillo p-5 text-indigo">
-      <div className="flex items-baseline justify-between">
-        <h2 className="cond text-3xl">Guion de la demo</h2>
-        <span className="font-bold tabular-nums">
-          {done}/{pasos.length}
-        </span>
-      </div>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-indigo/15">
-        <div className="h-full rounded-full bg-naranja transition-[width] duration-500" style={{ width: `${(done / pasos.length) * 100}%` }} />
-      </div>
-      <ol className="mt-4 space-y-3">
-        {pasos.map((p, i) => (
-          <li key={p.t} className="flex items-start gap-3">
-            <span
-              className={`cond grid h-7 w-7 shrink-0 place-items-center rounded-full text-base transition-colors ${p.ok ? "bg-naranja text-papel" : "border-2 border-indigo/40 text-indigo/60"}`}
-              aria-label={p.ok ? "Hecho" : "Pendiente"}
-            >
-              {p.ok ? "✓" : i + 1}
-            </span>
-            <span className={p.ok ? "opacity-60" : ""}>
-              <span className={`block font-semibold ${p.ok ? "line-through" : ""}`}>{p.t}</span>
-              <span className="text-sm">{p.d}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-      {done === pasos.length && <p className="rise mt-4 rounded-xl bg-indigo px-4 py-2 text-center font-bold text-amarillo">¡Demo completa! 🎉</p>}
-    </div>
   );
 }
 

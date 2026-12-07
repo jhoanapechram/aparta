@@ -81,7 +81,6 @@ extensiones (Grammarly y similares agregan avisos en pantalla).
 3. Vuelve al inicio y entra a **Ir al panel**. En "Agregar a alguien que ya pagó" agrega 4 nombres
    (Lucía, Marco, Sofía, Diego). Quedan **2 lugares libres**.
 4. Copia el **enlace de inscripción** (*Copiar enlace* o *Compartir por WhatsApp*, en el inicio o en el panel).
-5. En el panel, el recuadro **Guion de la demo** se va marcando solo conforme pasa cada momento: úsalo para no perderte.
 
 **La demo (30 segundos)**
 
