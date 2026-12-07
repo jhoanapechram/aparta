@@ -2,6 +2,8 @@
 import { use, useState } from "react";
 import { useEventStream } from "@/lib/useEventStream";
 import { clock, mxn } from "@/lib/format";
+import { personName } from "@/lib/validate";
+import { Asterisco, EstadoInscripciones, Field, TopNav } from "@/components/ui";
 
 const statusLabel: Record<string, string> = {
   pagado: "Pagado",
@@ -18,8 +20,8 @@ const statusStyle: Record<string, string> = {
   pendiente: "text-amarillo",
   expirado: "text-papel/55",
   cancelado: "text-papel/55",
-  huerfano: "text-red-300",
-  error: "text-red-300",
+  huerfano: "text-naranja font-bold",
+  error: "text-naranja font-bold",
 };
 
 // Panel del organizador: lugares, lista de espera, pagos por devolver.
@@ -27,40 +29,85 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { snap, now } = useEventStream(id);
   const [manual, setManual] = useState("");
+  const [manualTouched, setManualTouched] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
+  const [msg, setMsg] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   if (!snap) return <div className="grid min-h-dvh place-items-center text-papel/75">Cargando…</div>;
   const { event } = snap;
 
-  const post = (body: object) => fetch(`/api/events/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const post = async (body: object, okText?: string) => {
+    const r = await fetch(`/api/events/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) setMsg({ tone: "error", text: j.message ?? "No se pudo completar." });
+    else if (okText) setMsg({ tone: "ok", text: okText });
+    setTimeout(() => setMsg(null), 3500);
+    return r.ok;
+  };
+  const manualError = personName(manual);
+  const abierto = event.status === "abierto";
   const simulate = (holdId: number) =>
     fetch(`/api/dev/simulate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ holdId }) });
 
   return (
-    <main className="mx-auto max-w-5xl px-5 py-8">
+    <main className="relative min-h-dvh overflow-hidden">
+      <Asterisco size={360} color="#f94500" spin className="pointer-events-none absolute -right-32 -top-32 opacity-20" />
+      <div className="relative border-b border-papel/10 px-5 py-3 lg:px-10">
+        <TopNav eventId={id} current="panel" />
+      </div>
+      <div className="relative mx-auto max-w-6xl px-5 py-8 lg:px-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="cond text-xl text-amarillo">Aparta · panel del organizador{event.status === "cerrado" ? " (inscripciones cerradas)" : ""}</p>
-          <h1 className="cond text-5xl">{event.name}</h1>
-          <p className="text-papel/75">
-            {mxn(event.price)} por lugar, {snap.free} de {event.capacity} libres, {snap.waitlist.length} en la fila, {event.holdSeconds} s para pagar
+          <EstadoInscripciones abierto={abierto} />
+          <h1 className="cond mt-3 text-6xl">{event.name}</h1>
+          <p className="mt-1 text-lg text-papel/75">
+            {event.description} · {mxn(event.price)} por lugar · {event.holdSeconds} s para pagar
           </p>
         </div>
-        <div className="flex gap-2">
-          <button onClick={() => post({ action: "cascade" })} className="rounded-lg bg-indigo-soft px-3 py-2 hover:bg-indigo-soft/70">Reintentar cascada</button>
-          <button onClick={() => post({ action: "close" })} className="rounded-lg bg-indigo-soft px-3 py-2 hover:bg-indigo-soft/70">Cerrar inscripciones</button>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => post({ action: "cascade" }, "Revisamos la fila: si había lugar libre, ya pasó al siguiente.")} className="btn btn--outline px-4 py-2.5 text-papel" title="Si quedó un lugar libre, lo pasa al siguiente de la fila">
+            Mover la fila
+          </button>
+          {abierto ? (
+            confirmClose ? (
+              <span className="rise flex items-center gap-2 rounded-full bg-papel py-1 pl-4 pr-1 text-indigo">
+                ¿Cerrar? Nadie más podrá inscribirse.
+                <button onClick={() => { post({ action: "close" }, "Inscripciones cerradas."); setConfirmClose(false); }} className="btn btn--primary px-4 py-2 text-sm">
+                  Sí, cerrar
+                </button>
+                <button onClick={() => setConfirmClose(false)} className="btn btn--ghost px-3 py-2 text-sm">
+                  No
+                </button>
+              </span>
+            ) : (
+              <button onClick={() => setConfirmClose(true)} className="btn btn--primary px-5 py-2.5">
+                Cerrar inscripciones
+              </button>
+            )
+          ) : (
+            <button onClick={() => post({ action: "open" }, "¡Inscripciones abiertas de nuevo!")} className="btn btn--primary px-5 py-2.5">
+              Reabrir inscripciones
+            </button>
+          )}
         </div>
       </div>
+
+      {msg && (
+        <p role="status" className={`rise mt-5 rounded-2xl px-5 py-3 font-semibold ${msg.tone === "ok" ? "bg-amarillo text-indigo" : "bg-naranja text-papel"}`}>
+          {msg.text}
+        </p>
+      )}
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Kpi label="Confirmados" value={`${snap.stats.confirmed}/${event.capacity}`} />
         <Kpi label="Cobrado con CoDi" value={mxn(snap.stats.revenue)} />
-        <Kpi label="Recuperado por cascada" value={mxn(snap.stats.recovered)} />
+        <Kpi label="Recuperado por la fila" value={mxn(snap.stats.recovered)} accent />
         <Kpi label="Lugares liberados" value={String(snap.stats.released)} />
       </div>
 
       {snap.orphanPayments.length > 0 && (
-        <section className="mt-8 rounded-2xl border border-red-400/50 bg-red-500/10 p-5">
-          <h2 className="font-semibold text-red-200">Pagos por devolver ({snap.orphanPayments.length})</h2>
-          <p className="text-sm text-red-100/70">Llegaron cuando ya no había lugar. Devuélvelos por SPEI con estos datos.</p>
+        <section className="rise mt-8 rounded-[24px] bg-naranja p-5 text-papel">
+          <h2 className="cond text-3xl">Pagos por devolver ({snap.orphanPayments.length})</h2>
+          <p className="text-papel/85">Llegaron cuando ya no había lugar. Devuélvelos por SPEI con estos datos.</p>
           <ul className="mt-3 space-y-1 text-sm tabular-nums">
             {snap.orphanPayments.map((p) => (
               <li key={p.transaction_id}>
@@ -72,21 +119,30 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
       )}
 
       <form
-        className="mt-8 flex flex-wrap items-center gap-2"
-        onSubmit={(e) => {
+        className="mt-8 rounded-[24px] bg-indigo-soft p-5"
+        noValidate
+        onSubmit={async (e) => {
           e.preventDefault();
-          post({ action: "manual", name: manual });
-          setManual("");
+          setManualTouched(true);
+          if (manualError) return;
+          if (await post({ action: "manual", name: manual }, `${manual.trim()} quedó como confirmado.`)) {
+            setManual("");
+            setManualTouched(false);
+          }
         }}
       >
-        <input
-          className="w-80 rounded-lg border border-papel/20 bg-indigo-deep px-3 py-2"
-          placeholder="Nombre de quien ya pagó por fuera"
-          value={manual}
-          onChange={(e) => setManual(e.target.value)}
-        />
-        <button className="rounded-lg bg-indigo-soft px-3 py-2 hover:bg-indigo-soft/70">Agregar confirmado</button>
-        <span className="text-xs text-papel/55">No cuenta como ingreso CoDi.</span>
+        <p className="cond text-2xl">Agregar a alguien que ya pagó</p>
+        <p className="mb-3 text-sm text-papel/70">En efectivo o por transferencia. Ocupa un lugar, pero no cuenta como ingreso CoDi.</p>
+        <div className="flex flex-wrap items-start gap-3">
+          <div className="min-w-[260px] flex-1">
+            <Field label="Nombre" dark error={manualError} showError={manualTouched && manual.length > 0}>
+              {(p) => <input {...p} className="field" placeholder="Ej. Lucía Hernández" value={manual} onChange={(e) => setManual(e.target.value)} onBlur={() => setManualTouched(true)} />}
+            </Field>
+          </div>
+          <button disabled={!!manualError || snap.free === 0} className="btn btn--primary mt-8 px-5 py-3">
+            {snap.free === 0 ? "Cupo lleno" : "Agregar confirmado"}
+          </button>
+        </div>
       </form>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[2fr_1fr]">
@@ -123,7 +179,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
                     {snap.mock && (
                       <td className="p-3">
                         {h.source !== "manual" && (
-                          <button onClick={() => simulate(h.id)} className="rounded bg-papel/15 px-2 py-1 text-amarillo">
+                          <button onClick={() => simulate(h.id)} className="btn bg-papel/15 px-3 py-1 text-sm text-amarillo hover:bg-papel/25">
                             pago
                           </button>
                         )}
@@ -147,15 +203,16 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
           </ol>
         </section>
       </div>
+      </div>
     </main>
   );
 }
 
-function Kpi({ label, value }: { label: string; value: string }) {
+function Kpi({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className="rounded-2xl bg-indigo-deep p-4">
-      <div className="cond text-4xl tabular-nums text-amarillo">{value}</div>
-      <div className="text-sm text-papel/75">{label}</div>
+    <div className={`lift-card rounded-2xl p-4 ${accent ? "bg-amarillo text-indigo" : "bg-indigo-deep"}`}>
+      <div className={`cond text-4xl tabular-nums ${accent ? "" : "text-amarillo"}`}>{value}</div>
+      <div className={`text-sm ${accent ? "text-indigo/80" : "text-papel/75"}`}>{label}</div>
     </div>
   );
 }

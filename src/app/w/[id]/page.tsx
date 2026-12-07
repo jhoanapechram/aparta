@@ -50,7 +50,7 @@ function Live({ w, reload }: { w: WaitView; reload: () => void }) {
         <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 text-center">
           <Turnito mood="dormido" size={110} className="text-indigo" />
           <p className="mt-4 text-xl">Saliste de la fila de {w.eventName}.</p>
-          <a href={`/e/${w.eventId}`} className="mt-6 rounded-full border-2 border-indigo px-6 py-3 font-semibold text-indigo">
+          <a href={`/e/${w.eventId}`} className="mt-6 btn btn--outline px-6 py-3 text-indigo">
             Volver al evento
           </a>
         </div>
@@ -101,16 +101,16 @@ function Live({ w, reload }: { w: WaitView; reload: () => void }) {
             <div className="flex flex-col gap-3">
               <p>¿Salir de la fila? Perderás tu turno.</p>
               <div className="flex justify-center gap-3">
-                <button onClick={leave} className="rounded-full bg-indigo px-5 py-2.5 font-semibold text-papel">
+                <button onClick={leave} className="btn btn--dark px-5 py-2.5">
                   Sí, salir
                 </button>
-                <button onClick={() => setConfirmLeave(false)} className="rounded-full border-2 border-indigo px-5 py-2.5 font-semibold text-indigo">
+                <button onClick={() => setConfirmLeave(false)} className="btn btn--outline px-5 py-2.5 text-indigo">
                   Seguir en la fila
                 </button>
               </div>
             </div>
           ) : (
-            <button onClick={() => setConfirmLeave(true)} className="text-tinta-soft underline">
+            <button onClick={() => setConfirmLeave(true)} className="btn btn--ghost text-tinta-soft">
               Salir de la fila
             </button>
           )}

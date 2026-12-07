@@ -120,7 +120,7 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
             <h1 className="cond mt-1 text-5xl text-indigo">{m.title}</h1>
             <p className="mx-auto mt-4 max-w-sm text-lg">{m.body}</p>
           </div>
-          <a href={`/e/${hold.eventId}`} className="cond mt-auto rounded-full bg-indigo px-4 py-4 text-center text-3xl text-papel">
+          <a href={`/e/${hold.eventId}`} className="btn btn--dark cond mt-auto py-4 text-3xl">
             Volver al evento
           </a>
         </div>
@@ -188,11 +188,11 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
           </div>
           <div className="grid grid-cols-2 gap-3 lg:order-last">
             {hold.qrString && (
-              <button onClick={() => setShowQr((v) => !v)} aria-expanded={showQr} className="rounded-full border-2 border-indigo px-4 py-3 font-semibold text-indigo lg:hidden">
+              <button onClick={() => setShowQr((v) => !v)} aria-expanded={showQr} className="btn btn--outline px-4 py-3 text-indigo lg:hidden">
                 {showQr ? "Ocultar QR" : "Pagar con QR"}
               </button>
             )}
-            <button disabled={busy} onClick={() => act("link")} className="rounded-full border-2 border-indigo px-4 py-3 font-semibold text-indigo disabled:opacity-50">
+            <button disabled={busy} onClick={() => act("link")} className="btn btn--outline px-4 py-3 text-indigo disabled:opacity-50">
               Pagar con enlace
             </button>
           </div>
@@ -209,22 +209,22 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
             <div className="rounded-2xl bg-papel p-4 lg:order-last lg:bg-amarillo">
               <p>¿Ceder tu lugar? Pasará al siguiente de la fila y no podrás recuperarlo.</p>
               <div className="mt-3 flex gap-3">
-                <button disabled={busy} onClick={() => act("cancel")} className="rounded-full bg-indigo px-4 py-2 font-semibold text-papel">
+                <button disabled={busy} onClick={() => act("cancel")} className="btn btn--dark px-4 py-2">
                   Sí, ceder mi lugar
                 </button>
-                <button onClick={() => setConfirmCancel(false)} className="rounded-full px-4 py-2 font-semibold text-indigo underline">
+                <button onClick={() => setConfirmCancel(false)} className="btn btn--ghost px-4 py-2 text-indigo">
                   Me lo quedo
                 </button>
               </div>
             </div>
           ) : (
-            <button onClick={() => setConfirmCancel(true)} className="py-2 text-tinta-soft underline lg:order-last">
+            <button onClick={() => setConfirmCancel(true)} className="btn btn--ghost py-2 text-tinta-soft lg:order-last">
               Ya no puedo ir: ceder mi lugar
             </button>
           )}
 
           {hold.mock && (
-            <button onClick={simulate} className="rounded-full border-2 border-dashed border-tinta/30 px-4 py-3 text-tinta-soft lg:order-last">
+            <button onClick={simulate} className="btn border-2 border-dashed border-tinta/30 px-4 py-3 font-medium text-tinta-soft lg:order-last">
               Modo simulado: fingir que pagué
             </button>
           )}

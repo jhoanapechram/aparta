@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { addManual, closeEvent, eventSnapshot, promoteNext } from "@/lib/aparta";
+import { addManual, closeEvent, eventSnapshot, openEvent, promoteNext } from "@/lib/aparta";
 import { fail } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
@@ -14,12 +14,13 @@ export async function GET(_req: Request, { params }: Ctx) {
   return NextResponse.json(snap);
 }
 
-/** { action: "close" | "cascade" | "manual", name? } */
+/** { action: "open" | "close" | "cascade" | "manual", name? } */
 export async function POST(req: Request, { params }: Ctx) {
   try {
     const { id } = await params;
     const b = await req.json();
     if (b.action === "close") closeEvent(id);
+    else if (b.action === "open") openEvent(id);
     else if (b.action === "cascade") promoteNext(id);
     else if (b.action === "manual") addManual(id, b.name);
     else return NextResponse.json({ error: "invalid" }, { status: 400 });

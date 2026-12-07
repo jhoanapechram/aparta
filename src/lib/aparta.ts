@@ -4,6 +4,7 @@ import { config } from "./config";
 import { lotChanged as eventChanged } from "./events";
 import { round2 } from "./format";
 import * as pey from "./pey";
+import * as v from "./validate";
 
 // =====================================================================
 // Aparta: lugares que solo se confirman con un pago CoDi.
@@ -70,17 +71,16 @@ const errText = (e: unknown) => (e instanceof Error ? e.message : String(e)).sli
 
 // ---------- Eventos ----------
 export function createEvent(input: { name: string; description?: string; price: number; capacity: number; holdSeconds?: number }) {
-  const name = input.name?.trim();
-  if (!name) throw new DomainError("invalid", "El evento necesita nombre");
-  if (!(input.price > 0)) throw new DomainError("invalid", "El precio debe ser mayor a 0");
-  if (!Number.isInteger(input.capacity) || input.capacity < 1 || input.capacity > 100)
-    throw new DomainError("invalid", "Cupo entre 1 y 100");
-  const holdSeconds = Math.round(input.holdSeconds || config.holdSeconds);
-  if (holdSeconds < 10) throw new DomainError("invalid", "La ventana de pago debe ser de al menos 10 s");
+  const name = (input.name ?? "").trim();
+  const description = (input.description ?? "").trim();
+  const holdSeconds = input.holdSeconds ?? config.holdSeconds;
+  const err =
+    v.eventName(name) ?? v.eventDescription(description) ?? v.price(input.price) ?? v.capacity(input.capacity) ?? v.holdSeconds(holdSeconds);
+  if (err) throw new DomainError("invalid", err);
   const ev: EventRow = {
     id: shortId(),
-    name: name.slice(0, 80),
-    description: (input.description ?? "").slice(0, 200),
+    name,
+    description,
     price: round2(input.price),
     capacity: input.capacity,
     hold_seconds: holdSeconds,
@@ -105,6 +105,12 @@ const activeCount = (eventId: string) =>
   (db().prepare(`SELECT COUNT(*) AS n FROM holds WHERE event_id = ? AND status IN ('pendiente','pagado')`).get(eventId) as { n: number }).n;
 const waitingCount = (eventId: string) =>
   (db().prepare(`SELECT COUNT(*) AS n FROM waitlist WHERE event_id = ? AND status = 'esperando'`).get(eventId) as { n: number }).n;
+
+export function openEvent(id: string) {
+  db().prepare(`UPDATE events SET status = 'abierto' WHERE id = ?`).run(id);
+  eventChanged(id);
+  promoteNext(id);
+}
 
 export function closeEvent(id: string) {
   db().prepare(`UPDATE events SET status = 'cerrado' WHERE id = ?`).run(id);
@@ -136,10 +142,10 @@ function insertHold(ev: EventRow, p: { name: string; phone: string; source: Hold
 
 // ---------- Inscribirse: lugar directo o lista de espera ----------
 export async function join(eventId: string, input: { name: string; phone: string }): Promise<{ holdId?: number; waitlistId?: number }> {
-  const name = (input.name ?? "").trim().slice(0, 60);
+  const name = (input.name ?? "").trim().replace(/\s+/g, " ");
   const phone = cleanPhone(input.phone);
-  if (!name) throw new DomainError("invalid", "Escribe tu nombre");
-  if (!/^\d{10}$/.test(phone)) throw new DomainError("invalid", "El celular debe tener 10 dígitos");
+  const err = v.personName(name) ?? v.mxPhone(phone);
+  if (err) throw new DomainError("invalid", err);
 
   const decide = transaction(() => {
     const ev = getEvent(eventId);
@@ -263,11 +269,14 @@ export function leaveWaitlist(id: number) {
 
 /** Asistente que ya pagó por fuera (efectivo, transferencia previa). No cuenta como ingreso CoDi. */
 export function addManual(eventId: string, name: string) {
+  const clean = (name ?? "").trim().replace(/\s+/g, " ");
+  const err = v.personName(clean);
+  if (err) throw new DomainError("invalid", err);
   const tx = transaction(() => {
     const ev = getEvent(eventId);
     if (!ev) throw new DomainError("not_found", "Evento no encontrado", 404);
     if (activeCount(eventId) >= ev.capacity) throw new DomainError("full", "El cupo está lleno", 409);
-    insertHold(ev, { name: (name || "Asistente").slice(0, 60), phone: "0000000000", source: "manual", paid: true });
+    insertHold(ev, { name: clean, phone: "0000000000", source: "manual", paid: true });
   });
   tx();
   eventChanged(eventId);

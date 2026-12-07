@@ -1,102 +1,259 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { mxn } from "@/lib/format";
+import * as v from "@/lib/validate";
+import Turnito from "@/components/Turnito";
 import { SelloMarca } from "@/components/Marca";
+import { Asterisco, CopyButton, EstadoInscripciones, Field, useTouched } from "@/components/ui";
 
-type Ev = { id: string; name: string; price: number; capacity: number; hold_seconds: number; status: string };
+type Ev = { id: string; name: string; description: string; price: number; capacity: number; hold_seconds: number; status: string };
+type Form = { name: string; description: string; price: string; capacity: string; holdSeconds: string };
+type Key = keyof Form;
 
-const DEMO = {
+const DEMO: Form = {
   name: "Taller de Tacos al Pastor",
   description: "Sábado 10:00 · Cocina Abierta, Roma Norte",
-  price: 1,
-  capacity: 6,
-  holdSeconds: 20,
+  price: "1",
+  capacity: "6",
+  holdSeconds: "20",
 };
 
-export default function Home() {
-  const [form, setForm] = useState(DEMO);
+const TIEMPOS = [
+  { s: "20", label: "20 s", note: "Para la demo" },
+  { s: "420", label: "7 min", note: "Recomendado" },
+  { s: "900", label: "15 min", note: "Más holgado" },
+];
+
+export default function Inicio() {
+  const [form, setForm] = useState<Form>(DEMO);
   const [events, setEvents] = useState<Ev[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [created, setCreated] = useState<Ev | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [origin, setOrigin] = useState("");
+  const t = useTouched<Key>();
+
+  const errors = useMemo(
+    () => ({
+      name: v.eventName(form.name),
+      description: v.eventDescription(form.description),
+      price: v.price(form.price),
+      capacity: v.capacity(form.capacity),
+      holdSeconds: v.holdSeconds(form.holdSeconds),
+    }),
+    [form]
+  );
+  const valid = Object.values(errors).every((e) => !e);
 
   const load = () => fetch("/api/events").then((r) => r.json()).then(setEvents);
   useEffect(() => {
     load();
+    setOrigin(window.location.origin);
   }, []);
+
+  const set = (k: Key) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    t.submit();
+    if (!valid) return;
     setBusy(true);
-    setError(null);
-    const r = await fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+    setServerError(null);
+    const r = await fetch("/api/events", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...form, price: Number(form.price), capacity: Number(form.capacity), holdSeconds: Number(form.holdSeconds) }),
+    });
     const j = await r.json();
     setBusy(false);
-    if (!r.ok) return setError(j.message ?? "Error");
+    if (!r.ok) return setServerError(j.message ?? "No se pudo crear el evento.");
+    setCreated(j);
+    t.reset();
     load();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  const input = "rounded-lg bg-indigo-deep border border-papel/20 px-3 py-2 focus:outline-none focus:border-amarillo";
+  const hold = Number(form.holdSeconds);
+
   return (
-    <main className="mx-auto max-w-4xl px-5 py-10">
-      <header className="flex items-center gap-5">
-        <SelloMarca size={110} className="shrink-0 text-papel" />
-        <div>
-          <h1 className="cond text-6xl text-amarillo">Aparta</h1>
-          <p className="mt-1 text-xl text-papel/85">Pagas y es tuyo. Si no, pasa al siguiente.</p>
-        </div>
-      </header>
+    <main className="relative min-h-dvh overflow-hidden">
+      {/* Motivo de marca */}
+      <Asterisco size={420} color="#f94500" spin className="pointer-events-none absolute -right-28 -top-28 opacity-90" />
+      <Asterisco size={180} color="#bcacce" spin className="pointer-events-none absolute -left-16 top-[520px] opacity-40" />
 
-      <form onSubmit={submit} className="mt-8 grid gap-4 rounded-2xl border border-papel/20 bg-indigo-deep p-6 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-sm sm:col-span-2">
-          <span className="text-papel/75">Evento, clase o taller</span>
-          <input className={input} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-        </label>
-        <label className="flex flex-col gap-1 text-sm sm:col-span-2">
-          <span className="text-papel/75">Cuándo y dónde</span>
-          <input className={input} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="text-papel/75">Precio por lugar (MXN)</span>
-          <input className={input} type="number" step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: Number(e.target.value) })} />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="text-papel/75">Lugares</span>
-          <input className={input} type="number" min={1} max={100} value={form.capacity} onChange={(e) => setForm({ ...form, capacity: Number(e.target.value) })} />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="text-papel/75">Segundos para pagar</span>
-          <input className={input} type="number" min={10} value={form.holdSeconds} onChange={(e) => setForm({ ...form, holdSeconds: Number(e.target.value) })} />
-          {form.holdSeconds < 420 && (
-            <span className="text-xs text-amarillo">Modo demo. En producción usa 420 s o más: el cobro CoDi dura mínimo 360 s.</span>
-          )}
-        </label>
-        <div className="flex items-end">
-          <button disabled={busy} className="cond w-full rounded-full bg-naranja px-4 py-3 text-2xl text-papel hover:bg-naranja-deep disabled:opacity-50">
-            {busy ? "Creando…" : "Abrir inscripciones"}
-          </button>
-        </div>
-        {error && <p className="text-red-300 sm:col-span-2">{error}</p>}
-      </form>
+      <div className="relative mx-auto max-w-6xl px-5 pb-16 pt-8 lg:px-10">
+        <header className="flex items-center gap-4">
+          <SelloMarca size={72} className="text-papel" />
+          <div>
+            <p className="cond text-4xl text-amarillo">Aparta</p>
+            <p className="text-papel/80">Pagas y es tuyo. Si no, pasa al siguiente.</p>
+          </div>
+        </header>
 
-      <h2 className="mt-10 text-lg font-semibold">Eventos</h2>
-      <ul className="mt-3 divide-y divide-papel/15 rounded-2xl border border-papel/20">
-        {events.length === 0 && <li className="p-4 text-papel/75">Aún no hay eventos.</li>}
-        {events.map((ev) => (
-          <li key={ev.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
-            <div>
-              <div className="font-medium">{ev.name}</div>
-              <div className="text-sm text-papel/75">
-                {mxn(ev.price)} por lugar, {ev.capacity} lugares, {ev.hold_seconds} s para pagar{ev.status === "cerrado" ? ", cerrado" : ""}
+        {/* Aviso: inscripciones abiertas */}
+        {created && (
+          <section className="rise mt-8 overflow-hidden rounded-[28px] bg-amarillo p-6 text-indigo lg:p-8" role="status" aria-live="polite">
+            <div className="flex flex-wrap items-center gap-6">
+              <Turnito mood="tetoco" size={96} className="shrink-0" />
+              <div className="min-w-0 flex-1">
+                <EstadoInscripciones abierto dark />
+                <h2 className="cond mt-3 text-5xl">¡Abriste las inscripciones de {created.name}!</h2>
+                <p className="mt-1 text-lg">
+                  {created.capacity} lugares a {mxn(created.price)}. Comparte el enlace o proyecta la pantalla con el QR.
+                </p>
               </div>
             </div>
-            <div className="flex gap-2 text-sm">
-              <a className="rounded-lg bg-indigo-soft px-3 py-1.5 hover:bg-indigo-soft/70" href={`/pantalla/${ev.id}`} target="_blank">Pantalla</a>
-              <a className="rounded-lg bg-indigo-soft px-3 py-1.5 hover:bg-indigo-soft/70" href={`/e/${ev.id}`} target="_blank">Inscripción</a>
-              <a className="rounded-lg bg-indigo-soft px-3 py-1.5 hover:bg-indigo-soft/70" href={`/panel/${ev.id}`} target="_blank">Panel</a>
+            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+              <a href={`/pantalla/${created.id}`} target="_blank" rel="noreferrer" className="lift-card rounded-2xl bg-indigo p-5 text-papel">
+                <span className="cond block text-3xl">Abrir pantalla ↗</span>
+                <span className="text-papel/80">Para proyectar: lugares, fila y QR.</span>
+              </a>
+              <div className="lift-card rounded-2xl bg-papel p-5">
+                <span className="cond block text-3xl">Enlace de inscripción</span>
+                <span className="block truncate text-tinta-soft">{origin}/e/{created.id}</span>
+                <CopyButton text={`${origin}/e/${created.id}`} className="mt-3 text-indigo" />
+              </div>
+              <Link href={`/panel/${created.id}`} className="lift-card rounded-2xl bg-papel p-5">
+                <span className="cond block text-3xl">Ir al panel →</span>
+                <span className="text-tinta-soft">Pagos, fila y asistentes que pagaron antes.</span>
+              </Link>
             </div>
-          </li>
-        ))}
-      </ul>
+            <button onClick={() => setCreated(null)} className="btn btn--ghost mt-4 text-indigo">
+              Crear otro evento
+            </button>
+          </section>
+        )}
+
+        <div className="mt-10 grid gap-10 lg:grid-cols-[1.15fr_1fr]">
+          {/* Formulario */}
+          <form onSubmit={submit} noValidate className="rounded-[28px] bg-papel p-6 text-tinta shadow-[0_24px_60px_rgba(0,0,0,0.35)] lg:p-8">
+            <h1 className="cond text-5xl">Crea tu evento</h1>
+            <p className="mt-1 text-tinta-soft">En menos de un minuto. Los campos con error se marcan en naranja.</p>
+
+            <fieldset className="mt-7">
+              <legend className="mb-3 flex items-center gap-2 font-bold text-indigo">
+                <span className="cond grid h-8 w-8 place-items-center rounded-full bg-indigo text-lg text-papel">1</span> El evento
+              </legend>
+              <div className="grid gap-2">
+                <Field label="Nombre" hint="Así lo verá la gente en la pantalla." error={errors.name} showError={t.show("name")} counter={`${form.name.trim().length}/${v.LIMITS.nameMax}`}>
+                  {(p) => <input {...p} className="field" value={form.name} onChange={set("name")} onBlur={() => t.touch("name")} placeholder="Ej. Clase de cerámica" maxLength={v.LIMITS.nameMax} />}
+                </Field>
+                <Field label="Cuándo y dónde" hint="Día, hora y lugar." error={errors.description} showError={t.show("description")} counter={`${form.description.trim().length}/${v.LIMITS.descriptionMax}`}>
+                  {(p) => (
+                    <input {...p} className="field" value={form.description} onChange={set("description")} onBlur={() => t.touch("description")} placeholder="Ej. Sábado 10:00 · Coyoacán" maxLength={v.LIMITS.descriptionMax} />
+                  )}
+                </Field>
+              </div>
+            </fieldset>
+
+            <fieldset className="mt-5 border-t-2 border-dashed border-lila pt-6">
+              <legend className="sr-only">Cupo y pago</legend>
+              <p className="mb-3 flex items-center gap-2 font-bold text-indigo">
+                <span className="cond grid h-8 w-8 place-items-center rounded-full bg-indigo text-lg text-papel">2</span> Cupo y pago
+              </p>
+              <div className="grid gap-2 sm:grid-cols-2 sm:gap-x-4">
+                <Field label="Precio por lugar" hint="En pesos. Se cobra con CoDi, sin comisión." error={errors.price} showError={t.show("price")}>
+                  {(p) => (
+                    <div className="relative">
+                      <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg text-tinta-soft">$</span>
+                      <input {...p} className="field" style={{ paddingLeft: "2rem" }} inputMode="decimal" value={form.price} onChange={set("price")} onBlur={() => t.touch("price")} />
+                    </div>
+                  )}
+                </Field>
+                <Field label="Lugares" hint={`De 1 a ${v.LIMITS.capacityMax}.`} error={errors.capacity} showError={t.show("capacity")}>
+                  {(p) => <input {...p} className="field" inputMode="numeric" value={form.capacity} onChange={set("capacity")} onBlur={() => t.touch("capacity")} />}
+                </Field>
+              </div>
+
+              <div className="mt-1">
+                <p className="mb-2 font-semibold">Tiempo para pagar</p>
+                <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Tiempo para pagar">
+                  {TIEMPOS.map((o) => {
+                    const on = form.holdSeconds === o.s;
+                    return (
+                      <button
+                        key={o.s}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => setForm({ ...form, holdSeconds: o.s })}
+                        className={`btn flex-col rounded-2xl border-2 px-2 py-3 ${on ? "border-indigo bg-indigo text-papel" : "border-lila bg-papel text-indigo hover:border-indigo"}`}
+                      >
+                        <span className="cond text-2xl">{o.label}</span>
+                        <span className={`text-xs font-medium ${on ? "text-papel/80" : "text-tinta-soft"}`}>{o.note}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <Field
+                  label="O escribe los segundos"
+                  hint={
+                    !errors.holdSeconds && hold < 420
+                      ? "Modo demo. En un evento real usa 7 min o más: el cobro CoDi dura mínimo 6 min."
+                      : "Si no paga en ese tiempo, el lugar pasa al siguiente."
+                  }
+                  error={errors.holdSeconds}
+                  showError={t.show("holdSeconds")}
+                >
+                  {(p) => <input {...p} className="field mt-1" inputMode="numeric" value={form.holdSeconds} onChange={set("holdSeconds")} onBlur={() => t.touch("holdSeconds")} />}
+                </Field>
+              </div>
+            </fieldset>
+
+            <div className="mt-6 border-t-2 border-dashed border-lila pt-7">
+              {serverError && (
+                <p role="alert" className="mb-4 rounded-2xl bg-naranja/10 px-4 py-3 font-semibold text-naranja">
+                  ⚠ {serverError}
+                </p>
+              )}
+              <button disabled={busy} className="btn btn--primary cond w-full py-4 text-3xl">
+                {busy ? "Abriendo…" : "Abrir inscripciones"}
+              </button>
+              <p className="mt-3 text-center text-sm text-tinta-soft">Podrás cerrarlas cuando quieras desde el panel.</p>
+            </div>
+          </form>
+
+          {/* Eventos */}
+          <section>
+            <h2 className="cond text-4xl">Tus eventos</h2>
+            {events.length === 0 ? (
+              <div className="mt-4 flex items-center gap-4 rounded-[24px] border-2 border-dashed border-papel/25 p-6">
+                <Turnito mood="dormido" size={70} className="shrink-0 text-papel" />
+                <p className="text-papel/80">Aún no hay eventos. Llena el formulario y abre las inscripciones.</p>
+              </div>
+            ) : (
+              <ul className="mt-4 grid gap-3">
+                {events.map((ev, i) => (
+                  <li key={ev.id} className="rise rounded-[24px] bg-indigo-soft p-5" style={{ animationDelay: `${i * 60}ms` }}>
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="cond truncate text-3xl">{ev.name}</p>
+                        <p className="text-papel/75">{ev.description}</p>
+                        <p className="mt-1 text-sm text-papel/60">
+                          {mxn(ev.price)} por lugar, {ev.capacity} lugares
+                        </p>
+                      </div>
+                      <EstadoInscripciones abierto={ev.status === "abierto"} className="text-sm" />
+                    </div>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <a href={`/pantalla/${ev.id}`} target="_blank" rel="noreferrer" className="btn btn--primary px-4 py-2 text-sm">
+                        Pantalla ↗
+                      </a>
+                      <Link href={`/panel/${ev.id}`} className="btn btn--outline px-4 py-2 text-sm text-papel">
+                        Panel
+                      </Link>
+                      <a href={`/e/${ev.id}`} target="_blank" rel="noreferrer" className="btn btn--outline px-4 py-2 text-sm text-papel">
+                        Inscripción ↗
+                      </a>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </div>
     </main>
   );
 }

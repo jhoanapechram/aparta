@@ -5,6 +5,8 @@ import { useEventStream } from "@/lib/useEventStream";
 import { mxn } from "@/lib/format";
 import Turnito from "@/components/Turnito";
 import { Encabezado } from "@/components/Marca";
+import { Field, useTouched } from "@/components/ui";
+import { formatPhone, mxPhone, personName } from "@/lib/validate";
 
 // Inscripción desde el celular: lugar directo si hay, o la fila si no.
 export default function Inscripcion({ params }: { params: Promise<{ id: string }> }) {
@@ -15,6 +17,7 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const t = useTouched<"name" | "phone">();
 
   useEffect(() => {
     try {
@@ -29,11 +32,14 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
   const { event } = snap;
   const full = snap.free === 0 || snap.waitlist.length > 0;
   const closed = event.status !== "abierto";
-  const valid = name.trim().length > 0 && phone.length === 10;
+  const nameError = personName(name);
+  const phoneError = mxPhone(phone);
+  const valid = !nameError && !phoneError;
   const windowText = event.holdSeconds < 60 ? `${event.holdSeconds} segundos` : `${Math.round(event.holdSeconds / 60)} minutos`;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    t.submit();
     if (!valid) return;
     setBusy(true);
     setError(null);
@@ -110,35 +116,27 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
         {!closed && (
           <form onSubmit={submit} className="mt-7 flex flex-col gap-4 lg:mt-0 lg:rounded-[28px] lg:bg-papel lg:p-8 lg:shadow-[0_14px_40px_rgba(35,0,63,0.12)]" noValidate>
             <h2 className="cond hidden text-4xl lg:block">{full ? "Fórmate en la fila" : "Aparta tu lugar"}</h2>
-            <label className="flex flex-col gap-1.5">
-              <span className="font-semibold">Tu nombre</span>
-              <input
-                className="rounded-2xl border-2 border-amarillo-deep bg-papel px-4 py-3.5 text-lg placeholder:text-tinta-soft/60 focus:border-indigo focus:outline-none"
-                autoComplete="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Como quieres que te llamen"
-              />
-            </label>
-            <label className="flex flex-col gap-1.5">
-              <span className="flex justify-between font-semibold">
-                <span>Tu celular</span>
-                <span className="font-normal tabular-nums text-tinta-soft">{phone.length}/10</span>
-              </span>
-              <input
-                className="rounded-2xl border-2 border-amarillo-deep bg-papel px-4 py-3.5 text-lg tabular-nums placeholder:text-tinta-soft/60 focus:border-indigo focus:outline-none"
-                inputMode="numeric"
-                autoComplete="tel-national"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                placeholder="El de tu banca móvil"
-              />
-            </label>
+            <Field label="Tu nombre" hint="Así te verán en la pantalla del evento." error={nameError} showError={t.show("name")}>
+              {(p) => (
+                <input {...p} className={`field ${!nameError ? "field--ok" : ""}`} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} onBlur={() => t.touch("name")} placeholder="Como quieres que te llamen" maxLength={60} />
+              )}
+            </Field>
+            <Field label="Tu celular" hint="El que tienes registrado en la app de tu banco." error={phoneError} showError={t.show("phone")} counter={`${phone.length}/10`}>
+              {(p) => (
+                <input
+                  {...p}
+                  className={`field tabular-nums tracking-wide ${!phoneError ? "field--ok" : ""}`}
+                  inputMode="numeric"
+                  autoComplete="tel-national"
+                  value={formatPhone(phone)}
+                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                  onBlur={() => t.touch("phone")}
+                  placeholder="55 1234 5678"
+                />
+              )}
+            </Field>
 
-            <button
-              disabled={!valid || busy}
-              className="cond mt-1 rounded-full bg-naranja px-4 py-4 text-3xl text-papel transition hover:bg-naranja-deep active:scale-[0.98] disabled:bg-amarillo-deep disabled:text-tinta-soft"
-            >
+            <button disabled={busy} className="btn btn--primary cond mt-1 w-full py-4 text-3xl">
               {busy ? "Un momento…" : full ? "Formarme en la fila" : `Apartar por ${mxn(event.price)}`}
             </button>
             {error && (

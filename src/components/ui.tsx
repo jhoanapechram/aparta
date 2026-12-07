@@ -1,0 +1,130 @@
+"use client";
+import Link from "next/link";
+import { useId, useState } from "react";
+import { SelloMarca } from "./Marca";
+
+/** Asterisco de ocho brazos: el motivo gráfico de la marca. */
+export function Asterisco({ size = 120, color = "currentColor", className, spin = false }: { size?: number; color?: string; className?: string; spin?: boolean }) {
+  return (
+    <svg viewBox="0 0 100 100" width={size} height={size} className={`${spin ? "spin-slow" : ""} ${className ?? ""}`} aria-hidden="true">
+      <g fill={color}>
+        {[0, 45, 90, 135].map((r) => (
+          <rect key={r} x="42" y="2" width="16" height="96" transform={`rotate(${r} 50 50)`} />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+/** Barra superior de las vistas del organizador: siempre se puede volver al inicio. */
+export function TopNav({ eventId, current }: { eventId?: string; current?: "pantalla" | "panel" | "inicio" }) {
+  const item = (href: string, label: string, key: string) => (
+    <Link
+      href={href}
+      aria-current={current === key ? "page" : undefined}
+      className={`btn px-4 py-2 text-sm ${current === key ? "bg-papel text-indigo" : "text-papel/85 hover:bg-papel/10"}`}
+    >
+      {label}
+    </Link>
+  );
+  return (
+    <nav className="flex flex-wrap items-center gap-2" aria-label="Navegación del organizador">
+      <Link href="/" className="btn mr-2 gap-2 py-1 pr-3 text-papel hover:bg-papel/10" aria-label="Ir al inicio">
+        <SelloMarca size={36} />
+        <span className="cond text-2xl">Aparta</span>
+      </Link>
+      {item("/", "← Inicio", "inicio")}
+      {eventId && item(`/pantalla/${eventId}`, "Pantalla", "pantalla")}
+      {eventId && item(`/panel/${eventId}`, "Panel", "panel")}
+      {eventId && (
+        <a href={`/e/${eventId}`} target="_blank" rel="noreferrer" className="btn px-4 py-2 text-sm text-papel/85 hover:bg-papel/10">
+          Inscripción ↗
+        </a>
+      )}
+    </nav>
+  );
+}
+
+/** Insignia de estado de inscripciones. */
+export function EstadoInscripciones({ abierto, className, dark = false }: { abierto: boolean; className?: string; dark?: boolean }) {
+  return abierto ? (
+    <span className={`inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 font-bold ${dark ? "bg-indigo text-amarillo" : "bg-amarillo text-indigo"} ${className ?? ""}`} role="status">
+      <span className="live-dot" /> Inscripciones abiertas
+    </span>
+  ) : (
+    <span className={`inline-flex items-center gap-2 rounded-full bg-lila px-4 py-1.5 font-bold text-indigo ${className ?? ""}`} role="status">
+      Inscripciones cerradas
+    </span>
+  );
+}
+
+/** Campo con etiqueta, ayuda y error en línea. El error aparece al salir del campo o al enviar. */
+export function Field({
+  label,
+  hint,
+  error,
+  showError,
+  counter,
+  dark = false,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  error: string | null;
+  showError: boolean;
+  counter?: string;
+  dark?: boolean;
+  children: (p: { id: string; "aria-invalid": boolean; "aria-describedby": string }) => React.ReactNode;
+}) {
+  const id = useId();
+  const bad = showError && !!error;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className={`flex items-baseline justify-between font-semibold ${dark ? "text-papel" : "text-tinta"}`}>
+        <span>{label}</span>
+        {counter && <span className={`text-sm font-normal tabular-nums ${dark ? "text-papel/60" : "text-tinta-soft"}`}>{counter}</span>}
+      </label>
+      {children({ id, "aria-invalid": bad, "aria-describedby": `${id}-msg` })}
+      <p id={`${id}-msg`} className={`min-h-[1.25rem] text-sm ${bad ? "font-semibold text-naranja" : dark ? "text-papel/65" : "text-tinta-soft"}`} aria-live="polite">
+        {bad ? `⚠ ${error}` : hint ?? ""}
+      </p>
+    </div>
+  );
+}
+
+/** Lleva el registro de qué campos ya tocó la persona. */
+export function useTouched<K extends string>() {
+  const [touched, setTouched] = useState<Partial<Record<K, boolean>>>({});
+  const [submitted, setSubmitted] = useState(false);
+  return {
+    show: (k: K) => submitted || !!touched[k],
+    touch: (k: K) => setTouched((t) => ({ ...t, [k]: true })),
+    submit: () => setSubmitted(true),
+    reset: () => {
+      setTouched({});
+      setSubmitted(false);
+    },
+  };
+}
+
+/** Botón para copiar un texto, con confirmación. */
+export function CopyButton({ text, label = "Copiar enlace", className }: { text: string; label?: string; className?: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          setDone(true);
+          setTimeout(() => setDone(false), 1800);
+        } catch {
+          /* sin portapapeles */
+        }
+      }}
+      className={`btn btn--outline px-4 py-2 text-sm ${className ?? ""}`}
+    >
+      {done ? "¡Copiado!" : label}
+    </button>
+  );
+}

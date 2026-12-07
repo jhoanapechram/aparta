@@ -4,7 +4,7 @@ import { useEventStream } from "@/lib/useEventStream";
 import type { EventSnapshot } from "@/lib/aparta";
 import { clock, mxn } from "@/lib/format";
 import Turnito from "@/components/Turnito";
-import { SelloMarca } from "@/components/Marca";
+import { Asterisco, EstadoInscripciones, TopNav } from "@/components/ui";
 
 type Note = { id: number; text: string; tone: "ok" | "free" | "move" };
 
@@ -44,16 +44,37 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
   const { event } = snap;
   const joinUrl = `${origin}/e/${event.id}`;
 
+  const abierto = event.status === "abierto";
+  const confirmed = snap.stats.confirmed;
+  const pending = snap.seats.filter((x) => x.state === "pendiente").length;
+
   return (
-    <main className="grid min-h-dvh grid-cols-1 gap-10 p-8 lg:grid-cols-[1fr_360px] lg:p-12">
+    <main className="relative min-h-dvh overflow-hidden">
+      {/* Motivo de marca */}
+      <Asterisco size={520} color="#f94500" spin className="pointer-events-none absolute -bottom-56 -left-56 opacity-[0.16]" />
+      <Asterisco size={260} color="#bcacce" spin className="pointer-events-none absolute -right-24 top-[38%] opacity-[0.12]" />
+
+      <div className="relative border-b border-papel/10 px-8 py-3 lg:px-12">
+        <TopNav eventId={event.id} current="pantalla" />
+      </div>
+
+      <div className="relative grid grid-cols-1 gap-10 p-8 lg:grid-cols-[1fr_360px] lg:p-12 lg:pt-8">
       <section className="flex min-w-0 flex-col">
-        <header className="flex items-center gap-6">
-          <SelloMarca size={116} className="shrink-0 text-papel" />
-          <div className="min-w-0">
-            <h1 className="cond text-6xl lg:text-7xl">{event.name}</h1>
-            <p className="mt-3 text-xl text-papel/80">
-              {event.description}, {mxn(event.price)} por lugar
-            </p>
+        <header>
+          <EstadoInscripciones abierto={abierto} className="text-lg" />
+          <h1 className="cond mt-4 text-6xl lg:text-8xl">{event.name}</h1>
+          <p className="mt-3 text-2xl text-papel/80">{event.description}</p>
+          <div className="mt-6 flex flex-wrap gap-3 text-lg" aria-label="Resumen">
+            <span className="rounded-full bg-naranja px-5 py-2 font-bold text-papel">{mxn(event.price)} por lugar</span>
+            <span className="rounded-full bg-papel px-5 py-2 font-bold text-indigo">
+              <span className="cond text-2xl tabular-nums">{snap.free}</span> libres
+            </span>
+            <span className="rounded-full bg-lila px-5 py-2 font-bold text-indigo">
+              <span className="cond text-2xl tabular-nums">{pending}</span> pagando
+            </span>
+            <span className="rounded-full border-2 border-papel/40 px-5 py-2 font-bold">
+              <span className="cond text-2xl tabular-nums">{confirmed}</span>/{event.capacity} confirmados
+            </span>
           </div>
         </header>
 
@@ -105,17 +126,17 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
           </ol>
         </div>
 
-        <div className="ticket-v mt-auto p-6 text-center" style={{ ["--cuty" as string]: "78%" }}>
-          <p className="cond text-3xl">Toma tu lugar</p>
+        <div className="ticket-v float mt-auto p-6 text-center" style={{ ["--cuty" as string]: "78%" }}>
+          <p className="cond text-4xl">{abierto ? (snap.free > 0 ? "Toma tu lugar" : "Fórmate en la fila") : "Inscripciones cerradas"}</p>
           {origin && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/api/qr?text=${encodeURIComponent(joinUrl)}`} alt="Código QR para apartar un lugar" className="mx-auto mt-3 w-52" />
+            <img src={`/api/qr?text=${encodeURIComponent(joinUrl)}`} alt="Código QR para apartar un lugar" className={`mx-auto mt-3 w-52 ${abierto ? "" : "opacity-20"}`} />
           )}
           <p className="mt-8 text-sm text-tinta-soft">Pagas con CoDi desde la app de tu banco</p>
         </div>
         {!connected && <p className="text-sm text-amarillo">Reconectando con el servidor…</p>}
       </aside>
-
+      </div>
     </main>
   );
 }
@@ -129,9 +150,12 @@ function Seat({ n, seat, now }: { n: number; seat: EventSnapshot["seats"][number
 
   if (seat.state === "libre")
     return (
-      <div className="ticket ticket--free flex h-32 items-center">
+      <div className="ticket ticket--free breathe flex h-32 items-center">
         {stub}
-        <p className="pl-6 text-2xl">Libre</p>
+        <div className="pl-6">
+          <p className="text-2xl font-semibold">Libre</p>
+          <p className="text-base text-papel/70">Escanea el QR para apartarlo</p>
+        </div>
       </div>
     );
 
