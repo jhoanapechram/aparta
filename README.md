@@ -8,39 +8,114 @@ que recibe su cobro CoDi en el celular. Nadie toca nada.
 
 Proyecto para Hackatón México 2026 (CoDi + API de Pey).
 
-## Requisitos
+## Cómo correrlo en tu computadora
 
-- **Node.js 22.13 o más reciente** (probado en 22 y 24). La base de datos usa el SQLite que ya trae Node: no hay nada que compilar.
-- En Windows, **no pongas el proyecto dentro de OneDrive** (por ejemplo, Escritorio sincronizado): OneDrive bloquea archivos de `node_modules` y `npm install` falla con `EPERM`. Usa algo como `C:\dev\aparta`.
+No necesitas cuenta de Pey ni dinero: el proyecto trae un **modo simulado** que finge los pagos.
 
-## Arranque rápido (modo simulado, sin Pey)
+### 1. Instala lo necesario (una sola vez)
 
-```bash
+- **Node.js 22.13 o más reciente** (probado en 22 y 24): descárgalo en https://nodejs.org (versión LTS).
+  Para revisar qué versión tienes: `node -v`.
+- **Git**: https://git-scm.com/downloads
+- Un navegador (Chrome, Edge o Firefox).
+
+> **Windows:** no pongas el proyecto dentro de OneDrive (por ejemplo, el Escritorio sincronizado).
+> OneDrive bloquea archivos y `npm install` falla con `EPERM`. Usa una carpeta como `C:\dev`.
+
+### 2. Descarga e instala el proyecto
+
+**Windows (PowerShell):**
+
+```powershell
+mkdir C:\dev
+cd C:\dev
+git clone https://github.com/jhoanapechram/aparta
+cd aparta
 npm install
-cp .env.example .env.local      # PEY_MOCK=1 por defecto (en PowerShell: copy .env.example .env.local)
-npm run dev                      # http://localhost:3000
+copy .env.example .env.local
 ```
 
-1. En `/` abre inscripciones (viene precargado el Taller de Tacos al Pastor, 6 lugares, 20 s para pagar).
-2. Abre **Pantalla** en una ventana grande y **Inscripción** en celulares o ventanas de incógnito.
-3. En modo simulado, cada apartado tiene el botón *Fingir que pagué*, y el **Panel** tiene una columna "Simular".
+**Mac o Linux (Terminal):**
 
-## Guion de la demo (30 s)
+```bash
+mkdir -p ~/dev && cd ~/dev
+git clone https://github.com/jhoanapechram/aparta
+cd aparta
+npm install
+cp .env.example .env.local
+```
 
-Preparación en el Panel: agrega 4 "confirmados" manuales (ya pagaron por fuera), así quedan 2 lugares.
+Si `mkdir` dice que la carpeta ya existe, sigue con el resto. `npm install` tarda uno o dos minutos;
+el aviso `npm warn deprecated` y el de `vulnerabilities` son normales. **No ejecutes `npm audit fix --force`**:
+actualiza Next.js a otra versión mayor y puede romper el proyecto.
 
-| Tiempo | Pantalla | Mundo real |
-| --- | --- | --- |
-| 0–5 s | Lugar 5 en ámbar con cuenta regresiva | Juez A escanea el QR, aparta y le llega el cobro CoDi |
-| 5–10 s | Lugar 5 en verde: "✓ Juez A confirmó su lugar" | Juez A paga $1 |
-| — | Lugar 6 en ámbar (Juez B) | Juez B aparta y **no paga** a propósito. Juez C entra a la lista de espera |
-| 10–20 s | El anillo de B llega a cero: "⏱ Juez B no pagó: el lugar se libera" | — |
-| 20–25 s | "→ El lugar pasa a Juez C", lugar 6 en ámbar otra vez | La pantalla de Juez C salta sola a "¡Te tocó un lugar!" y le llega el cobro CoDi |
-| 25–30 s | Lugar 6 en verde · "Ingresos recuperados por la cascada: $1" | Juez C paga |
+### 3. Arráncalo
 
-**Importante para la demo:** Pey exige que un cobro CoDi dure mínimo 360 s. Con 20 s de ventana, el cobro de
+```bash
+npm run dev
+```
+
+Cuando aparezca `✓ Ready`, abre **http://localhost:3000**. Deja esa terminal abierta mientras usas la app
+(para detenerla: `Ctrl + C`).
+
+### 4. Para traer los cambios más recientes
+
+```bash
+git pull
+npm install
+npm run dev
+```
+
+## Cómo correr la demo (modo simulado)
+
+Necesitas **3 ventanas del navegador**. Para que cada una sea "otra persona", abre las de los asistentes
+en **ventanas de incógnito** (Ctrl + Shift + N en Chrome/Edge). Si grabas video, usa un navegador sin
+extensiones (Grammarly y similares agregan avisos en pantalla).
+
+**Preparación (1 minuto)**
+
+1. En **http://localhost:3000** deja los datos que vienen (Taller de Tacos al Pastor, $1, 6 lugares,
+   **20 s** para pagar) y toca **Abrir inscripciones**.
+2. En el aviso verde toca **Abrir pantalla**: esta es la ventana grande que verá el jurado.
+3. Vuelve al inicio y entra a **Ir al panel**. En "Agregar a alguien que ya pagó" agrega 4 nombres
+   (Lucía, Marco, Sofía, Diego). Quedan **2 lugares libres**.
+4. Copia el **enlace de inscripción** (botón *Copiar enlace* en el inicio, o *Inscripción ↗* en la barra).
+
+**La demo (30 segundos)**
+
+| # | Quién | Qué hacer | Qué se ve en la pantalla |
+| --- | --- | --- | --- |
+| 1 | Juez A (incógnito 1) | Abre el enlace, escribe nombre y celular (10 dígitos que no empiecen con 0 o 1), toca **Apartar por $1** | El lugar 5 se pone lila con su cuenta regresiva |
+| 2 | Juez A | Toca **Modo simulado: fingir que pagué** | El lugar 5 recibe el sello naranja **PAGADO** |
+| 3 | Juez B (incógnito 2) | Abre el enlace y aparta. **No paga** | El lugar 6 en lila, corriendo los 20 s |
+| 4 | Juez C (incógnito 3) | Abre el enlace: el cupo está lleno, toca **Formarme en la fila** | Juez C aparece en "¿Quién sigue?" |
+| 5 | Nadie | Esperar a que se acabe el tiempo de Juez B | "Juez B no pagó a tiempo…" y "Sigue Juez C…": el lugar 6 pasa solo a Juez C |
+| 6 | Juez C | Su pantalla cambia sola a **¡Te tocó!**. Toca **fingir que pagué** | Sello **PAGADO** y "La fila ya recuperó $1" |
+
+**Atajos útiles**
+
+- En el **Panel**, la columna *Simular → pago* finge el pago de cualquier apartado sin abrir su ventana.
+- **Cerrar inscripciones** / **Reabrir inscripciones** desde el Panel.
+- Para empezar de cero: detén el servidor (`Ctrl + C`), borra la carpeta `data` y vuelve a `npm run dev`.
+- La hoja de marca (Turnito y el sello) está en http://localhost:3000/dev/marca.
+
+**Probar desde celulares reales en la misma red Wi-Fi:** busca la IP de tu computadora
+(`ipconfig` en Windows, `ipconfig getifaddr en0` en Mac) y en el celular abre `http://TU-IP:3000/e/ID-DEL-EVENTO`.
+El QR de la pantalla usa la dirección con la que abriste la pantalla: ábrela con tu IP para que el QR funcione en el celular.
+
+**Nota sobre Pey real:** Pey exige que un cobro CoDi dure mínimo 360 s. Con 20 s de ventana, el cobro de
 Juez B sigue siendo pagable unos minutos después de liberarse: si lo paga, el sistema lo marca como
-"pago por devolver" (no rompe nada, pero que Juez B no pague). En producción la ventana es de 420 s.
+"pago por devolver" (no rompe nada, pero en la demo Juez B no debe pagar). En un evento real usa 7 minutos o más.
+
+### Si algo falla
+
+| Mensaje | Solución |
+| --- | --- |
+| `"next" no se reconoce como un comando` | `npm install` no terminó bien: revisa el error de arriba y vuelve a correrlo |
+| `EPERM: operation not permitted` | Mueve el proyecto fuera de OneDrive (por ejemplo, `C:\dev\aparta`) |
+| `gyp ERR!` o piden Visual Studio | Tienes una copia vieja del proyecto: `git pull`, borra `node_modules` y `npm install` |
+| `Port 3000 is in use` | Ya hay otra copia corriendo: ciérrala o usa `npx next dev -p 3001` |
+| Aviso rojo "hydration" con `data-gr-...` | Lo causa la extensión Grammarly; usa una ventana de incógnito |
 
 ## Conectar Pey real
 
