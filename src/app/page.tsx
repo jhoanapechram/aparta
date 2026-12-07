@@ -8,7 +8,20 @@ import Turnito from "@/components/Turnito";
 import { SelloMarca } from "@/components/Marca";
 import { CopyButton, EstadoInscripciones, Field, ShareWhatsApp, useTouched } from "@/components/ui";
 
-type Ev = { id: string; name: string; description: string; price: number; capacity: number; hold_seconds: number; status: string };
+type Ev = { id: string; name: string; description: string; price: number; capacity: number; hold_seconds: number; status: string; created_at: number };
+
+// Cada evento tiene su propio color para no confundirlos. Se asigna por orden de creación:
+// dos eventos seguidos nunca comparten color y un evento conserva el suyo al crear otros.
+const TEMAS = [
+  { card: "bg-naranja text-papel", sub: "text-papel/85", meta: "text-papel/75", primary: "btn--dark", outline: "text-papel", darkBadge: true },
+  { card: "bg-lila text-indigo", sub: "text-indigo/80", meta: "text-indigo/65", primary: "btn--primary", outline: "text-indigo", darkBadge: true },
+  { card: "bg-amarillo text-indigo", sub: "text-indigo/80", meta: "text-indigo/65", primary: "btn--primary", outline: "text-indigo", darkBadge: true },
+  { card: "bg-papel text-indigo", sub: "text-indigo/80", meta: "text-indigo/65", primary: "btn--primary", outline: "text-indigo", darkBadge: true },
+  { card: "bg-indigo-soft text-papel", sub: "text-papel/80", meta: "text-papel/65", primary: "btn--primary", outline: "text-papel", darkBadge: false },
+];
+const temaDe = (rank: number) => TEMAS[rank % TEMAS.length];
+const hora = (ms: number) =>
+  new Date(ms).toLocaleString("es-MX", { weekday: "short", hour: "numeric", minute: "2-digit" });
 type Form = { name: string; description: string; price: string; capacity: string; holdSeconds: string };
 type Key = keyof Form;
 
@@ -226,31 +239,39 @@ export default function Inicio() {
               </div>
             ) : (
               <ul className="mt-4 grid gap-3">
-                {events.map((ev, i) => (
-                  <li key={ev.id} className="rise rounded-[24px] bg-indigo-soft p-5" style={{ animationDelay: `${i * 60}ms` }}>
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="cond truncate text-3xl">{ev.name}</p>
-                        <p className="text-papel/75">{ev.description}</p>
-                        <p className="mt-1 text-sm text-papel/60">
-                          {mxn(ev.price)} por lugar, {ev.capacity} lugares
-                        </p>
+                {events.map((ev, i) => {
+                  const t = temaDe(events.length - 1 - i);
+                  const abierto = ev.status === "abierto";
+                  return (
+                    <li
+                      key={ev.id}
+                      className={`rise relative overflow-hidden rounded-[24px] p-5 ${t.card} ${abierto ? "" : "opacity-80"}`}
+                      style={{ animationDelay: `${i * 60}ms` }}
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="cond truncate text-3xl">{ev.name}</p>
+                          <p className={t.sub}>{ev.description}</p>
+                          <p className={`mt-1 text-sm ${t.meta}`}>
+                            {mxn(ev.price)} por lugar, {ev.capacity} lugares · creado {hora(ev.created_at)} · código {ev.id.toUpperCase()}
+                          </p>
+                        </div>
+                        <EstadoInscripciones abierto={abierto} dark={t.darkBadge} className="text-sm" />
                       </div>
-                      <EstadoInscripciones abierto={ev.status === "abierto"} className="text-sm" />
-                    </div>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <a href={`/pantalla/${ev.id}`} target="_blank" rel="noreferrer" className="btn btn--primary px-4 py-2 text-sm">
-                        Pantalla ↗
-                      </a>
-                      <Link href={`/panel/${ev.id}`} className="btn btn--outline px-4 py-2 text-sm text-papel">
-                        Panel
-                      </Link>
-                      <a href={`/e/${ev.id}`} target="_blank" rel="noreferrer" className="btn btn--outline px-4 py-2 text-sm text-papel">
-                        Inscripción ↗
-                      </a>
-                    </div>
-                  </li>
-                ))}
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <a href={`/pantalla/${ev.id}`} target="_blank" rel="noreferrer" className={`btn ${t.primary} px-4 py-2 text-sm`}>
+                          Pantalla ↗
+                        </a>
+                        <Link href={`/panel/${ev.id}`} className={`btn btn--outline px-4 py-2 text-sm ${t.outline}`}>
+                          Panel
+                        </Link>
+                        <a href={`/e/${ev.id}`} target="_blank" rel="noreferrer" className={`btn btn--outline px-4 py-2 text-sm ${t.outline}`}>
+                          Inscripción ↗
+                        </a>
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>

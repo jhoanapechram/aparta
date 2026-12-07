@@ -65,8 +65,8 @@ export function EstadoInscripciones({ abierto, className, dark = false }: { abie
       <Alerta live color="#f94500" /> Inscripciones abiertas
     </span>
   ) : (
-    <span className={`inline-flex items-center gap-2.5 rounded-full bg-lila px-4 py-1.5 font-bold text-indigo ${className ?? ""}`} role="status">
-      <Alerta color="#23003f" /> Inscripciones cerradas
+    <span className={`inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 font-bold ${dark ? "bg-indigo text-lila" : "bg-lila text-indigo"} ${className ?? ""}`} role="status">
+      <Alerta color={dark ? "#bcacce" : "#23003f"} ink={dark ? "#23003f" : "#fffef7"} /> Inscripciones cerradas
     </span>
   );
 }
