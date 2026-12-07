@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEventStream } from "@/lib/useEventStream";
 import Turnito from "@/components/Turnito";
 import { Encabezado } from "@/components/Marca";
+import { Alerta } from "@/components/ui";
 
 type WaitView = { id: number; eventId: string; eventName: string; name: string; status: string; position: number | null; holdId: number | null };
 
@@ -92,7 +93,7 @@ function Live({ w, reload }: { w: WaitView; reload: () => void }) {
           Deja esta pantalla abierta. Si alguien no paga a tiempo, su lugar pasa a ti: te llega el cobro a tu banco y esta pantalla cambia sola.
         </p>
         <p className="mt-3 flex items-center justify-center gap-2 text-tinta-soft lg:justify-start">
-          <span className={`inline-block h-2.5 w-2.5 rounded-full ${connected ? "animate-pulse bg-naranja" : "bg-naranja"}`} />
+          <Alerta live={connected} color={connected ? "#23003f" : "#f94500"} />
           {connected ? "Conectado en vivo" : "Reconectando…"}
         </p>
 

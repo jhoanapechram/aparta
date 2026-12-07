@@ -332,3 +332,36 @@ body {
   .btn:hover:not(:disabled), .lift-card:hover { transform: none; }
   .field[aria-invalid="true"], .live-dot, .spin-slow, .float, .breathe, .rise { animation: none; }
 }
+
+/* Alerta pequeña en las etiquetas de estado: un "!" que avisa y emite una onda. */
+.alerta {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.alerta--live::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  animation: alerta-ping 1.6s ease-out infinite;
+}
+.alerta--live svg {
+  animation: alerta-wiggle 2.4s ease-in-out infinite;
+  transform-origin: 50% 60%;
+}
+@keyframes alerta-ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(2); opacity: 0; }
+}
+@keyframes alerta-wiggle {
+  0%, 70%, 100% { transform: rotate(0); }
+  75% { transform: rotate(-14deg); }
+  85% { transform: rotate(12deg); }
+  92% { transform: rotate(-6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alerta--live::after, .alerta--live svg { animation: none; }
+}

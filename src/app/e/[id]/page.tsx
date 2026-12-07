@@ -5,7 +5,7 @@ import { useEventStream } from "@/lib/useEventStream";
 import { mxn } from "@/lib/format";
 import Turnito from "@/components/Turnito";
 import { Encabezado } from "@/components/Marca";
-import { Field, useTouched } from "@/components/ui";
+import { Alerta, Field, useTouched } from "@/components/ui";
 import { formatPhone, mxPhone, personName } from "@/lib/validate";
 
 // Inscripción desde el celular: lugar directo si hay, o la fila si no.
@@ -76,17 +76,18 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
         {/* Disponibilidad */}
         <div className="mt-4 flex flex-wrap gap-2" aria-live="polite">
           {closed ? (
-            <span className="rounded-full border-2 border-tinta/20 px-4 py-1.5">Inscripciones cerradas</span>
+            <span className="inline-flex items-center gap-2.5 rounded-full bg-lila px-4 py-1.5 font-semibold" role="status"><Alerta color="#23003f" /> Inscripciones cerradas</span>
           ) : full ? (
             <>
-              <span className="rounded-full bg-naranja px-4 py-1.5 font-semibold text-papel">Cupo lleno</span>
+              <span className="inline-flex items-center gap-2.5 rounded-full bg-naranja px-4 py-1.5 font-semibold text-papel" role="status"><Alerta live color="#fffef7" ink="#f94500" /> Cupo lleno</span>
               <span className="rounded-full border-2 border-indigo/25 px-4 py-1.5 text-indigo">
                 {snap.waitlist.length === 0 ? "Nadie en la fila" : `${snap.waitlist.length} en la fila`}
               </span>
             </>
           ) : (
             <>
-              <span className="rounded-full bg-indigo px-4 py-1.5 font-semibold text-papel">
+              <span className="inline-flex items-center gap-2.5 rounded-full bg-indigo px-4 py-1.5 font-semibold text-papel" role="status">
+                <Alerta live={snap.free <= 2} color="#f94500" />
                 {snap.free === 1 ? "Queda 1 lugar" : `Quedan ${snap.free} lugares`}
               </span>
               <span className="rounded-full border-2 border-indigo/25 px-4 py-1.5 text-indigo">de {event.capacity}</span>
