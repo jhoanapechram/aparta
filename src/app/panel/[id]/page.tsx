@@ -14,8 +14,8 @@ const statusLabel: Record<string, string> = {
 const sourceLabel: Record<string, string> = { directo: "Directo", cascada: "Desde la fila", manual: "Pagó antes" };
 
 const statusStyle: Record<string, string> = {
-  pagado: "text-boleto",
-  pendiente: "text-boleto",
+  pagado: "text-amarillo",
+  pendiente: "text-amarillo",
   expirado: "text-papel/55",
   cancelado: "text-papel/55",
   huerfano: "text-red-300",
@@ -38,15 +38,15 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
     <main className="mx-auto max-w-5xl px-5 py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="cond text-xl text-boleto">Aparta · panel del organizador{event.status === "cerrado" ? " (inscripciones cerradas)" : ""}</p>
+          <p className="cond text-xl text-amarillo">Aparta · panel del organizador{event.status === "cerrado" ? " (inscripciones cerradas)" : ""}</p>
           <h1 className="cond text-5xl">{event.name}</h1>
           <p className="text-papel/75">
             {mxn(event.price)} por lugar, {snap.free} de {event.capacity} libres, {snap.waitlist.length} en la fila, {event.holdSeconds} s para pagar
           </p>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => post({ action: "cascade" })} className="rounded-lg bg-talavera-soft px-3 py-2 hover:bg-talavera-soft/70">Reintentar cascada</button>
-          <button onClick={() => post({ action: "close" })} className="rounded-lg bg-talavera-soft px-3 py-2 hover:bg-talavera-soft/70">Cerrar inscripciones</button>
+          <button onClick={() => post({ action: "cascade" })} className="rounded-lg bg-indigo-soft px-3 py-2 hover:bg-indigo-soft/70">Reintentar cascada</button>
+          <button onClick={() => post({ action: "close" })} className="rounded-lg bg-indigo-soft px-3 py-2 hover:bg-indigo-soft/70">Cerrar inscripciones</button>
         </div>
       </div>
 
@@ -80,12 +80,12 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
         }}
       >
         <input
-          className="w-80 rounded-lg border border-papel/20 bg-talavera-deep px-3 py-2"
+          className="w-80 rounded-lg border border-papel/20 bg-indigo-deep px-3 py-2"
           placeholder="Nombre de quien ya pagó por fuera"
           value={manual}
           onChange={(e) => setManual(e.target.value)}
         />
-        <button className="rounded-lg bg-talavera-soft px-3 py-2 hover:bg-talavera-soft/70">Agregar confirmado</button>
+        <button className="rounded-lg bg-indigo-soft px-3 py-2 hover:bg-indigo-soft/70">Agregar confirmado</button>
         <span className="text-xs text-papel/55">No cuenta como ingreso CoDi.</span>
       </form>
 
@@ -94,7 +94,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
           <h2 className="font-semibold">Apartados</h2>
           <div className="mt-3 overflow-x-auto rounded-2xl border border-papel/20">
             <table className="w-full text-left text-sm">
-              <thead className="bg-talavera-deep text-papel/75">
+              <thead className="bg-indigo-deep text-papel/75">
                 <tr>
                   <th className="p-3">#</th>
                   <th className="p-3">Persona</th>
@@ -123,7 +123,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
                     {snap.mock && (
                       <td className="p-3">
                         {h.source !== "manual" && (
-                          <button onClick={() => simulate(h.id)} className="rounded bg-papel/15 px-2 py-1 text-boleto">
+                          <button onClick={() => simulate(h.id)} className="rounded bg-papel/15 px-2 py-1 text-amarillo">
                             pago
                           </button>
                         )}
@@ -140,7 +140,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
           <ol className="mt-3 space-y-2">
             {snap.waitlist.length === 0 && <li className="text-papel/55">Nadie esperando</li>}
             {snap.waitlist.map((w) => (
-              <li key={w.id} className="rounded-lg bg-talavera-deep px-3 py-2">
+              <li key={w.id} className="rounded-lg bg-indigo-deep px-3 py-2">
                 {w.position}. {w.name}
               </li>
             ))}
@@ -153,8 +153,8 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
 
 function Kpi({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-talavera-deep p-4">
-      <div className="cond text-4xl tabular-nums text-boleto">{value}</div>
+    <div className="rounded-2xl bg-indigo-deep p-4">
+      <div className="cond text-4xl tabular-nums text-amarillo">{value}</div>
       <div className="text-sm text-papel/75">{label}</div>
     </div>
   );

@@ -23,7 +23,7 @@ export function SelloMarca({ size = 96, color = "currentColor", className }: { s
 
 /** Encabezado de las vistas del celular. */
 export function Encabezado({ tone = "tinta" }: { tone?: "tinta" | "papel" }) {
-  const c = tone === "tinta" ? "text-talavera" : "text-papel";
+  const c = tone === "tinta" ? "text-indigo" : "text-papel";
   return (
     <header className={`flex items-center gap-2.5 ${c}`}>
       <SelloMarca size={44} />

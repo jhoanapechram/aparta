@@ -14,7 +14,7 @@ export default function Boleto({ params }: { params: Promise<{ id: string }> }) 
   useEffect(() => {
     load();
   }, [load]);
-  if (!hold) return <div className="grid min-h-dvh place-items-center bg-crema text-tinta-soft">Cargando tu boleto…</div>;
+  if (!hold) return <div className="grid min-h-dvh place-items-center bg-amarillo text-tinta-soft">Cargando tu boleto…</div>;
   return <Live hold={hold} reload={load} />;
 }
 
@@ -56,15 +56,18 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
   // ---------- Pagado: el sello ----------
   if (hold.status === "pagado") {
     return (
-      <main className="min-h-dvh bg-crema text-tinta">
-        <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-5">
+      <main className="min-h-dvh bg-amarillo text-tinta">
+        <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-5 lg:max-w-5xl lg:px-10 lg:pt-10">
           <Encabezado />
-          <div className="mt-6 text-center">
-            <Turnito mood="pagado" size={120} className="mx-auto text-talavera" />
-            <h1 className="cond mt-3 text-5xl text-talavera">¡Ya quedó, {first}!</h1>
+          <div className="lg:mt-12 lg:grid lg:grid-cols-2 lg:items-center lg:gap-14">
+          <div className="mt-6 text-center lg:mt-0">
+            <Turnito mood="pagado" size={120} className="mx-auto text-indigo lg:h-[198px] lg:w-[180px]" />
+            <h1 className="cond mt-3 text-5xl text-indigo lg:text-7xl">¡Ya quedó, {first}!</h1>
             <p className="mt-1 text-lg text-tinta-soft">Tu lugar está confirmado.</p>
           </div>
-          <section className="ticket-v mt-6 shadow-[0_12px_30px_rgba(28,63,170,0.12)]" style={{ ["--cuty" as string]: "calc(100% - 140px)" }}>
+          <div>
+          <div className="lift">
+          <section className="ticket-v mt-6 lg:mt-0" style={{ ["--cuty" as string]: "calc(100% - 140px)" }}>
             <div className="px-6 pb-8 pt-6">
               <p className="cond text-4xl">{hold.eventName}</p>
               <p className="mt-1 text-tinta-soft">{hold.eventDescription}</p>
@@ -83,7 +86,10 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
               </span>
             </div>
           </section>
+          </div>
           <p className="mt-4 text-center text-tinta-soft">Muestra este código al llegar.</p>
+          </div>
+          </div>
         </div>
       </main>
     );
@@ -105,16 +111,16 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
     };
     const m = msg[hold.status];
     return (
-      <main className="min-h-dvh bg-crema text-tinta">
-        <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-5">
+      <main className="min-h-dvh bg-amarillo text-tinta">
+        <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-5 lg:max-w-xl lg:pt-10">
           <Encabezado />
           <div className="mt-10 text-center">
-            <Turnito mood={hold.status === "cancelado" ? "hola" : "dormido"} size={120} className="mx-auto text-talavera" />
+            <Turnito mood={hold.status === "cancelado" ? "hola" : "dormido"} size={120} className="mx-auto text-indigo" />
             <p className="mt-4 text-tinta-soft">{hold.eventName}</p>
-            <h1 className="cond mt-1 text-5xl text-talavera">{m.title}</h1>
+            <h1 className="cond mt-1 text-5xl text-indigo">{m.title}</h1>
             <p className="mx-auto mt-4 max-w-sm text-lg">{m.body}</p>
           </div>
-          <a href={`/e/${hold.eventId}`} className="cond mt-auto rounded-full bg-talavera px-4 py-4 text-center text-3xl text-papel">
+          <a href={`/e/${hold.eventId}`} className="cond mt-auto rounded-full bg-indigo px-4 py-4 text-center text-3xl text-papel">
             Volver al evento
           </a>
         </div>
@@ -128,12 +134,13 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
   const pct = total > 0 ? (left / total) * 100 : 0;
 
   return (
-    <main className="min-h-dvh bg-crema text-tinta">
-      <div className="mx-auto flex max-w-md flex-col px-5 pb-8 pt-5">
+    <main className="min-h-dvh bg-amarillo text-tinta">
+      <div className="mx-auto flex max-w-md flex-col px-5 pb-8 pt-5 lg:max-w-6xl lg:px-10 lg:pt-10">
         <Encabezado />
-
+        <div className="lg:mt-8 lg:grid lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-14">
+        <div>
         {hold.source === "cascada" && (
-          <div className="animate-pop mt-4 flex items-center gap-3 rounded-[24px] bg-talavera px-5 py-4 text-papel">
+          <div className="animate-pop mt-4 flex items-center gap-3 rounded-[24px] bg-indigo px-5 py-4 text-papel lg:mt-0 lg:mb-5">
             <Turnito mood="tetoco" size={74} className="shrink-0 text-papel" />
             <p>
               <strong className="cond block text-4xl">¡Te tocó, {first}!</strong>
@@ -142,7 +149,8 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
           </div>
         )}
 
-        <section className="ticket-v ticket-v--pending mt-4 shadow-[0_12px_30px_rgba(28,63,170,0.12)]" style={{ ["--cuty" as string]: "calc(100% - 150px)" }}>
+        <div className="lift mt-4 lg:mt-0">
+        <section className="ticket-v ticket-v--pending" style={{ ["--cuty" as string]: "calc(100% - 150px)" }}>
           <div className="px-6 pb-7 pt-6">
             <p className="text-tinta/75">{hold.eventName}</p>
             <p className="mt-3 text-lg">Paga {mxn(hold.price)} en</p>
@@ -170,46 +178,57 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
             </div>
           </div>
         </section>
+        </div>
+        </div>
 
-        <div className="mt-5 grid gap-3">
-          <div className="grid grid-cols-2 gap-3">
+        <div className="mt-5 grid gap-3 lg:mt-0 lg:rounded-[28px] lg:bg-papel lg:p-8 lg:shadow-[0_14px_40px_rgba(35,0,63,0.12)]">
+          <div className="hidden lg:block">
+            <h2 className="cond text-4xl">¿Estás en la computadora?</h2>
+            <p className="mt-1 text-tinta-soft">Escanea este QR con la app de tu banco, o acepta el cobro que te llegó al celular.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-3 lg:order-last">
             {hold.qrString && (
-              <button onClick={() => setShowQr((v) => !v)} aria-expanded={showQr} className="rounded-full border-2 border-talavera px-4 py-3 font-semibold text-talavera">
+              <button onClick={() => setShowQr((v) => !v)} aria-expanded={showQr} className="rounded-full border-2 border-indigo px-4 py-3 font-semibold text-indigo lg:hidden">
                 {showQr ? "Ocultar QR" : "Pagar con QR"}
               </button>
             )}
-            <button disabled={busy} onClick={() => act("link")} className="rounded-full border-2 border-talavera px-4 py-3 font-semibold text-talavera disabled:opacity-50">
+            <button disabled={busy} onClick={() => act("link")} className="rounded-full border-2 border-indigo px-4 py-3 font-semibold text-indigo disabled:opacity-50">
               Pagar con enlace
             </button>
           </div>
-          {showQr && hold.qrString && (
+          {hold.qrString && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/api/qr?text=${encodeURIComponent(hold.qrString)}`} alt="QR CoDi de tu apartado; escanéalo desde otro celular" className="mx-auto w-60 rounded-2xl bg-papel p-3" />
+            <img
+              src={`/api/qr?text=${encodeURIComponent(hold.qrString)}`}
+              alt="QR CoDi de tu apartado; escanéalo con la app de tu banco"
+              className={`${showQr ? "block" : "hidden"} mx-auto w-60 rounded-2xl bg-papel p-3 lg:block lg:w-64 lg:border-2 lg:border-lila`}
+            />
           )}
 
           {confirmCancel ? (
-            <div className="rounded-2xl bg-papel p-4">
+            <div className="rounded-2xl bg-papel p-4 lg:order-last lg:bg-amarillo">
               <p>¿Ceder tu lugar? Pasará al siguiente de la fila y no podrás recuperarlo.</p>
               <div className="mt-3 flex gap-3">
-                <button disabled={busy} onClick={() => act("cancel")} className="rounded-full bg-talavera px-4 py-2 font-semibold text-papel">
+                <button disabled={busy} onClick={() => act("cancel")} className="rounded-full bg-indigo px-4 py-2 font-semibold text-papel">
                   Sí, ceder mi lugar
                 </button>
-                <button onClick={() => setConfirmCancel(false)} className="rounded-full px-4 py-2 font-semibold text-talavera underline">
+                <button onClick={() => setConfirmCancel(false)} className="rounded-full px-4 py-2 font-semibold text-indigo underline">
                   Me lo quedo
                 </button>
               </div>
             </div>
           ) : (
-            <button onClick={() => setConfirmCancel(true)} className="py-2 text-tinta-soft underline">
+            <button onClick={() => setConfirmCancel(true)} className="py-2 text-tinta-soft underline lg:order-last">
               Ya no puedo ir: ceder mi lugar
             </button>
           )}
 
           {hold.mock && (
-            <button onClick={simulate} className="rounded-full border-2 border-dashed border-tinta/30 px-4 py-3 text-tinta-soft">
+            <button onClick={simulate} className="rounded-full border-2 border-dashed border-tinta/30 px-4 py-3 text-tinta-soft lg:order-last">
               Modo simulado: fingir que pagué
             </button>
           )}
+        </div>
         </div>
       </div>
     </main>

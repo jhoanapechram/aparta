@@ -15,7 +15,7 @@ export default function Fila({ params }: { params: Promise<{ id: string }> }) {
   useEffect(() => {
     load();
   }, [load]);
-  if (!w) return <div className="grid min-h-dvh place-items-center bg-crema text-tinta-soft">Cargando…</div>;
+  if (!w) return <div className="grid min-h-dvh place-items-center bg-amarillo text-tinta-soft">Cargando…</div>;
   return <Live w={w} reload={load} />;
 }
 
@@ -46,11 +46,11 @@ function Live({ w, reload }: { w: WaitView; reload: () => void }) {
 
   if (w.status === "retirado")
     return (
-      <main className="min-h-dvh bg-crema text-tinta">
+      <main className="min-h-dvh bg-amarillo text-tinta">
         <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 text-center">
-          <Turnito mood="dormido" size={110} className="text-talavera" />
+          <Turnito mood="dormido" size={110} className="text-indigo" />
           <p className="mt-4 text-xl">Saliste de la fila de {w.eventName}.</p>
-          <a href={`/e/${w.eventId}`} className="mt-6 rounded-full border-2 border-talavera px-6 py-3 font-semibold text-talavera">
+          <a href={`/e/${w.eventId}`} className="mt-6 rounded-full border-2 border-indigo px-6 py-3 font-semibold text-indigo">
             Volver al evento
           </a>
         </div>
@@ -63,46 +63,48 @@ function Live({ w, reload }: { w: WaitView; reload: () => void }) {
   const shown = Math.min(ahead, 5);
 
   return (
-    <main className="min-h-dvh bg-crema text-tinta">
-      <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-5">
+    <main className="min-h-dvh bg-amarillo text-tinta">
+      <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-5 lg:max-w-5xl lg:px-10 lg:pt-10">
         <Encabezado />
-
-        <section className="mt-6 text-center">
-          <Turnito mood="espera" size={120} className="mx-auto text-talavera" fill="#ffd447" />
+        <div className="flex flex-1 flex-col lg:mt-10 lg:grid lg:flex-none lg:grid-cols-2 lg:items-center lg:gap-14">
+        <section className="mt-6 text-center lg:mt-0 lg:rounded-[28px] lg:bg-papel lg:p-10">
+          <Turnito mood="espera" size={120} className="mx-auto text-indigo lg:h-[176px] lg:w-[160px]" fill="#bcacce" />
           <p className="mt-3 text-lg text-tinta-soft">{w.eventName}</p>
           <p className="mt-1 text-xl">{first}, vas en el</p>
-          <p key={pos} className="cond animate-pop text-[8.5rem] leading-none tabular-nums text-talavera" aria-live="polite">
+          <p key={pos} className="cond animate-pop text-[8.5rem] leading-none tabular-nums text-indigo" aria-live="polite">
             {pos}
           </p>
           <p className="text-lg text-tinta-soft">{ahead === 0 ? "Eres el siguiente" : `${ahead} ${ahead === 1 ? "persona va" : "personas van"} antes que tú`}</p>
         </section>
 
+        <div className="flex flex-1 flex-col">
+        <h2 className="cond mb-6 hidden text-5xl lg:block">Así va la fila</h2>
         {/* La fila, en boletos */}
-        <div className="mt-6 flex items-end justify-center gap-2" aria-hidden="true">
+        <div className="mt-6 flex items-end justify-center gap-2 lg:mt-0 lg:justify-start" aria-hidden="true">
           {Array.from({ length: shown }, (_, i) => (
-            <span key={i} className="h-12 w-9 rounded-md border-2 border-talavera/40 bg-papel" />
+            <span key={i} className="h-12 w-9 rounded-md border-2 border-indigo/40 bg-papel lg:h-20 lg:w-14" />
           ))}
           {ahead > shown && <span className="pb-3 text-tinta-soft">+{ahead - shown}</span>}
-          <span className="grid h-16 w-12 place-items-center rounded-lg border-2 border-talavera bg-boleto text-sm font-bold">Tú</span>
+          <span className="grid h-16 w-12 place-items-center rounded-lg border-2 border-indigo bg-naranja text-sm font-bold text-papel lg:h-24 lg:w-[72px] lg:text-lg">Tú</span>
         </div>
 
-        <p className="mt-7 rounded-2xl bg-papel px-5 py-4 text-center">
+        <p className="mt-7 rounded-2xl bg-papel px-5 py-4 text-center lg:text-left lg:text-lg">
           Deja esta pantalla abierta. Si alguien no paga a tiempo, su lugar pasa a ti: te llega el cobro a tu banco y esta pantalla cambia sola.
         </p>
-        <p className="mt-3 flex items-center justify-center gap-2 text-tinta-soft">
-          <span className={`inline-block h-2.5 w-2.5 rounded-full ${connected ? "animate-pulse bg-sello" : "bg-aviso"}`} />
+        <p className="mt-3 flex items-center justify-center gap-2 text-tinta-soft lg:justify-start">
+          <span className={`inline-block h-2.5 w-2.5 rounded-full ${connected ? "animate-pulse bg-naranja" : "bg-naranja"}`} />
           {connected ? "Conectado en vivo" : "Reconectando…"}
         </p>
 
-        <div className="mt-auto pt-8 text-center">
+        <div className="mt-auto pt-8 text-center lg:text-left">
           {confirmLeave ? (
             <div className="flex flex-col gap-3">
               <p>¿Salir de la fila? Perderás tu turno.</p>
               <div className="flex justify-center gap-3">
-                <button onClick={leave} className="rounded-full bg-talavera px-5 py-2.5 font-semibold text-papel">
+                <button onClick={leave} className="rounded-full bg-indigo px-5 py-2.5 font-semibold text-papel">
                   Sí, salir
                 </button>
-                <button onClick={() => setConfirmLeave(false)} className="rounded-full border-2 border-talavera px-5 py-2.5 font-semibold text-talavera">
+                <button onClick={() => setConfirmLeave(false)} className="rounded-full border-2 border-indigo px-5 py-2.5 font-semibold text-indigo">
                   Seguir en la fila
                 </button>
               </div>
@@ -112,6 +114,8 @@ function Live({ w, reload }: { w: WaitView; reload: () => void }) {
               Salir de la fila
             </button>
           )}
+        </div>
+        </div>
         </div>
       </div>
     </main>

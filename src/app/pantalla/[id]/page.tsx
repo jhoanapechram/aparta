@@ -70,7 +70,7 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
             <p
               key={n.id}
               className={`animate-pop flex items-center gap-3 rounded-2xl py-2 pl-3 pr-6 text-2xl font-bold ${
-                n.tone === "ok" ? "bg-sello text-papel" : n.tone === "free" ? "bg-boleto text-tinta" : "bg-papel text-talavera"
+                n.tone === "ok" ? "bg-naranja text-papel" : n.tone === "free" ? "bg-lila text-tinta" : "bg-papel text-indigo"
               }`}
             >
               <Turnito mood={n.tone === "ok" ? "pagado" : n.tone === "free" ? "dormido" : "tetoco"} size={44} accent="#fffefa" />
@@ -81,7 +81,7 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
 
         <p className="mt-auto pt-6 text-2xl text-papel/85">
           La fila ya recuperó{" "}
-          <span key={snap.stats.recovered} className="cond animate-pop inline-block align-baseline text-5xl text-boleto">
+          <span key={snap.stats.recovered} className="cond animate-pop inline-block align-baseline text-5xl text-amarillo">
             {mxn(snap.stats.recovered)}
           </span>{" "}
           de lugares que se iban a quedar vacíos
@@ -113,7 +113,7 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
           )}
           <p className="mt-8 text-sm text-tinta-soft">Pagas con CoDi desde la app de tu banco</p>
         </div>
-        {!connected && <p className="text-sm text-boleto">Reconectando con el servidor…</p>}
+        {!connected && <p className="text-sm text-amarillo">Reconectando con el servidor…</p>}
       </aside>
 
     </main>

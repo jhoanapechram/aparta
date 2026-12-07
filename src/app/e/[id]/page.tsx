@@ -25,7 +25,7 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
     }
   }, []);
 
-  if (!snap) return <div className="grid min-h-dvh place-items-center bg-crema text-tinta-soft">Cargando…</div>;
+  if (!snap) return <div className="grid min-h-dvh place-items-center bg-amarillo text-tinta-soft">Cargando…</div>;
   const { event } = snap;
   const full = snap.free === 0 || snap.waitlist.length > 0;
   const closed = event.status !== "abierto";
@@ -53,16 +53,18 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
   }
 
   return (
-    <main className="min-h-dvh bg-crema text-tinta">
-      <div className="mx-auto flex max-w-md flex-col px-5 pb-10 pt-5">
+    <main className="min-h-dvh bg-amarillo text-tinta">
+      <div className="mx-auto flex max-w-md flex-col px-5 pb-10 pt-5 lg:max-w-6xl lg:px-10 lg:pt-10">
         <Encabezado />
+        <div className="lg:mt-8 lg:grid lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-14">
+        <div>
 
         {/* Portada del evento */}
-        <section className="relative mt-4 overflow-hidden rounded-[28px] bg-talavera px-6 pb-6 pt-7 text-papel">
-          <Turnito mood={full ? "espera" : "hola"} size={92} className="absolute bottom-3 right-3 text-papel" fill={full ? "#ffd447" : "none"} />
-          <h1 className="cond max-w-[78%] text-5xl">{event.name}</h1>
+        <section className="relative mt-4 overflow-hidden rounded-[28px] bg-indigo px-6 pb-6 pt-7 text-papel lg:mt-0 lg:px-10 lg:pb-10 lg:pt-12">
+          <Turnito mood={full ? "espera" : "hola"} size={92} className="absolute bottom-3 right-3 text-papel lg:bottom-6 lg:right-8 lg:h-[200px] lg:w-[180px]" fill={full ? "#bcacce" : "none"} />
+          <h1 className="cond max-w-[78%] text-5xl lg:max-w-[70%] lg:text-7xl">{event.name}</h1>
           <p className="mt-2 max-w-[70%] text-papel/85">{event.description}</p>
-          <p className="mt-6 inline-flex rounded-full bg-papel px-4 py-1.5 font-semibold text-talavera">{mxn(event.price)} por lugar</p>
+          <p className="mt-6 inline-flex rounded-full bg-papel px-4 py-1.5 font-semibold text-indigo">{mxn(event.price)} por lugar</p>
         </section>
 
         {/* Disponibilidad */}
@@ -71,17 +73,17 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
             <span className="rounded-full border-2 border-tinta/20 px-4 py-1.5">Inscripciones cerradas</span>
           ) : full ? (
             <>
-              <span className="rounded-full bg-boleto px-4 py-1.5 font-semibold">Cupo lleno</span>
-              <span className="rounded-full border-2 border-talavera/25 px-4 py-1.5 text-talavera">
+              <span className="rounded-full bg-naranja px-4 py-1.5 font-semibold text-papel">Cupo lleno</span>
+              <span className="rounded-full border-2 border-indigo/25 px-4 py-1.5 text-indigo">
                 {snap.waitlist.length === 0 ? "Nadie en la fila" : `${snap.waitlist.length} en la fila`}
               </span>
             </>
           ) : (
             <>
-              <span className="rounded-full bg-talavera px-4 py-1.5 font-semibold text-papel">
+              <span className="rounded-full bg-indigo px-4 py-1.5 font-semibold text-papel">
                 {snap.free === 1 ? "Queda 1 lugar" : `Quedan ${snap.free} lugares`}
               </span>
-              <span className="rounded-full border-2 border-talavera/25 px-4 py-1.5 text-talavera">de {event.capacity}</span>
+              <span className="rounded-full border-2 border-indigo/25 px-4 py-1.5 text-indigo">de {event.capacity}</span>
             </>
           )}
         </div>
@@ -94,7 +96,7 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
             ["Si no se paga, pasa al siguiente", full ? "Cuando alguien no paga a tiempo, su lugar pasa a ti." : "Tu lugar pasa solo a quien sigue en la fila."],
           ].map(([t, d], i) => (
             <li key={t} className="flex items-start gap-3">
-              <span className="cond grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-talavera text-xl text-talavera">{i + 1}</span>
+              <span className="cond grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-indigo text-xl text-indigo">{i + 1}</span>
               <span>
                 <span className="block font-semibold">{t}</span>
                 <span className="text-tinta-soft">{d}</span>
@@ -103,12 +105,15 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
           ))}
         </ol>
 
+        </div>
+
         {!closed && (
-          <form onSubmit={submit} className="mt-7 flex flex-col gap-4" noValidate>
+          <form onSubmit={submit} className="mt-7 flex flex-col gap-4 lg:mt-0 lg:rounded-[28px] lg:bg-papel lg:p-8 lg:shadow-[0_14px_40px_rgba(35,0,63,0.12)]" noValidate>
+            <h2 className="cond hidden text-4xl lg:block">{full ? "Fórmate en la fila" : "Aparta tu lugar"}</h2>
             <label className="flex flex-col gap-1.5">
               <span className="font-semibold">Tu nombre</span>
               <input
-                className="rounded-2xl border-2 border-crema-deep bg-papel px-4 py-3.5 text-lg placeholder:text-tinta-soft/60 focus:border-talavera focus:outline-none"
+                className="rounded-2xl border-2 border-amarillo-deep bg-papel px-4 py-3.5 text-lg placeholder:text-tinta-soft/60 focus:border-indigo focus:outline-none"
                 autoComplete="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -121,7 +126,7 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
                 <span className="font-normal tabular-nums text-tinta-soft">{phone.length}/10</span>
               </span>
               <input
-                className="rounded-2xl border-2 border-crema-deep bg-papel px-4 py-3.5 text-lg tabular-nums placeholder:text-tinta-soft/60 focus:border-talavera focus:outline-none"
+                className="rounded-2xl border-2 border-amarillo-deep bg-papel px-4 py-3.5 text-lg tabular-nums placeholder:text-tinta-soft/60 focus:border-indigo focus:outline-none"
                 inputMode="numeric"
                 autoComplete="tel-national"
                 value={phone}
@@ -132,17 +137,18 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
 
             <button
               disabled={!valid || busy}
-              className="cond mt-1 rounded-full bg-talavera px-4 py-4 text-3xl text-papel transition active:scale-[0.98] disabled:bg-crema-deep disabled:text-tinta-soft"
+              className="cond mt-1 rounded-full bg-naranja px-4 py-4 text-3xl text-papel transition hover:bg-naranja-deep active:scale-[0.98] disabled:bg-amarillo-deep disabled:text-tinta-soft"
             >
               {busy ? "Un momento…" : full ? "Formarme en la fila" : `Apartar por ${mxn(event.price)}`}
             </button>
             {error && (
-              <p role="alert" className="rounded-2xl bg-aviso px-4 py-3 text-center text-papel">
+              <p role="alert" className="rounded-2xl bg-naranja px-4 py-3 text-center text-papel">
                 {error}
               </p>
             )}
           </form>
         )}
+        </div>
       </div>
     </main>
   );
