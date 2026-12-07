@@ -11,8 +11,11 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-MX">
-      <body className="min-h-dvh antialiased">{children}</body>
+    <html lang="es-MX" suppressHydrationWarning>
+      {/* Extensiones como Grammarly agregan atributos al <body>; se ignoran para no ensuciar la consola. */}
+      <body className="min-h-dvh antialiased" suppressHydrationWarning>
+        {children}
+      </body>
     </html>
   );
 }
