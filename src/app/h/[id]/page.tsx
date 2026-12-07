@@ -3,6 +3,8 @@ import { use, useCallback, useEffect, useRef, useState } from "react";
 import { useEventStream } from "@/lib/useEventStream";
 import type { HoldView } from "@/lib/aparta";
 import { clock, mxn } from "@/lib/format";
+import Turnito from "@/components/Turnito";
+import { Encabezado } from "@/components/Marca";
 
 // Tu boleto: cobro CoDi, cuenta regresiva y el sello de pagado.
 export default function Boleto({ params }: { params: Promise<{ id: string }> }) {
@@ -12,7 +14,7 @@ export default function Boleto({ params }: { params: Promise<{ id: string }> }) 
   useEffect(() => {
     load();
   }, [load]);
-  if (!hold) return <div className="grid min-h-dvh place-items-center text-papel/70">Cargando tu boleto…</div>;
+  if (!hold) return <div className="grid min-h-dvh place-items-center bg-crema text-tinta-soft">Cargando tu boleto…</div>;
   return <Live hold={hold} reload={load} />;
 }
 
@@ -54,29 +56,35 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
   // ---------- Pagado: el sello ----------
   if (hold.status === "pagado") {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col px-5 py-6">
-        <p className="cond text-xl text-boleto">Aparta</p>
-        <section className="ticket-v mt-4" style={{ ["--cuty" as string]: "calc(100% - 140px)" }}>
-          <div className="px-6 pb-8 pt-7">
-            <p className="text-lg text-tinta-soft">{first}, tu lugar está confirmado</p>
-            <h1 className="cond mt-2 text-5xl">{hold.eventName}</h1>
-            <p className="mt-2 text-tinta-soft">{hold.eventDescription}</p>
-            <p className="mt-4">
-              Pagaste {mxn(hold.price)} con CoDi.
-              {hold.late ? " Tu pago llegó después del tiempo, pero aún había lugar." : ""}
-            </p>
+      <main className="min-h-dvh bg-crema text-tinta">
+        <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-5">
+          <Encabezado />
+          <div className="mt-6 text-center">
+            <Turnito mood="pagado" size={120} className="mx-auto text-talavera" />
+            <h1 className="cond mt-3 text-5xl text-talavera">¡Ya quedó, {first}!</h1>
+            <p className="mt-1 text-lg text-tinta-soft">Tu lugar está confirmado.</p>
           </div>
-          <div className="flex h-[140px] items-center justify-between px-6">
-            <div>
-              <p className="text-tinta-soft">Código de entrada</p>
-              <p className="cond text-7xl tracking-[0.12em] tabular-nums">{hold.confirmationCode}</p>
+          <section className="ticket-v mt-6 shadow-[0_12px_30px_rgba(28,63,170,0.12)]" style={{ ["--cuty" as string]: "calc(100% - 140px)" }}>
+            <div className="px-6 pb-8 pt-6">
+              <p className="cond text-4xl">{hold.eventName}</p>
+              <p className="mt-1 text-tinta-soft">{hold.eventDescription}</p>
+              <p className="mt-4">
+                Pagaste {mxn(hold.price)} con CoDi.
+                {hold.late ? " Tu pago llegó después del tiempo, pero aún había lugar." : ""}
+              </p>
             </div>
-            <span className="sello sello--in text-4xl" role="img" aria-label="Pagado">
-              PAGADO
-            </span>
-          </div>
-        </section>
-        <p className="mt-4 text-center text-papel/80">Muestra este código al llegar.</p>
+            <div className="flex h-[140px] items-center justify-between px-6">
+              <div>
+                <p className="text-tinta-soft">Código de entrada</p>
+                <p className="cond text-7xl tracking-[0.12em] tabular-nums">{hold.confirmationCode}</p>
+              </div>
+              <span className="sello sello--in text-4xl" role="img" aria-label="Pagado">
+                PAGADO
+              </span>
+            </div>
+          </section>
+          <p className="mt-4 text-center text-tinta-soft">Muestra este código al llegar.</p>
+        </div>
       </main>
     );
   }
@@ -97,18 +105,19 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
     };
     const m = msg[hold.status];
     return (
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col px-5 py-6">
-        <p className="cond text-xl text-boleto">Aparta</p>
-        <section className="ticket-v mt-4" style={{ ["--cuty" as string]: "calc(100% - 130px)" }}>
-          <div className="px-6 pb-7 pt-7">
-            <p className="text-tinta-soft">{hold.eventName}</p>
-            <h1 className="cond mt-2 text-5xl">{m.title}</h1>
+      <main className="min-h-dvh bg-crema text-tinta">
+        <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-5">
+          <Encabezado />
+          <div className="mt-10 text-center">
+            <Turnito mood={hold.status === "cancelado" ? "hola" : "dormido"} size={120} className="mx-auto text-talavera" />
+            <p className="mt-4 text-tinta-soft">{hold.eventName}</p>
+            <h1 className="cond mt-1 text-5xl text-talavera">{m.title}</h1>
+            <p className="mx-auto mt-4 max-w-sm text-lg">{m.body}</p>
           </div>
-          <p className="flex h-[130px] items-center px-6 text-lg">{m.body}</p>
-        </section>
-        <a href={`/e/${hold.eventId}`} className="cond mt-6 rounded-2xl bg-papel px-4 py-4 text-center text-2xl text-tinta">
-          Volver al evento
-        </a>
+          <a href={`/e/${hold.eventId}`} className="cond mt-auto rounded-full bg-talavera px-4 py-4 text-center text-3xl text-papel">
+            Volver al evento
+          </a>
+        </div>
       </main>
     );
   }
@@ -119,82 +128,100 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
   const pct = total > 0 ? (left / total) * 100 : 0;
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col px-5 py-6">
-      <p className="cond text-xl text-boleto">Aparta</p>
+    <main className="min-h-dvh bg-crema text-tinta">
+      <div className="mx-auto flex max-w-md flex-col px-5 pb-8 pt-5">
+        <Encabezado />
 
-      {hold.source === "cascada" && (
-        <p className="animate-pop mt-3 rounded-2xl bg-papel px-5 py-4 text-tinta">
-          <strong className="cond block text-3xl">¡Te tocó, {first}!</strong>
-          Alguien no pagó a tiempo y su lugar pasó a ti.
-        </p>
-      )}
-
-      <section className="ticket-v ticket-v--pending mt-4" style={{ ["--cuty" as string]: "calc(100% - 150px)" }}>
-        <div className="px-6 pb-7 pt-6">
-        <p className="text-tinta/75">{hold.eventName}</p>
-        <p className="mt-3 text-lg">Paga {mxn(hold.price)} en</p>
-        <p className="cond text-[7rem] leading-none tabular-nums" aria-label={`Te quedan ${clock(left)} para pagar`}>
-          {clock(left)}
-        </p>
-        <div className="drain mt-3">
-          <span style={{ width: `${pct}%` }} />
-        </div>
-        </div>
-
-        <div className="flex h-[150px] flex-col justify-center px-6" aria-live="polite">
-          {!hold.chargesReady ? (
-            <p className="text-lg">Estamos generando tu cobro CoDi…</p>
-          ) : hold.pushSent ? (
-            <>
-              <p className="cond text-3xl">Abre la app de tu banco</p>
-              <p className="mt-1">
-                Te llegó un cobro CoDi al celular {hold.phoneMasked}. Acéptalo y esta pantalla se sella sola.
-              </p>
-            </>
-          ) : (
-            <p className="text-lg">No pudimos enviar el cobro a tu celular. Paga con el QR o con el enlace de abajo.</p>
-          )}
-        </div>
-      </section>
-
-      <div className="mt-5 grid gap-3">
-        {hold.qrString && (
-          <button onClick={() => setShowQr((v) => !v)} aria-expanded={showQr} className="rounded-xl bg-talavera-soft px-4 py-3.5 text-left">
-            {showQr ? "Ocultar el QR" : "Pagar escaneando un QR desde otro celular"}
-          </button>
+        {hold.source === "cascada" && (
+          <div className="animate-pop mt-4 flex items-center gap-3 rounded-[24px] bg-talavera px-5 py-4 text-papel">
+            <Turnito mood="tetoco" size={74} className="shrink-0 text-papel" />
+            <p>
+              <strong className="cond block text-4xl">¡Te tocó, {first}!</strong>
+              Alguien no pagó a tiempo y su lugar pasó a ti.
+            </p>
+          </div>
         )}
-        {showQr && hold.qrString && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={`/api/qr?text=${encodeURIComponent(hold.qrString)}`} alt="QR CoDi de tu apartado" className="mx-auto w-64 rounded-2xl bg-papel p-3" />
-        )}
-        <button disabled={busy} onClick={() => act("link")} className="rounded-xl bg-talavera-soft px-4 py-3.5 text-left disabled:opacity-50">
-          Pagar con enlace de pago
-        </button>
 
-        {confirmCancel ? (
-          <div className="rounded-xl border border-papel/30 p-4">
-            <p>¿Ceder tu lugar? Pasará al siguiente de la fila y no podrás recuperarlo.</p>
-            <div className="mt-3 flex gap-3">
-              <button disabled={busy} onClick={() => act("cancel")} className="rounded-lg bg-papel px-4 py-2 font-semibold text-tinta">
-                Sí, ceder mi lugar
-              </button>
-              <button onClick={() => setConfirmCancel(false)} className="px-4 py-2 underline">
-                Me lo quedo
-              </button>
+        <section className="ticket-v ticket-v--pending mt-4 shadow-[0_12px_30px_rgba(28,63,170,0.12)]" style={{ ["--cuty" as string]: "calc(100% - 150px)" }}>
+          <div className="px-6 pb-7 pt-6">
+            <p className="text-tinta/75">{hold.eventName}</p>
+            <p className="mt-3 text-lg">Paga {mxn(hold.price)} en</p>
+            <p className="cond text-[7rem] leading-none tabular-nums" aria-label={`Te quedan ${clock(left)} para pagar`}>
+              {clock(left)}
+            </p>
+            <div className="drain mt-3">
+              <span style={{ width: `${pct}%` }} />
             </div>
           </div>
-        ) : (
-          <button onClick={() => setConfirmCancel(true)} className="px-1 py-2 text-left text-papel/75 underline">
-            Ya no puedo ir: ceder mi lugar
-          </button>
-        )}
 
-        {hold.mock && (
-          <button onClick={simulate} className="mt-2 rounded-xl border-2 border-dashed border-papel/40 px-4 py-3 text-papel/80">
-            Modo simulado: fingir que pagué
-          </button>
-        )}
+          <div className="flex h-[150px] items-center gap-4 px-6" aria-live="polite">
+            <BankIcon />
+            <div>
+              {!hold.chargesReady ? (
+                <p className="text-lg">Estamos generando tu cobro CoDi…</p>
+              ) : hold.pushSent ? (
+                <>
+                  <p className="cond text-3xl">Abre la app de tu banco</p>
+                  <p className="mt-1">Te llegó el cobro CoDi al {hold.phoneMasked}. Acéptalo y aquí se sella solo.</p>
+                </>
+              ) : (
+                <p className="text-lg">No pudimos enviar el cobro a tu celular. Paga con el QR o el enlace.</p>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <div className="mt-5 grid gap-3">
+          <div className="grid grid-cols-2 gap-3">
+            {hold.qrString && (
+              <button onClick={() => setShowQr((v) => !v)} aria-expanded={showQr} className="rounded-full border-2 border-talavera px-4 py-3 font-semibold text-talavera">
+                {showQr ? "Ocultar QR" : "Pagar con QR"}
+              </button>
+            )}
+            <button disabled={busy} onClick={() => act("link")} className="rounded-full border-2 border-talavera px-4 py-3 font-semibold text-talavera disabled:opacity-50">
+              Pagar con enlace
+            </button>
+          </div>
+          {showQr && hold.qrString && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={`/api/qr?text=${encodeURIComponent(hold.qrString)}`} alt="QR CoDi de tu apartado; escanéalo desde otro celular" className="mx-auto w-60 rounded-2xl bg-papel p-3" />
+          )}
+
+          {confirmCancel ? (
+            <div className="rounded-2xl bg-papel p-4">
+              <p>¿Ceder tu lugar? Pasará al siguiente de la fila y no podrás recuperarlo.</p>
+              <div className="mt-3 flex gap-3">
+                <button disabled={busy} onClick={() => act("cancel")} className="rounded-full bg-talavera px-4 py-2 font-semibold text-papel">
+                  Sí, ceder mi lugar
+                </button>
+                <button onClick={() => setConfirmCancel(false)} className="rounded-full px-4 py-2 font-semibold text-talavera underline">
+                  Me lo quedo
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button onClick={() => setConfirmCancel(true)} className="py-2 text-tinta-soft underline">
+              Ya no puedo ir: ceder mi lugar
+            </button>
+          )}
+
+          {hold.mock && (
+            <button onClick={simulate} className="rounded-full border-2 border-dashed border-tinta/30 px-4 py-3 text-tinta-soft">
+              Modo simulado: fingir que pagué
+            </button>
+          )}
+        </div>
       </div>
     </main>
+  );
+}
+
+function BankIcon() {
+  return (
+    <svg viewBox="0 0 48 48" width="48" height="48" className="shrink-0" aria-hidden="true">
+      <rect x="9" y="3" width="30" height="42" rx="6" fill="none" stroke="currentColor" strokeWidth="3" />
+      <path d="M17 16 L24 11 L31 16 M18 17 V25 M24 17 V25 M30 17 V25 M16 27 H32" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="24" cy="38" r="2" fill="currentColor" />
+    </svg>
   );
 }

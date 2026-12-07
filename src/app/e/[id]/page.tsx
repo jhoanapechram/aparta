@@ -3,6 +3,8 @@ import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useEventStream } from "@/lib/useEventStream";
 import { mxn } from "@/lib/format";
+import Turnito from "@/components/Turnito";
+import { Encabezado } from "@/components/Marca";
 
 // Inscripción desde el celular: lugar directo si hay, o la fila si no.
 export default function Inscripcion({ params }: { params: Promise<{ id: string }> }) {
@@ -23,13 +25,12 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
     }
   }, []);
 
-  if (!snap) return <div className="grid min-h-dvh place-items-center text-papel/70">Cargando…</div>;
+  if (!snap) return <div className="grid min-h-dvh place-items-center bg-crema text-tinta-soft">Cargando…</div>;
   const { event } = snap;
   const full = snap.free === 0 || snap.waitlist.length > 0;
   const closed = event.status !== "abierto";
   const valid = name.trim().length > 0 && phone.length === 10;
-  const minutes = Math.max(1, Math.round(event.holdSeconds / 60));
-  const windowText = event.holdSeconds < 60 ? `${event.holdSeconds} segundos` : `${minutes} minutos`;
+  const windowText = event.holdSeconds < 60 ? `${event.holdSeconds} segundos` : `${Math.round(event.holdSeconds / 60)} minutos`;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -52,79 +53,97 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col px-5 py-6">
-      <p className="cond text-xl text-boleto">Aparta</p>
+    <main className="min-h-dvh bg-crema text-tinta">
+      <div className="mx-auto flex max-w-md flex-col px-5 pb-10 pt-5">
+        <Encabezado />
 
-      <section className="ticket-v mt-4" style={{ ["--cuty" as string]: "calc(100% - 92px)" }}>
-        <div className="px-6 pb-6 pt-7">
-          <h1 className="cond text-5xl">{event.name}</h1>
-          <p className="mt-2 text-tinta-soft">{event.description}</p>
-          <p className="cond mt-4 text-4xl">{mxn(event.price)} por lugar</p>
-        </div>
-        <div className="flex h-[92px] items-center px-6 text-lg">
+        {/* Portada del evento */}
+        <section className="relative mt-4 overflow-hidden rounded-[28px] bg-talavera px-6 pb-6 pt-7 text-papel">
+          <Turnito mood={full ? "espera" : "hola"} size={92} className="absolute bottom-3 right-3 text-papel" fill={full ? "#ffd447" : "none"} />
+          <h1 className="cond max-w-[78%] text-5xl">{event.name}</h1>
+          <p className="mt-2 max-w-[70%] text-papel/85">{event.description}</p>
+          <p className="mt-6 inline-flex rounded-full bg-papel px-4 py-1.5 font-semibold text-talavera">{mxn(event.price)} por lugar</p>
+        </section>
+
+        {/* Disponibilidad */}
+        <div className="mt-4 flex flex-wrap gap-2" aria-live="polite">
           {closed ? (
-            <p>Las inscripciones ya cerraron.</p>
+            <span className="rounded-full border-2 border-tinta/20 px-4 py-1.5">Inscripciones cerradas</span>
           ) : full ? (
-            <p>
-              <strong>Cupo lleno.</strong> {snap.waitlist.length === 0 ? "Puedes ser el primero en la fila." : `Hay ${snap.waitlist.length} ${snap.waitlist.length === 1 ? "persona" : "personas"} en la fila.`}
-            </p>
+            <>
+              <span className="rounded-full bg-boleto px-4 py-1.5 font-semibold">Cupo lleno</span>
+              <span className="rounded-full border-2 border-talavera/25 px-4 py-1.5 text-talavera">
+                {snap.waitlist.length === 0 ? "Nadie en la fila" : `${snap.waitlist.length} en la fila`}
+              </span>
+            </>
           ) : (
-            <p>
-              <strong>
+            <>
+              <span className="rounded-full bg-talavera px-4 py-1.5 font-semibold text-papel">
                 {snap.free === 1 ? "Queda 1 lugar" : `Quedan ${snap.free} lugares`}
-              </strong>{" "}
-              de {event.capacity}.
-            </p>
+              </span>
+              <span className="rounded-full border-2 border-talavera/25 px-4 py-1.5 text-talavera">de {event.capacity}</span>
+            </>
           )}
         </div>
-      </section>
 
-      {!closed && (
-        <form onSubmit={submit} className="mt-6 flex flex-col gap-4" noValidate>
-          <label className="flex flex-col gap-1.5">
-            <span className="text-papel/85">Tu nombre</span>
-            <input
-              className="rounded-xl bg-papel px-4 py-3.5 text-lg text-tinta placeholder:text-tinta-soft/60"
-              autoComplete="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Como quieres que te llamen"
-            />
-          </label>
-          <label className="flex flex-col gap-1.5">
-            <span className="flex justify-between text-papel/85">
-              <span>Tu celular</span>
-              <span className="tabular-nums text-papel/60">{phone.length}/10</span>
-            </span>
-            <input
-              className="rounded-xl bg-papel px-4 py-3.5 text-lg tabular-nums text-tinta placeholder:text-tinta-soft/60"
-              inputMode="numeric"
-              autoComplete="tel-national"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
-              placeholder="10 dígitos, el de tu banca móvil"
-            />
-          </label>
+        {/* Cómo funciona: es una secuencia real */}
+        <ol className="mt-6 grid gap-3">
+          {[
+            full ? ["Te formas en la fila", "Sin pagar nada todavía."] : ["Apartas tu lugar", "Con tu nombre y tu celular."],
+            ["Te llega el cobro CoDi", `A la app de tu banco. Tienes ${windowText} para aceptarlo.`],
+            ["Si no se paga, pasa al siguiente", full ? "Cuando alguien no paga a tiempo, su lugar pasa a ti." : "Tu lugar pasa solo a quien sigue en la fila."],
+          ].map(([t, d], i) => (
+            <li key={t} className="flex items-start gap-3">
+              <span className="cond grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-talavera text-xl text-talavera">{i + 1}</span>
+              <span>
+                <span className="block font-semibold">{t}</span>
+                <span className="text-tinta-soft">{d}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
 
-          <button
-            disabled={!valid || busy}
-            className="cond mt-2 rounded-2xl bg-boleto px-4 py-5 text-3xl text-tinta transition active:scale-[0.98] disabled:bg-papel/25 disabled:text-papel/60"
-          >
-            {busy ? "Un momento…" : full ? "Formarme en la fila" : `Apartar por ${mxn(event.price)}`}
-          </button>
+        {!closed && (
+          <form onSubmit={submit} className="mt-7 flex flex-col gap-4" noValidate>
+            <label className="flex flex-col gap-1.5">
+              <span className="font-semibold">Tu nombre</span>
+              <input
+                className="rounded-2xl border-2 border-crema-deep bg-papel px-4 py-3.5 text-lg placeholder:text-tinta-soft/60 focus:border-talavera focus:outline-none"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Como quieres que te llamen"
+              />
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="flex justify-between font-semibold">
+                <span>Tu celular</span>
+                <span className="font-normal tabular-nums text-tinta-soft">{phone.length}/10</span>
+              </span>
+              <input
+                className="rounded-2xl border-2 border-crema-deep bg-papel px-4 py-3.5 text-lg tabular-nums placeholder:text-tinta-soft/60 focus:border-talavera focus:outline-none"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                placeholder="El de tu banca móvil"
+              />
+            </label>
 
-          <p className="text-center text-papel/80">
-            {full
-              ? "Si alguien no paga a tiempo, su lugar pasa al siguiente de la fila y le llega el cobro a su celular."
-              : `Te llega un cobro CoDi a la app de tu banco. Tienes ${windowText} para pagarlo; si no, el lugar pasa al siguiente.`}
-          </p>
-          {error && (
-            <p role="alert" className="rounded-xl bg-aviso px-4 py-3 text-center">
-              {error}
-            </p>
-          )}
-        </form>
-      )}
+            <button
+              disabled={!valid || busy}
+              className="cond mt-1 rounded-full bg-talavera px-4 py-4 text-3xl text-papel transition active:scale-[0.98] disabled:bg-crema-deep disabled:text-tinta-soft"
+            >
+              {busy ? "Un momento…" : full ? "Formarme en la fila" : `Apartar por ${mxn(event.price)}`}
+            </button>
+            {error && (
+              <p role="alert" className="rounded-2xl bg-aviso px-4 py-3 text-center text-papel">
+                {error}
+              </p>
+            )}
+          </form>
+        )}
+      </div>
     </main>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { mxn } from "@/lib/format";
+import { SelloMarca } from "@/components/Marca";
 
 type Ev = { id: string; name: string; price: number; capacity: number; hold_seconds: number; status: string };
 
@@ -37,8 +38,13 @@ export default function Home() {
   const input = "rounded-lg bg-talavera-deep border border-papel/20 px-3 py-2 focus:outline-none focus:border-boleto";
   return (
     <main className="mx-auto max-w-4xl px-5 py-10">
-      <h1 className="cond text-6xl text-boleto">Aparta</h1>
-      <p className="mt-2 text-xl text-papel/85">Pagas y es tuyo. Si no, pasa al siguiente.</p>
+      <header className="flex items-center gap-5">
+        <SelloMarca size={110} className="shrink-0 text-papel" />
+        <div>
+          <h1 className="cond text-6xl text-boleto">Aparta</h1>
+          <p className="mt-1 text-xl text-papel/85">Pagas y es tuyo. Si no, pasa al siguiente.</p>
+        </div>
+      </header>
 
       <form onSubmit={submit} className="mt-8 grid gap-4 rounded-2xl border border-papel/20 bg-talavera-deep p-6 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm sm:col-span-2">

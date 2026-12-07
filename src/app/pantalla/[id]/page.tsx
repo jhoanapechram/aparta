@@ -3,6 +3,8 @@ import { use, useEffect, useRef, useState } from "react";
 import { useEventStream } from "@/lib/useEventStream";
 import type { EventSnapshot } from "@/lib/aparta";
 import { clock, mxn } from "@/lib/format";
+import Turnito from "@/components/Turnito";
+import { SelloMarca } from "@/components/Marca";
 
 type Note = { id: number; text: string; tone: "ok" | "free" | "move" };
 
@@ -45,12 +47,14 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
   return (
     <main className="grid min-h-dvh grid-cols-1 gap-10 p-8 lg:grid-cols-[1fr_360px] lg:p-12">
       <section className="flex min-w-0 flex-col">
-        <header>
-          <p className="cond text-2xl text-boleto">Aparta</p>
-          <h1 className="cond mt-2 text-6xl lg:text-7xl">{event.name}</h1>
-          <p className="mt-3 text-xl text-papel/80">
-            {event.description}, {mxn(event.price)} por lugar
-          </p>
+        <header className="flex items-center gap-6">
+          <SelloMarca size={116} className="shrink-0 text-papel" />
+          <div className="min-w-0">
+            <h1 className="cond text-6xl lg:text-7xl">{event.name}</h1>
+            <p className="mt-3 text-xl text-papel/80">
+              {event.description}, {mxn(event.price)} por lugar
+            </p>
+          </div>
         </header>
 
         <ol className="mt-10 grid grid-cols-1 gap-5 xl:grid-cols-2" aria-label="Lugares">
@@ -65,10 +69,11 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
           {notes.map((n) => (
             <p
               key={n.id}
-              className={`animate-pop rounded-xl px-6 py-3 text-2xl font-bold ${
-                n.tone === "ok" ? "bg-sello text-papel" : n.tone === "free" ? "bg-boleto text-tinta" : "bg-papel text-tinta"
+              className={`animate-pop flex items-center gap-3 rounded-2xl py-2 pl-3 pr-6 text-2xl font-bold ${
+                n.tone === "ok" ? "bg-sello text-papel" : n.tone === "free" ? "bg-boleto text-tinta" : "bg-papel text-talavera"
               }`}
             >
+              <Turnito mood={n.tone === "ok" ? "pagado" : n.tone === "free" ? "dormido" : "tetoco"} size={44} accent="#fffefa" />
               {n.text}
             </p>
           ))}
@@ -85,7 +90,10 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
 
       <aside className="flex flex-col gap-8">
         <div>
-          <h2 className="cond text-5xl">¿Quién sigue?</h2>
+          <div className="flex items-end justify-between">
+            <h2 className="cond text-5xl">¿Quién sigue?</h2>
+            <Turnito mood={snap.waitlist.length ? "espera" : "dormido"} size={64} className="text-papel" />
+          </div>
           <ol className="mt-5 space-y-3" aria-label="Fila de espera">
             {snap.waitlist.length === 0 && <li className="text-lg text-papel/60">Nadie en la fila por ahora.</li>}
             {snap.waitlist.map((w) => (
