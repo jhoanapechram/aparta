@@ -1,11 +1,12 @@
 "use client";
+import CascadaFondo from "@/components/CascadaFondo";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { mxn } from "@/lib/format";
 import * as v from "@/lib/validate";
 import Turnito from "@/components/Turnito";
 import { SelloMarca } from "@/components/Marca";
-import { Asterisco, CopyButton, EstadoInscripciones, Field, useTouched } from "@/components/ui";
+import { CopyButton, EstadoInscripciones, Field, ShareWhatsApp, useTouched } from "@/components/ui";
 
 type Ev = { id: string; name: string; description: string; price: number; capacity: number; hold_seconds: number; status: string };
 type Form = { name: string; description: string; price: string; capacity: string; holdSeconds: string };
@@ -77,10 +78,8 @@ export default function Inicio() {
   const hold = Number(form.holdSeconds);
 
   return (
-    <main className="relative min-h-dvh overflow-hidden">
-      {/* Motivo de marca */}
-      <Asterisco size={420} color="#f94500" spin className="pointer-events-none absolute -right-28 -top-28 opacity-90" />
-      <Asterisco size={180} color="#bcacce" spin className="pointer-events-none absolute -left-16 top-[520px] opacity-40" />
+    <main className="relative isolate min-h-dvh overflow-hidden">
+      <CascadaFondo tone="oscuro" />
 
       <div className="relative mx-auto max-w-6xl px-5 pb-16 pt-8 lg:px-10">
         <header className="flex items-center gap-4">
@@ -112,7 +111,10 @@ export default function Inicio() {
               <div className="lift-card rounded-2xl bg-papel p-5">
                 <span className="cond block text-3xl">Enlace de inscripción</span>
                 <span className="block truncate text-tinta-soft">{origin}/e/{created.id}</span>
-                <CopyButton text={`${origin}/e/${created.id}`} className="mt-3 text-indigo" />
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <CopyButton text={`${origin}/e/${created.id}`} className="text-indigo" />
+                  <ShareWhatsApp url={`${origin}/e/${created.id}`} eventName={created.name} />
+                </div>
               </div>
               <Link href={`/panel/${created.id}`} className="lift-card rounded-2xl bg-papel p-5">
                 <span className="cond block text-3xl">Ir al panel →</span>

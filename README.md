@@ -76,10 +76,12 @@ extensiones (Grammarly y similares agregan avisos en pantalla).
 
 1. En **http://localhost:3000** deja los datos que vienen (Taller de Tacos al Pastor, $1, 6 lugares,
    **20 s** para pagar) y toca **Abrir inscripciones**.
-2. En el aviso verde toca **Abrir pantalla**: esta es la ventana grande que verá el jurado.
+2. En el aviso amarillo toca **Abrir pantalla**: esta es la ventana grande que verá el jurado.
+   Arriba a la derecha toca **Activar sonido**: suena un "¡cha-ching!" al pagar y una campanita cuando el lugar pasa a la fila.
 3. Vuelve al inicio y entra a **Ir al panel**. En "Agregar a alguien que ya pagó" agrega 4 nombres
    (Lucía, Marco, Sofía, Diego). Quedan **2 lugares libres**.
-4. Copia el **enlace de inscripción** (botón *Copiar enlace* en el inicio, o *Inscripción ↗* en la barra).
+4. Copia el **enlace de inscripción** (*Copiar enlace* o *Compartir por WhatsApp*, en el inicio o en el panel).
+5. En el panel, el recuadro **Guion de la demo** se va marcando solo conforme pasa cada momento: úsalo para no perderte.
 
 **La demo (30 segundos)**
 

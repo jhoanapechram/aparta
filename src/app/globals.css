@@ -365,3 +365,21 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .alerta--live::after, .alerta--live svg { animation: none; }
 }
+
+/* Fondo de marca: cascada de boletos */
+.cascada__drop {
+  position: absolute;
+  top: 0;
+  animation-name: ticket-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+@keyframes ticket-fall {
+  0% { transform: translate3d(0, -15vh, 0) rotate(var(--r0)); }
+  50% { transform: translate3d(calc(var(--dx) * -0.5), 50vh, 0) rotate(calc((var(--r0) + var(--r1)) / 2)); }
+  100% { transform: translate3d(var(--dx), 110vh, 0) rotate(var(--r1)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cascada__drop { animation: none; transform: translateY(calc(var(--r0) * 2vh + 40vh)) rotate(var(--r0)); }
+}

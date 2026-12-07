@@ -1,4 +1,5 @@
 "use client";
+import CascadaFondo from "@/components/CascadaFondo";
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import { useEventStream } from "@/lib/useEventStream";
 import type { HoldView } from "@/lib/aparta";
@@ -56,7 +57,8 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
   // ---------- Pagado: el sello ----------
   if (hold.status === "pagado") {
     return (
-      <main className="min-h-dvh bg-amarillo text-tinta">
+      <main className="relative isolate min-h-dvh overflow-hidden bg-amarillo text-tinta">
+      <CascadaFondo tone="claro" />
         <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-5 lg:max-w-5xl lg:px-10 lg:pt-10">
           <Encabezado />
           <div className="lg:mt-12 lg:grid lg:grid-cols-2 lg:items-center lg:gap-14">
@@ -111,7 +113,8 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
     };
     const m = msg[hold.status];
     return (
-      <main className="min-h-dvh bg-amarillo text-tinta">
+      <main className="relative isolate min-h-dvh overflow-hidden bg-amarillo text-tinta">
+      <CascadaFondo tone="claro" />
         <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-5 lg:max-w-xl lg:pt-10">
           <Encabezado />
           <div className="mt-10 text-center">
@@ -134,7 +137,8 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
   const pct = total > 0 ? (left / total) * 100 : 0;
 
   return (
-    <main className="min-h-dvh bg-amarillo text-tinta">
+    <main className="relative isolate min-h-dvh overflow-hidden bg-amarillo text-tinta">
+      <CascadaFondo tone="claro" />
       <div className="mx-auto flex max-w-md flex-col px-5 pb-8 pt-5 lg:max-w-6xl lg:px-10 lg:pt-10">
         <Encabezado />
         <div className="lg:mt-8 lg:grid lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-14">

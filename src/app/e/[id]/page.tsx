@@ -1,4 +1,5 @@
 "use client";
+import CascadaFondo from "@/components/CascadaFondo";
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useEventStream } from "@/lib/useEventStream";
@@ -59,7 +60,8 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
   }
 
   return (
-    <main className="min-h-dvh bg-amarillo text-tinta">
+    <main className="relative isolate min-h-dvh overflow-hidden bg-amarillo text-tinta">
+      <CascadaFondo tone="claro" />
       <div className="mx-auto flex max-w-md flex-col px-5 pb-10 pt-5 lg:max-w-6xl lg:px-10 lg:pt-10">
         <Encabezado />
         <div className="lg:mt-8 lg:grid lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-14">

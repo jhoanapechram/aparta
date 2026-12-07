@@ -1,10 +1,12 @@
 "use client";
+import CascadaFondo from "@/components/CascadaFondo";
 import { use, useEffect, useRef, useState } from "react";
 import { useEventStream } from "@/lib/useEventStream";
 import type { EventSnapshot } from "@/lib/aparta";
 import { clock, mxn } from "@/lib/format";
 import Turnito from "@/components/Turnito";
-import { Asterisco, EstadoInscripciones, TopNav } from "@/components/ui";
+import { activarSonido, sonidoCascada, sonidoPago, sonidoVencio } from "@/lib/sonido";
+import { EstadoInscripciones, TopNav } from "@/components/ui";
 
 type Note = { id: number; text: string; tone: "ok" | "free" | "move" };
 
@@ -14,6 +16,8 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
   const { snap, now, connected } = useEventStream(id);
   const [origin, setOrigin] = useState("");
   const [notes, setNotes] = useState<Note[]>([]);
+  const [sound, setSound] = useState(false);
+  const soundRef = useRef(false);
   const prev = useRef<EventSnapshot | null>(null);
 
   useEffect(() => setOrigin(window.location.origin), []);
@@ -34,6 +38,12 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
       }
     }
     prev.current = snap;
+    if (fresh.length && soundRef.current) {
+      // Un sonido por cambio, en orden: vence → pasa a la fila → paga.
+      fresh.forEach((f, i) =>
+        setTimeout(() => (f.tone === "ok" ? sonidoPago() : f.tone === "move" ? sonidoCascada() : sonidoVencio()), i * 450)
+      );
+    }
     if (fresh.length) {
       setNotes((n) => [...n, ...fresh].slice(-2));
       fresh.forEach((f) => setTimeout(() => setNotes((n) => n.filter((x) => x.id !== f.id)), 5500));
@@ -49,13 +59,23 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
   const pending = snap.seats.filter((x) => x.state === "pendiente").length;
 
   return (
-    <main className="relative min-h-dvh overflow-hidden">
-      {/* Motivo de marca */}
-      <Asterisco size={520} color="#f94500" spin className="pointer-events-none absolute -bottom-56 -left-56 opacity-[0.16]" />
-      <Asterisco size={260} color="#bcacce" spin className="pointer-events-none absolute -right-24 top-[38%] opacity-[0.12]" />
+    <main className="relative isolate min-h-dvh overflow-hidden">
+      <CascadaFondo tone="oscuro" />
 
-      <div className="relative border-b border-papel/10 px-8 py-3 lg:px-12">
+      <div className="relative flex flex-wrap items-center justify-between gap-3 border-b border-papel/10 px-8 py-3 lg:px-12">
         <TopNav eventId={event.id} current="pantalla" />
+        <button
+          onClick={() => {
+            const next = !sound && activarSonido();
+            setSound(next);
+            soundRef.current = next;
+            if (next) sonidoPago();
+          }}
+          aria-pressed={sound}
+          className={`btn px-4 py-2 text-sm ${sound ? "bg-amarillo text-indigo" : "btn--outline text-papel"}`}
+        >
+          {sound ? "🔔 Sonido activado" : "🔕 Activar sonido"}
+        </button>
       </div>
 
       <div className="relative grid grid-cols-1 gap-10 p-8 lg:grid-cols-[1fr_360px] lg:p-12 lg:pt-8">
@@ -126,13 +146,20 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
           </ol>
         </div>
 
-        <div className="ticket-v float mt-auto p-6 text-center" style={{ ["--cuty" as string]: "78%" }}>
+        <div className="ticket-v float mt-auto p-6 text-center" style={{ ["--cuty" as string]: "calc(100% - 96px)" }}>
           <p className="cond text-4xl">{abierto ? (snap.free > 0 ? "Toma tu lugar" : "Fórmate en la fila") : "Inscripciones cerradas"}</p>
           {origin && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={`/api/qr?text=${encodeURIComponent(joinUrl)}`} alt="Código QR para apartar un lugar" className={`mx-auto mt-3 w-52 ${abierto ? "" : "opacity-20"}`} />
           )}
-          <p className="mt-8 text-sm text-tinta-soft">Pagas con CoDi desde la app de tu banco</p>
+          <ol className="mt-7 grid grid-cols-3 gap-1 text-sm text-tinta">
+            {["Escanea", "Aparta", "Paga en tu banco"].map((t, i) => (
+              <li key={t} className="flex flex-col items-center gap-1">
+                <span className="cond grid h-7 w-7 place-items-center rounded-full bg-naranja text-base text-papel">{i + 1}</span>
+                <span className="leading-tight">{t}</span>
+              </li>
+            ))}
+          </ol>
         </div>
         {!connected && <p className="text-sm text-amarillo">Reconectando con el servidor…</p>}
       </aside>

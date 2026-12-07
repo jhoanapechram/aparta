@@ -1,9 +1,11 @@
 "use client";
-import { use, useState } from "react";
+import CascadaFondo from "@/components/CascadaFondo";
+import { use, useEffect, useState } from "react";
 import { useEventStream } from "@/lib/useEventStream";
 import { clock, mxn } from "@/lib/format";
 import { personName } from "@/lib/validate";
-import { Asterisco, EstadoInscripciones, Field, TopNav } from "@/components/ui";
+import { CopyButton, EstadoInscripciones, Field, ShareWhatsApp, TopNav } from "@/components/ui";
+import type { EventSnapshot } from "@/lib/aparta";
 
 const statusLabel: Record<string, string> = {
   pagado: "Pagado",
@@ -32,6 +34,8 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
   const [manualTouched, setManualTouched] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const [origin, setOrigin] = useState("");
+  useEffect(() => setOrigin(window.location.origin), []);
   if (!snap) return <div className="grid min-h-dvh place-items-center text-papel/75">Cargando…</div>;
   const { event } = snap;
 
@@ -49,8 +53,8 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
     fetch(`/api/dev/simulate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ holdId }) });
 
   return (
-    <main className="relative min-h-dvh overflow-hidden">
-      <Asterisco size={360} color="#f94500" spin className="pointer-events-none absolute -right-32 -top-32 opacity-20" />
+    <main className="relative isolate min-h-dvh overflow-hidden">
+      <CascadaFondo tone="oscuro" />
       <div className="relative border-b border-papel/10 px-5 py-3 lg:px-10">
         <TopNav eventId={id} current="panel" />
       </div>
@@ -90,6 +94,15 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
           )}
         </div>
       </div>
+
+      {origin && (
+        <div className="mt-5 flex flex-wrap items-center gap-2 rounded-2xl bg-indigo-soft px-4 py-3">
+          <span className="mr-1 text-papel/80">Enlace de inscripción:</span>
+          <span className="mr-2 truncate font-semibold">{origin}/e/{id}</span>
+          <CopyButton text={`${origin}/e/${id}`} className="text-papel" />
+          <ShareWhatsApp url={`${origin}/e/${id}`} eventName={event.name} />
+        </div>
+      )}
 
       {msg && (
         <p role="status" className={`rise mt-5 rounded-2xl px-5 py-3 font-semibold ${msg.tone === "ok" ? "bg-amarillo text-indigo" : "bg-naranja text-papel"}`}>
@@ -192,7 +205,8 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
           </div>
         </section>
         <section>
-          <h2 className="font-semibold">Fila de espera</h2>
+          <GuionDemo snap={snap} />
+          <h2 className="mt-8 font-semibold">Fila de espera</h2>
           <ol className="mt-3 space-y-2">
             {snap.waitlist.length === 0 && <li className="text-papel/55">Nadie esperando</li>}
             {snap.waitlist.map((w) => (
@@ -205,6 +219,49 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
       </div>
       </div>
     </main>
+  );
+}
+
+/** Guion de la demo: cada paso se marca solo cuando ocurre. */
+function GuionDemo({ snap }: { snap: EventSnapshot }) {
+  const h = snap.holds;
+  const pasos = [
+    { t: "Agrega a quienes ya pagaron", d: "Deja 1 o 2 lugares libres.", ok: h.some((x) => x.source === "manual") },
+    { t: "Alguien aparta y paga", d: "Su lugar recibe el sello PAGADO.", ok: h.some((x) => x.source === "directo" && x.status === "pagado") },
+    { t: "Alguien aparta y no paga", d: "Su tiempo se acaba o cede el lugar.", ok: h.some((x) => ["expirado", "cancelado", "huerfano"].includes(x.status)) },
+    { t: "El lugar pasa al de la fila", d: "Le llega el cobro a su celular.", ok: snap.stats.cascades > 0 },
+    { t: "Quien venía en la fila paga", d: "\"La fila ya recuperó…\" sube.", ok: snap.stats.recovered > 0 },
+  ];
+  const done = pasos.filter((p) => p.ok).length;
+  return (
+    <div className="rounded-[24px] bg-amarillo p-5 text-indigo">
+      <div className="flex items-baseline justify-between">
+        <h2 className="cond text-3xl">Guion de la demo</h2>
+        <span className="font-bold tabular-nums">
+          {done}/{pasos.length}
+        </span>
+      </div>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-indigo/15">
+        <div className="h-full rounded-full bg-naranja transition-[width] duration-500" style={{ width: `${(done / pasos.length) * 100}%` }} />
+      </div>
+      <ol className="mt-4 space-y-3">
+        {pasos.map((p, i) => (
+          <li key={p.t} className="flex items-start gap-3">
+            <span
+              className={`cond grid h-7 w-7 shrink-0 place-items-center rounded-full text-base transition-colors ${p.ok ? "bg-naranja text-papel" : "border-2 border-indigo/40 text-indigo/60"}`}
+              aria-label={p.ok ? "Hecho" : "Pendiente"}
+            >
+              {p.ok ? "✓" : i + 1}
+            </span>
+            <span className={p.ok ? "opacity-60" : ""}>
+              <span className={`block font-semibold ${p.ok ? "line-through" : ""}`}>{p.t}</span>
+              <span className="text-sm">{p.d}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      {done === pasos.length && <p className="rise mt-4 rounded-xl bg-indigo px-4 py-2 text-center font-bold text-amarillo">¡Demo completa! 🎉</p>}
+    </div>
   );
 }
 
