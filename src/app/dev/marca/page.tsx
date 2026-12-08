@@ -18,7 +18,7 @@ export default function MarcaPage() {
       <div className="mt-10 flex flex-wrap items-end gap-10 rounded-3xl grad-indigo p-10 text-papel">
         <SelloMarca size={180} />
         {moods.map((m) => (
-          <Turnito key={m} mood={m} size={120} fill={m === "espera" ? "#ead7ec" : "none"} />
+          <Turnito key={m} mood={m} size={120} fill={m === "espera" ? "#b1bee2" : "none"} />
         ))}
       </div>
     </main>

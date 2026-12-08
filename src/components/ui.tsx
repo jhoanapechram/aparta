@@ -46,7 +46,7 @@ export function TopNav({ eventId, current }: { eventId?: string; current?: "pant
 }
 
 /** Alerta pequeña para etiquetas de estado: círculo con "!". `live` la hace avisar con una onda. */
-export function Alerta({ color = "#ff8a5c", ink = "#2a1230", live = false, size = 18 }: { color?: string; ink?: string; live?: boolean; size?: number }) {
+export function Alerta({ color = "#fd492a", ink = "#1c1c1a", live = false, size = 18 }: { color?: string; ink?: string; live?: boolean; size?: number }) {
   return (
     <span className={`alerta ${live ? "alerta--live" : ""}`} style={{ color, width: size, height: size }} aria-hidden="true">
       <svg viewBox="0 0 20 20" width={size} height={size}>
@@ -62,11 +62,11 @@ export function Alerta({ color = "#ff8a5c", ink = "#2a1230", live = false, size 
 export function EstadoInscripciones({ abierto, className, dark = false }: { abierto: boolean; className?: string; dark?: boolean }) {
   return abierto ? (
     <span className={`inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 font-bold ${dark ? "grad-indigo text-amarillo" : "grad-amarillo text-indigo"} ${className ?? ""}`} role="status">
-      <Alerta live color="#ff8a5c" /> Inscripciones abiertas
+      <Alerta live color="#fd492a" /> Inscripciones abiertas
     </span>
   ) : (
     <span className={`inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 font-bold ${dark ? "grad-indigo text-lila" : "grad-lila text-indigo"} ${className ?? ""}`} role="status">
-      <Alerta color={dark ? "#ead7ec" : "#2a1230"} ink={dark ? "#2a1230" : "#ffffff"} /> Inscripciones cerradas
+      <Alerta color={dark ? "#b1bee2" : "#1c1c1a"} ink={dark ? "#1c1c1a" : "#ffffff"} /> Inscripciones cerradas
     </span>
   );
 }

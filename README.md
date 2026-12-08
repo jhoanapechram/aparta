@@ -188,4 +188,4 @@ Build `npm run build`, start `npm start`. **Una sola instancia.**
 
 ## Componentes de terceros (para la declaración de la entrega)
 
-Next.js, React, Tailwind CSS, Archivo (fuente, OFL), standardwebhooks, qrcode. Base de datos: SQLite integrado en Node. El código de la aplicación se escribió durante el periodo del hackatón.
+Next.js, React, Tailwind CSS, Bricolage Grotesque e Instrument Sans (fuentes, OFL), standardwebhooks, qrcode. Base de datos: SQLite integrado en Node. El código de la aplicación se escribió durante el periodo del hackatón.

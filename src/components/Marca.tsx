@@ -9,7 +9,7 @@ export function SelloMarca({ size = 96, color = "currentColor", className }: { s
       </defs>
       <circle cx="100" cy="100" r="95" fill="none" stroke={color} strokeWidth="3" />
       <circle cx="100" cy="100" r="58" fill="none" stroke={color} strokeWidth="2" strokeDasharray="3 6" />
-      <text fill={color} fontSize="16" fontWeight="800" style={{ fontStretch: "75%" }}>
+      <text fill={color} fontSize="16" fontWeight="800" style={{ fontFamily: "var(--font-display)", fontStretch: "75%" }}>
         <textPath href="#aparta-ring" startOffset="0" textLength="458" lengthAdjust="spacing">
           PAGAS Y ES TUYO ✦ SI NO, PASA AL SIGUIENTE ✦
         </textPath>

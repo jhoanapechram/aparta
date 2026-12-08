@@ -49,8 +49,8 @@ function Boleto({ kind, ink, accent }: { kind: Kind; ink: string; accent: string
 }
 
 export default function CascadaFondo({ tone = "oscuro", fixed = true }: { tone?: "oscuro" | "claro"; fixed?: boolean }) {
-  const ink = tone === "oscuro" ? "#ead7ec" : "#4a2352";
-  const accent = "#f26a3c";
+  const ink = tone === "oscuro" ? "#b1bee2" : "#16336f";
+  const accent = "#e83a1c";
   return (
     <div className={`cascada pointer-events-none ${fixed ? "fixed" : "absolute"} inset-0 -z-10 overflow-hidden`} aria-hidden="true">
       <div className={`absolute inset-0 ${tone === "oscuro" ? "opacity-[0.10]" : "opacity-[0.08]"}`}>

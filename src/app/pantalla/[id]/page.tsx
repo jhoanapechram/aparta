@@ -114,7 +114,7 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
                 n.tone === "ok" ? "grad-nopal text-papel" : n.tone === "free" ? "grad-lila text-tinta" : "grad-papel text-indigo"
               }`}
             >
-              <Turnito mood={n.tone === "ok" ? "pagado" : n.tone === "free" ? "dormido" : "tetoco"} size={44} accent="#fffefa" />
+              <Turnito mood={n.tone === "ok" ? "pagado" : n.tone === "free" ? "dormido" : "tetoco"} size={44} accent="#fffdf6" />
               {n.text}
             </p>
           ))}

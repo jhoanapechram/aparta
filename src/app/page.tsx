@@ -158,7 +158,7 @@ export default function Inicio() {
           {/* Formulario */}
           <form onSubmit={submit} noValidate className="rounded-[28px] grad-papel p-6 text-tinta shadow-[0_24px_60px_rgba(0,0,0,0.35)] lg:p-8">
             <h1 className="cond text-5xl">Crea tu evento</h1>
-            <p className="mt-1 text-tinta-soft">En menos de un minuto. Los campos con error se marcan en naranja.</p>
+            <p className="mt-1 text-tinta-soft">En menos de un minuto. Los campos con error se marcan en rojo.</p>
 
             <div className="mt-5">
               <p className="mb-2 text-sm font-semibold text-tinta-soft">Empieza con una plantilla</p>

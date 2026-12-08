@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource-variable/bricolage-grotesque/standard.css";
+import "@fontsource-variable/instrument-sans/wdth.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
   description: "Pagas y es tuyo. Si no, pasa al siguiente.",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#2a1230" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1c1c1a" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
