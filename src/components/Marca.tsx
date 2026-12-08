@@ -1,4 +1,4 @@
-import Turnito from "./Turnito";
+import Turnito, { type Mood } from "./Turnito";
 
 /** Sello circular de la marca, con el lema alrededor y Turnito al centro. */
 export function SelloMarca({ size = 96, color = "currentColor", className }: { size?: number; color?: string; className?: string }) {
@@ -21,13 +21,30 @@ export function SelloMarca({ size = 96, color = "currentColor", className }: { s
   );
 }
 
+/**
+ * Logotipo: "apar" + Turnito + "ta". Turnito se para dentro de la palabra, como una letra más.
+ * El tamaño sale del font-size del contenedor (clase `text-[…]`), así que escala igual en un encabezado o en la portada.
+ */
+export function LogoAparta({ className, mood = "hola", relleno = "var(--color-papel)" }: { className?: string; mood?: Mood; relleno?: string }) {
+  return (
+    <span className={`cond inline-flex items-end leading-[0.86] ${className ?? ""}`} role="img" aria-label="Aparta">
+      <span aria-hidden="true">apar</span>
+      <span aria-hidden="true" className="relative -mx-[0.07em] inline-block w-[0.68em] translate-y-[0.12em] [&>svg]:h-auto [&>svg]:w-full">
+        <Turnito mood={mood} size={120} fill={relleno} title="" />
+      </span>
+      <span aria-hidden="true">ta</span>
+    </span>
+  );
+}
+
 /** Encabezado de las vistas del celular. */
 export function Encabezado({ tone = "tinta" }: { tone?: "tinta" | "papel" }) {
   const c = tone === "tinta" ? "text-indigo" : "text-papel";
   return (
-    <header className={`flex items-center gap-2.5 ${c}`}>
-      <SelloMarca size={44} />
-      <span className="cond text-2xl">Aparta</span>
+    <header className={`flex items-center ${c}`}>
+      <a href="/" className="inline-flex min-h-11 items-center rounded-full" aria-label="Aparta, ir al inicio">
+        <LogoAparta className="text-[34px]" />
+      </a>
     </header>
   );
 }

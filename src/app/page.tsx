@@ -6,6 +6,7 @@ import * as v from "@/lib/validate";
 import Turnito from "@/components/Turnito";
 import { panelUrl, saveOrgKey } from "@/lib/organizador";
 import VistaPrevia from "@/components/inicio/VistaPrevia";
+import { LogoAparta } from "@/components/Marca";
 import { activarSonido, sonidoAbrir } from "@/lib/sonido";
 import { IcAviso, IcCheck, IcDescarga, IcExterno, IcLlave } from "@/components/Iconos";
 import { CopyButton, EstadoInscripciones, Field, ShareWhatsApp, useTouched } from "@/components/ui";
@@ -141,9 +142,8 @@ export default function Inicio() {
     <main className="min-h-dvh overflow-x-clip bg-amarillo text-tinta">
       {/* Encabezado */}
       <header className={`${WRAP} flex h-[72px] items-center justify-between gap-6 md:h-20`}>
-        <a href="#" className="flex min-h-11 items-center gap-2 rounded-full text-indigo" aria-label="Aparta, ir arriba">
-          <Turnito mood="hola" size={30} title="Turnito" />
-          <span className="cond text-[26px]">Aparta</span>
+        <a href="#" className="flex min-h-11 items-center rounded-full text-indigo" aria-label="Aparta, ir arriba">
+          <LogoAparta className="text-[30px]" />
         </a>
         <nav aria-label="Secciones" className="hidden items-center gap-8 md:flex">
           <a href="#como-funciona" className={ANCLA}>Cómo funciona</a>
@@ -211,23 +211,37 @@ export default function Inicio() {
         </section>
       )}
 
-      {/* Hero: el boleto es la página */}
-      <section className={`${WRAP} grid items-center gap-12 pb-14 pt-8 md:pb-20 md:pt-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:gap-16 lg:pb-24 lg:pt-12`}>
+      {/* Portada: la marca en grande, con Turnito dentro de la palabra, y por dónde empezar. */}
+      <section className={`${WRAP} pb-10 pt-6 md:pt-10 lg:pb-14`} aria-labelledby="portada">
+        <div className="flex items-start justify-between gap-6 text-[15px] leading-[1.35] text-indigo md:text-[17px]">
+          <p className="max-w-[30ch] font-semibold">Pagas y es tuyo. Si no, pasa al siguiente.</p>
+          <p className="hidden max-w-[24ch] text-right text-tinta-soft sm:block">Clases y talleres con cupo, pagados con CoDi.</p>
+        </div>
+        <h1 id="portada" className="mt-4 flex justify-center text-indigo md:mt-2">
+          <LogoAparta className="text-[21vw] tracking-[-0.03em] lg:text-[268px]" />
+        </h1>
+        <nav aria-label="Para empezar" className="mt-8 flex flex-wrap items-center justify-center gap-3 md:mt-10">
+          <a href="#crear" className="btn btn--primary h-14 px-7 text-[17px]">
+            Crear un evento
+          </a>
+          <a href="#como-funciona" className="btn btn--outline h-14 px-7 text-[17px] text-indigo">
+            Ver cómo funciona
+          </a>
+          <a href="#eventos" className="btn btn--outline h-14 px-7 text-[17px] text-indigo">
+            Tus eventos{events.length ? <span className="tabular-nums">({events.length})</span> : null}
+          </a>
+        </nav>
+      </section>
+
+      {/* El boleto es la página: la idea en un objeto */}
+      <section className={`${WRAP} grid items-center gap-12 pb-14 pt-10 md:pb-20 md:pt-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:gap-16 lg:pb-24`}>
         <div>
-          <h1 className="cond text-[56px] leading-[0.92] tracking-[-0.03em] text-indigo [text-wrap:balance] sm:text-[80px] lg:text-[96px]">
+          <h2 className="cond text-[44px] leading-[0.92] tracking-[-0.03em] text-indigo [text-wrap:balance] sm:text-[64px] lg:text-[80px]">
             El lugar se aparta pagando.
-          </h1>
+          </h2>
           <p className="mt-6 max-w-[36ch] text-[19px] leading-[1.45] text-tinta-soft lg:mt-8 lg:text-[21px]">
             Tus asistentes pagan desde la app de su banco con CoDi. Si alguien no paga a tiempo, su lugar pasa solo al siguiente de la fila.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 lg:mt-10">
-            <a href="#crear" className="btn btn--primary h-14 px-7 text-[17px]">
-              Crear un evento
-            </a>
-            <a href="#como-funciona" className="inline-flex h-14 items-center rounded-full px-1 text-[17px] font-semibold text-indigo underline decoration-indigo/30 decoration-2 underline-offset-[6px] transition-colors hover:decoration-indigo">
-              Ver cómo funciona
-            </a>
-          </div>
         </div>
         <div className="w-full max-w-[560px] lg:justify-self-end">
           <BoletoHero />

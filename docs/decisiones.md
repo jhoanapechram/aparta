@@ -87,3 +87,10 @@ Se quitaron ayudas redundantes en formularios y se acortaron textos de Inicio, I
 Bricolage condensada se sentía genérica. La referencia de la persona (Monument Extended + Cy Grotesk) es de pago para uso
 comercial, así que se eligió Unbounded (OFL), ancha y pesada, en altas y bajas; el texto sigue en Instrument Sans.
 Se carga al 72 % con `size-adjust` para no recalcular tamaños en cada pantalla; se ajustó el sello del boleto en celulares chicos.
+
+## 18. Portada con el logotipo grande (8 dic)
+Inspiración de la persona (GAZU, sitios con la marca enorme y una figura metida en la palabra).
+`LogoAparta` (en `Marca.tsx`) arma "apar" + Turnito + "ta": Turnito se para dentro de la palabra.
+La portada del Inicio es ese logotipo a todo el ancho con el lema y tres botones para empezar
+(Crear un evento, Ver cómo funciona, Tus eventos); "El lugar se aparta pagando" con el boleto pasa a la siguiente sección.
+El mismo logotipo, en chico, reemplaza al sello en los encabezados de Panel, Pantalla, Inscripción, Boleto y Fila.

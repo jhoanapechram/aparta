@@ -69,6 +69,7 @@ Números siempre con `tabular-nums`.
 - `.ticket`, `.ticket-v` (boletos con muescas), `.perf` (perforación), `.sello`, `.drain` (barra de tiempo), `.field`.
 - `EstadoBadge`: sólido = pagado, punteado = pagando, rojo = actuar.
 - Iconos de `Iconos.tsx` (trazo 2 px redondeado). Turnito con su ánimo según el paso.
+- Logotipo `LogoAparta`: "apar" + Turnito + "ta". Grande en la portada del Inicio; chico en todos los encabezados.
 
 ## Movimiento
 

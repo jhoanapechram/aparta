@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useId, useState } from "react";
-import { SelloMarca } from "./Marca";
+import { LogoAparta } from "./Marca";
 import Turnito from "./Turnito";
 import { IcAtras, IcAviso, IcCheck, IcExterno, IcReloj } from "./Iconos";
 
@@ -42,8 +42,7 @@ export function TopNav({ eventId, current, tono = "oscuro" }: { eventId?: string
         className={`btn min-h-11 shrink-0 gap-2 py-1 pr-3 sm:mr-3 ${claro ? "text-indigo hover:bg-indigo/[0.06]" : "text-papel hover:bg-papel/10"}`}
         aria-label="Ir al inicio"
       >
-        <SelloMarca size={34} />
-        <span className="cond text-2xl max-sm:hidden">Aparta</span>
+        <LogoAparta className="text-[24px] sm:text-[28px]" relleno={claro ? "var(--color-papel)" : "none"} />
       </Link>
       {item("/", "Inicio", "inicio")}
       {eventId && item(`/pantalla/${eventId}`, "Pantalla", "pantalla")}
