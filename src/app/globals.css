@@ -472,3 +472,14 @@ html {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* Botón dentro de una píldora: relieve corto para que no se salga del contenedor. */
+.btn--compact.btn--primary {
+  box-shadow: 0 3px 0 var(--color-naranja-deep);
+}
+.btn--compact.btn--primary:hover:not(:disabled) {
+  box-shadow: 0 4px 0 var(--color-naranja-deep), 0 8px 16px rgba(253, 73, 42, 0.3);
+}
+.btn--compact.btn--primary:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--color-naranja-deep);
+}

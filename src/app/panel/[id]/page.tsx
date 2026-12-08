@@ -103,13 +103,13 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
           </button>
           {abierto ? (
             confirmClose ? (
-              <span className="rise flex items-center gap-2 rounded-full grad-papel py-1 pl-4 pr-1 text-indigo">
-                ¿Cerrar? Nadie más podrá inscribirse.
-                <button onClick={() => { post({ action: "close" }, "Inscripciones cerradas."); setConfirmClose(false); }} className="btn btn--primary px-4 py-2 text-sm">
+              <span role="group" aria-label="Confirmar cierre" className="rise flex items-center gap-1.5 rounded-full grad-papel py-1.5 pl-5 pr-1.5 text-indigo shadow-[0_8px_24px_rgba(28,28,26,0.18)]">
+                <span className="mr-1.5 text-sm">¿Cerrar? Nadie más podrá inscribirse.</span>
+                <button onClick={() => { post({ action: "close" }, "Inscripciones cerradas."); setConfirmClose(false); }} className="btn btn--primary btn--compact px-4 py-1.5 text-sm">
                   Sí, cerrar
                 </button>
-                <button onClick={() => setConfirmClose(false)} className="btn btn--ghost px-3 py-2 text-sm">
-                  No
+                <button onClick={() => setConfirmClose(false)} className="btn rounded-full px-4 py-1.5 text-sm font-semibold text-indigo hover:bg-indigo/10">
+                  Cancelar
                 </button>
               </span>
             ) : (
