@@ -103,18 +103,43 @@ export default function Inicio() {
   }
 
   const hold = Number(form.holdSeconds);
+  const ultimo = events[0];
 
   return (
     <main className="relative isolate min-h-dvh overflow-hidden">
       <CascadaFondo tone="oscuro" />
 
       <div className="relative mx-auto max-w-6xl px-5 pb-16 pt-8 lg:px-10">
-        <header className="flex items-center gap-4">
-          <SelloMarca size={72} className="text-papel" />
-          <div>
-            <p className="cond text-4xl text-lila">Aparta</p>
-            <p className="text-papel/80">Pagas y es tuyo. Si no, pasa al siguiente.</p>
+        <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+          <div className="flex items-center gap-4">
+            <SelloMarca size={72} className="text-papel" />
+            <div>
+              <p className="cond text-4xl text-lila">Aparta</p>
+              <p className="text-papel/80">Pagas y es tuyo. Si no, pasa al siguiente.</p>
+            </div>
           </div>
+
+          <nav aria-label="Navegación principal" className="flex flex-wrap items-center gap-2">
+            <a href="#crear" className="btn btn--primary px-5 py-2.5 text-sm">
+              + Crear evento
+            </a>
+            <a href="#eventos" className="btn btn--outline px-5 py-2.5 text-sm text-papel">
+              Mis eventos{events.length ? ` (${events.length})` : ""}
+            </a>
+            {ultimo && (
+              <span className="flex items-center gap-1 rounded-full bg-papel/10 py-1 pl-4 pr-1 text-sm">
+                <span className="mr-1 min-w-0 max-w-[11rem] truncate text-papel/80" title={ultimo.name}>
+                  Último: {ultimo.name}
+                </span>
+                <a href={`/pantalla/${ultimo.id}`} target="_blank" rel="noreferrer" className="btn whitespace-nowrap px-3 py-1.5 text-papel hover:bg-papel/15">
+                  Pantalla ↗
+                </a>
+                <Link href={`/panel/${ultimo.id}`} className="btn whitespace-nowrap px-3 py-1.5 text-papel hover:bg-papel/15">
+                  Panel
+                </Link>
+              </span>
+            )}
+          </nav>
         </header>
 
         {/* Aviso: inscripciones abiertas */}
@@ -156,7 +181,7 @@ export default function Inicio() {
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[1.15fr_1fr]">
           {/* Formulario */}
-          <form onSubmit={submit} noValidate className="rounded-[28px] grad-papel p-6 text-tinta shadow-[0_24px_60px_rgba(0,0,0,0.35)] lg:p-8">
+          <form id="crear" onSubmit={submit} noValidate className="scroll-mt-6 rounded-[28px] grad-papel p-6 text-tinta shadow-[0_24px_60px_rgba(0,0,0,0.35)] lg:p-8">
             <h1 className="cond text-5xl">Crea tu evento</h1>
             <p className="mt-1 text-tinta-soft">En menos de un minuto. Los campos con error se marcan en rojo.</p>
 
@@ -267,7 +292,7 @@ export default function Inicio() {
           </form>
 
           {/* Eventos */}
-          <section>
+          <section id="eventos" className="scroll-mt-6">
             <h2 className="cond text-4xl">Tus eventos</h2>
             {events.length === 0 ? (
               <div className="mt-4 flex items-center gap-4 rounded-[24px] border-2 border-dashed border-papel/25 p-6">

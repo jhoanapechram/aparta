@@ -464,3 +464,11 @@ body {
 .drain > span {
   background: #fd492a;
 }
+
+/* Desplazamiento suave para los enlaces de navegación dentro de la página */
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
