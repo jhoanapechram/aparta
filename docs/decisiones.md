@@ -76,3 +76,9 @@ El formulario pide "Cuándo" y "Dónde" por separado (se unen en la descripción
 y "Detalles" opcionales (columna `details`, máx. 140), visibles en Inscripción, Pantalla, Panel y la lista de eventos.
 Por decisión de la persona, "Inscripciones abiertas" vuelve a llevar la alerta "!" roja con onda en lugar de un punto.
 El foco de los campos ya no suma el anillo rojo global: borde azul con halo periwinkle.
+
+## 16. Firma sonora y menos texto (8 dic)
+Abrir inscripciones suena como un boleto que se rasga por la perforación seguido del motivo "a-PAR-ta" que sube
+(Do-Sol-Do); cerrar baja el mismo motivo y termina con el golpe del sello. Sintetizado con Web Audio, sin archivos.
+Suena al crear el evento, al abrir o cerrar desde el Panel y en la Pantalla si tiene el sonido activado.
+Se quitaron ayudas redundantes en formularios y se acortaron textos de Inicio, Inscripción y Panel.

@@ -6,6 +6,7 @@ import * as v from "@/lib/validate";
 import Turnito from "@/components/Turnito";
 import { panelUrl, saveOrgKey } from "@/lib/organizador";
 import VistaPrevia from "@/components/inicio/VistaPrevia";
+import { activarSonido, sonidoAbrir } from "@/lib/sonido";
 import { IcAviso, IcCheck, IcDescarga, IcExterno, IcLlave } from "@/components/Iconos";
 import { CopyButton, EstadoInscripciones, Field, ShareWhatsApp, useTouched } from "@/components/ui";
 import BoletoHero from "@/components/inicio/BoletoHero";
@@ -87,6 +88,7 @@ export default function Inicio() {
     e.preventDefault();
     t.submit();
     if (!valid) return;
+    activarSonido(); // dentro del clic, para que el navegador permita el sonido al terminar
     setBusy(true);
     setServerError(null);
     let r: Response;
@@ -112,6 +114,7 @@ export default function Inicio() {
     setBusy(false);
     if (!r.ok || !j.id) return setServerError(j.message ?? "No se pudo crear el evento.");
     if (j.adminToken) saveOrgKey(j.id, j.adminToken);
+    sonidoAbrir(); // firma sonora de la marca: se abren las inscripciones
     setCreated(j as unknown as Ev);
     t.reset();
     load();
@@ -126,9 +129,9 @@ export default function Inicio() {
     { t: "Confirma al pagar.", d: "Cuando Pey avisa del pago, el lugar se confirma en segundos.", marca: "border-2 border-indigo bg-indigo text-papel" },
   ];
   const ESTUDIO = [
-    { Ic: IcCheck, t: "Solo cuentan los lugares pagados.", d: "Un apartado sin pago vuelve a la fila; tu cupo no se llena de promesas." },
-    { Ic: IcDescarga, t: "Cuentas claras.", d: "Descarga el CSV con cada pago. Los reembolsos y los pagos que llegaron tarde aparecen en tu panel para devolverlos." },
-    { Ic: IcLlave, t: "Tu panel, con tu llave.", d: "Cierra inscripciones, agrega a quien pagó en efectivo y sigue la fila en vivo. Solo entra quien tiene tu enlace de organizador." },
+    { Ic: IcCheck, t: "Solo cuentan los lugares pagados.", d: "Sin pago, el lugar vuelve a la fila." },
+    { Ic: IcDescarga, t: "Cuentas claras.", d: "Cada pago en un CSV y los reembolsos en tu panel." },
+    { Ic: IcLlave, t: "Tu panel, con tu llave.", d: "Solo entra quien tiene tu enlace de organizador." },
   ];
   const WRAP = "mx-auto w-full max-w-[1280px] px-6 md:px-10 lg:px-16";
   const H2 = "cond text-[28px] leading-[1] tracking-[-0.025em] text-indigo md:text-[36px]";
@@ -290,7 +293,7 @@ export default function Inicio() {
         <div className="lg:sticky lg:top-8 lg:self-start">
           <h2 className={H2}>Crea tu evento</h2>
           <p className="mt-4 max-w-[34ch] text-[17px] leading-[1.45] text-tinta-soft">
-            Tarda menos de un minuto. Al terminar tienes enlace de inscripción, pantalla para proyectar y panel.
+            Listo en un minuto: enlace, pantalla y panel.
           </p>
           <div className="mt-10 hidden lg:block">
             <VistaPrevia {...form} />
@@ -325,16 +328,16 @@ export default function Inicio() {
                 <span className="cond grid h-8 w-8 place-items-center rounded-full bg-indigo text-[18px] text-papel">1</span> El evento
               </legend>
               <div className="grid gap-2">
-                <Field label="Nombre" hint="Así lo verá la gente en la pantalla." error={errors.name} showError={t.show("name")} counter={`${form.name.trim().length}/${v.LIMITS.nameMax}`}>
+                <Field label="Nombre" error={errors.name} showError={t.show("name")} counter={`${form.name.trim().length}/${v.LIMITS.nameMax}`}>
                   {(p) => <input {...p} className="field" value={form.name} onChange={set("name")} onBlur={() => t.touch("name")} placeholder="Ej. Pilates Reformer" maxLength={v.LIMITS.nameMax} />}
                 </Field>
                 <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
-                  <Field label="Cuándo" hint="Día y hora." error={errors.when} showError={t.show("when")}>
+                  <Field label="Cuándo" error={errors.when} showError={t.show("when")}>
                     {(p) => (
                       <input {...p} className="field" value={form.when} onChange={set("when")} onBlur={() => t.touch("when")} placeholder="Ej. Martes 7:00 a.m." maxLength={v.LIMITS.whenMax} />
                     )}
                   </Field>
-                  <Field label="Dónde" hint="Lugar y colonia." error={errors.where} showError={t.show("where")}>
+                  <Field label="Dónde" error={errors.where} showError={t.show("where")}>
                     {(p) => (
                       <input {...p} className="field" value={form.where} onChange={set("where")} onBlur={() => t.touch("where")} placeholder="Ej. Estudio Core, Condesa" maxLength={v.LIMITS.whereMax} />
                     )}
@@ -342,7 +345,7 @@ export default function Inicio() {
                 </div>
                 <Field
                   label="Detalles (opcional)"
-                  hint="Nivel, duración o qué traer. Se ve al inscribirse."
+                  hint="Nivel, duración o qué traer."
                   error={errors.details}
                   showError={t.show("details")}
                   counter={`${form.details.trim().length}/${v.LIMITS.detailsMax}`}
@@ -372,7 +375,7 @@ export default function Inicio() {
               <span className="cond grid h-8 w-8 place-items-center rounded-full bg-indigo text-[18px] text-papel">2</span> Cupo y pago
             </p>
             <div className="grid gap-2 sm:grid-cols-2 sm:gap-x-4">
-              <Field label="Precio por lugar" hint="En pesos. Se cobra con CoDi." error={errors.price} showError={t.show("price")}>
+              <Field label="Precio por lugar" error={errors.price} showError={t.show("price")}>
                 {(p) => (
                   <div className="relative">
                     <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg text-tinta-soft">$</span>
@@ -380,7 +383,7 @@ export default function Inicio() {
                   </div>
                 )}
               </Field>
-              <Field label="Lugares" hint={`De 1 a ${v.LIMITS.capacityMax}.`} error={errors.capacity} showError={t.show("capacity")}>
+              <Field label="Lugares" error={errors.capacity} showError={t.show("capacity")}>
                 {(p) => <input {...p} className="field tabular-nums" inputMode="numeric" value={form.capacity} onChange={set("capacity")} onBlur={() => t.touch("capacity")} />}
               </Field>
             </div>
@@ -411,8 +414,8 @@ export default function Inicio() {
                   label="O escribe los segundos"
                   hint={
                     !errors.holdSeconds && hold < 420
-                      ? "Modo demo. En un evento real usa 7 min o más: el cobro CoDi dura mínimo 6 min."
-                      : "Si no paga en ese tiempo, el lugar pasa al siguiente."
+                      ? "Modo demo: en un evento real usa 7 min o más."
+                      : undefined
                   }
                   error={errors.holdSeconds}
                   showError={t.show("holdSeconds")}
@@ -434,7 +437,6 @@ export default function Inicio() {
             <button disabled={busy} className="btn btn--primary cond h-16 w-full text-[28px]">
               {busy ? "Abriendo…" : "Abrir inscripciones"}
             </button>
-            <p className="mt-3 text-center text-[15px] text-tinta-soft">Puedes cerrarlas cuando quieras desde el panel.</p>
           </div>
         </form>
       </section>

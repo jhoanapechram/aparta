@@ -74,7 +74,7 @@ export default function BoletoHero() {
           </div>
         </div>
       </div>
-      <figcaption className="mt-5 text-center text-[15px] text-tinta-soft lg:mt-6">Ejemplo animado. En la demo el pago es simulado.</figcaption>
+      <figcaption className="mt-5 text-center text-[15px] text-tinta-soft lg:mt-6">Ejemplo animado.</figcaption>
     </figure>
   );
 }

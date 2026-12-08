@@ -5,7 +5,7 @@ import { useEventStream } from "@/lib/useEventStream";
 import type { EventSnapshot } from "@/lib/aparta";
 import { clock, mxn } from "@/lib/format";
 import Turnito from "@/components/Turnito";
-import { activarSonido, sonidoCascada, sonidoPago, sonidoVencio } from "@/lib/sonido";
+import { activarSonido, sonidoAbrir, sonidoCascada, sonidoCerrar, sonidoPago, sonidoVencio } from "@/lib/sonido";
 import { EstadoInscripciones, TopNav, NoEncontrado } from "@/components/ui";
 import { IcCampana, IcFila, IcSilencio } from "@/components/Iconos";
 
@@ -44,6 +44,11 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
         if (h.status === "cancelado") fresh.push({ id: Math.random(), text: `${h.name} cedió su lugar.`, tone: "free" });
         if (!was && h.source === "cascada") fresh.push({ id: Math.random(), text: `Le toca a ${h.name}${h.name.endsWith(".") ? "" : "."} Ya tiene su cobro CoDi.`, tone: "move" });
       }
+    }
+    // La pantalla también suena cuando el organizador abre o cierra las inscripciones.
+    if (prev.current && soundRef.current && prev.current.event.status !== snap.event.status) {
+      if (snap.event.status === "abierto") sonidoAbrir();
+      else sonidoCerrar();
     }
     prev.current = snap;
     if (fresh.length && soundRef.current) {

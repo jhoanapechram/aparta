@@ -4,6 +4,7 @@ import { useEventStream } from "@/lib/useEventStream";
 import { clock, mxn } from "@/lib/format";
 import { loadOrgKey, panelUrl, parseOrgInput, saveOrgKey } from "@/lib/organizador";
 import { personName } from "@/lib/validate";
+import { activarSonido, sonidoAbrir, sonidoCerrar } from "@/lib/sonido";
 import { CopyButton, EstadoBadge, EstadoInscripciones, Field, ShareWhatsApp, TopNav, NoEncontrado } from "@/components/ui";
 import { IcAviso, IcCheck, IcDescarga, IcDevolver, IcFila, IcLlave } from "@/components/Iconos";
 import CupoBoletos from "@/components/panel/CupoBoletos";
@@ -101,7 +102,11 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
               confirmClose ? (
                 <span role="group" aria-label="Confirmar cierre" className="rise flex flex-wrap items-center gap-1.5 rounded-full bg-papel py-1.5 pl-5 pr-1.5 text-indigo shadow-tarjeta">
                   <span className="mr-1.5 text-sm">¿Cerrar? Nadie más podrá inscribirse.</span>
-                  <button onClick={() => { post({ action: "close" }, "Inscripciones cerradas."); setConfirmClose(false); }} className="btn btn--primary px-4 py-2 text-sm">
+                  <button onClick={() => {
+                    activarSonido(); // dentro del clic, para que el navegador permita el sonido
+                    post({ action: "close" }, "Inscripciones cerradas.").then((ok) => ok && sonidoCerrar());
+                    setConfirmClose(false);
+                  }} className="btn btn--primary px-4 py-2 text-sm">
                     Sí, cerrar
                   </button>
                   <button onClick={() => setConfirmClose(false)} className="btn btn--ghost px-4 py-2 text-sm text-indigo">
@@ -114,7 +119,10 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
                 </button>
               )
             ) : (
-              <button onClick={() => post({ action: "open" }, "Inscripciones abiertas de nuevo.")} className="btn btn--primary px-5 py-2.5 text-sm">
+              <button onClick={() => {
+                activarSonido();
+                post({ action: "open" }, "Inscripciones abiertas de nuevo.").then((ok) => ok && sonidoAbrir());
+              }} className="btn btn--primary px-5 py-2.5 text-sm">
                 Reabrir inscripciones
               </button>
             )}
@@ -152,7 +160,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
               </h2>
               <span className="estado estado--accion tabular-nums" style={{ color: "var(--color-tinta)" }}>{porDevolver}</span>
             </div>
-            <p className="mt-1 text-[15px] text-tinta-soft">Devuelve por SPEI y márcalo aquí. Quien cedió su lugar lo ve en su boleto.</p>
+            <p className="mt-1 text-[15px] text-tinta-soft">Devuelve por SPEI y márcalo aquí.</p>
             <ul className="mt-3 divide-y divide-tinta/10">
               {pendingRefunds.map((r) => (
                 <li key={r.holdId} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
@@ -330,7 +338,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
               </div>
               <ol className="mt-3 space-y-2">
                 {snap.waitlist.length === 0 && (
-                  <li className="rounded-[16px] border-[1.5px] border-dashed border-indigo/25 px-4 py-4 text-[15px] text-tinta-soft">Nadie esperando por ahora. Si el cupo se llena, aquí aparece quien sigue.</li>
+                  <li className="rounded-[16px] border-[1.5px] border-dashed border-indigo/25 px-4 py-4 text-[15px] text-tinta-soft">Nadie en la fila.</li>
                 )}
                 {snap.waitlist.map((w) => (
                   <li key={w.id} className="flex items-center gap-3 rounded-[16px] bg-lila-soft px-4 py-3 text-indigo-deep">
@@ -356,7 +364,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
               }}
             >
               <h2 className="text-balance text-[20px] font-semibold text-indigo">Agregar a alguien que ya pagó</h2>
-              <p className="mb-4 mt-1 text-[15px] text-tinta-soft">En efectivo o por transferencia. Ocupa un lugar, pero no cuenta como ingreso CoDi.</p>
+              <p className="mb-4 mt-1 text-[15px] text-tinta-soft">Pagó en efectivo o transferencia.</p>
               <Field label="Nombre" error={manualError} showError={manualTouched && manual.length > 0}>
                 {(p) => <input {...p} className="field" placeholder="Ej. Lucía Hernández" value={manual} onChange={(e) => setManual(e.target.value)} onBlur={() => setManualTouched(true)} />}
               </Field>

@@ -45,7 +45,7 @@ export default function VistaPrevia({ name, when, where, details, price, capacit
         </div>
       </div>
       <figcaption className="mt-4 text-[15px] text-tinta-soft">
-        Así lo verá la gente al inscribirse. Tienen {tiempo(holdSeconds)} para pagar con CoDi.
+        Así lo verá la gente. {tiempo(holdSeconds)} para pagar.
       </figcaption>
     </figure>
   );

@@ -142,12 +142,12 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
               noValidate
             >
               <h2 className="cond text-[28px] leading-[1] tracking-[-0.025em] text-indigo lg:text-[36px]">{full ? "Fórmate en la fila" : "Aparta tu lugar"}</h2>
-              <Field label="Tu nombre" hint="Así te verán en la pantalla del evento." error={nameError} showError={t.show("name")}>
+              <Field label="Tu nombre" error={nameError} showError={t.show("name")}>
                 {(p) => (
                   <input {...p} className={`field ${!nameError ? "field--ok" : ""}`} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} onBlur={() => t.touch("name")} placeholder="Como quieres que te llamen" maxLength={60} />
                 )}
               </Field>
-              <Field label="Tu celular" hint="El que tienes registrado en la app de tu banco." error={phoneError} showError={t.show("phone")} counter={`${phone.length}/10`}>
+              <Field label="Tu celular" hint="El registrado en tu banco." error={phoneError} showError={t.show("phone")} counter={`${phone.length}/10`}>
                 {(p) => (
                   <input
                     {...p}
@@ -165,7 +165,7 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
               <button disabled={busy} className="btn btn--primary cond mt-1 h-16 w-full text-[28px] tabular-nums">
                 {busy ? (full ? "Formándote…" : "Apartando…") : full ? "Formarme en la fila" : `Apartar por ${mxn(event.price)}`}
               </button>
-              <p className="text-center text-[15px] text-tinta-soft">Pagas desde la app de tu banco con CoDi, la plataforma de Banxico. Sin tarjeta.</p>
+              <p className="text-center text-[15px] text-tinta-soft">Pagas con CoDi desde tu banco. Sin tarjeta.</p>
               {error && (
                 <p role="alert" className="flex items-center justify-center gap-2 rounded-2xl bg-naranja px-4 py-3 text-center font-semibold text-papel">
                   <IcAviso size={18} /> {error}
