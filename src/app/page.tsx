@@ -30,15 +30,15 @@ type Key = keyof Form;
 const PLANTILLAS: { label: string; form: Form }[] = [
   {
     label: "Pilates Reformer",
-    form: { name: "Pilates Reformer · Nivel intermedio", description: "Martes 7:00 a.m. · Estudio Core, Condesa", price: "1", capacity: "6", holdSeconds: "20" },
+    form: { name: "Pilates Reformer", description: "Nivel intermedio · Martes 7:00 a.m. · Estudio Core, Condesa", price: "1", capacity: "6", holdSeconds: "20" },
   },
   {
     label: "Simulacro HYROX",
-    form: { name: "Simulacro HYROX · 8 estaciones", description: "Sábado 8:00 a.m. · Box Norte, Polanco", price: "1", capacity: "6", holdSeconds: "20" },
+    form: { name: "Simulacro HYROX", description: "8 estaciones · Sábado 8:00 a.m. · Box Norte, Polanco", price: "1", capacity: "6", holdSeconds: "20" },
   },
   {
     label: "Spinning",
-    form: { name: "Spinning 45 min · Ritmo latino", description: "Jueves 7:30 p.m. · Ride Lab, Roma Norte", price: "1", capacity: "6", holdSeconds: "20" },
+    form: { name: "Spinning Latino", description: "45 min · Jueves 7:30 p.m. · Ride Lab, Roma Norte", price: "1", capacity: "6", holdSeconds: "20" },
   },
   {
     label: "Yoga",
