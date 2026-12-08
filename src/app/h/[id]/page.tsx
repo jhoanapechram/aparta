@@ -24,6 +24,8 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
   const [showQr, setShowQr] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [actError, setActError] = useState<string | null>(null);
+  const [confirmRelease, setConfirmRelease] = useState(false);
   const wasPending = useRef(hold.status === "pendiente");
 
   useEffect(() => {
@@ -41,11 +43,12 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
     if (hold.status !== "pendiente") wasPending.current = false;
   }, [hold.status]);
 
-  const act = async (action: "cancel" | "link") => {
+  const act = async (action: "cancel" | "link" | "release") => {
     setBusy(true);
     const r = await fetch(`/api/holds/${hold.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
     const j = await r.json();
     setBusy(false);
+    if (!r.ok) setActError(j.message ?? "No se pudo completar.");
     if (action === "link" && j.paymentLinkUrl) window.location.href = j.paymentLinkUrl;
     reload();
   };
@@ -77,6 +80,11 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
                 Pagaste {mxn(hold.price)} con CoDi.
                 {hold.late ? " Tu pago llegó después del tiempo, pero aún había lugar." : ""}
               </p>
+              {hold.confirmMs != null && (
+                <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-lila/45 px-3 py-1 text-sm font-semibold text-indigo">
+                  <Rayo /> Confirmado por CoDi en ~{Math.max(1, Math.round(hold.confirmMs / 1000))} s
+                </p>
+              )}
             </div>
             <div className="flex h-[140px] items-center justify-between px-6">
               <div>
@@ -90,6 +98,31 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
           </section>
           </div>
           <p className="mt-4 text-center text-tinta-soft">Muestra este código al llegar.</p>
+          {hold.source !== "manual" && hold.eventOpen && (
+            <div className="mt-6 text-center">
+              {confirmRelease ? (
+                <div className="rise rounded-2xl grad-papel p-4 text-left shadow-[0_10px_30px_rgba(28,28,26,0.10)]">
+                  <p className="font-semibold">¿Ceder tu lugar pagado?</p>
+                  <p className="mt-1 text-sm text-tinta-soft">
+                    Pasa al siguiente de la fila. Te devolvemos {mxn(hold.price)} en cuanto alguien pague ese lugar. Tu código de entrada deja de valer.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-3">
+                    <button disabled={busy} onClick={() => act("release")} className="btn btn--dark px-4 py-2">
+                      Sí, ceder y pedir reembolso
+                    </button>
+                    <button onClick={() => setConfirmRelease(false)} className="btn btn--ghost px-4 py-2 text-indigo">
+                      Me lo quedo
+                    </button>
+                  </div>
+                  {actError && <p className="mt-2 text-sm font-semibold text-error">⚠ {actError}</p>}
+                </div>
+              ) : (
+                <button onClick={() => setConfirmRelease(true)} className="btn btn--ghost px-4 py-2 text-tinta-soft underline-offset-4 hover:underline">
+                  Ya no puedo ir
+                </button>
+              )}
+            </div>
+          )}
           </div>
           </div>
         </div>
@@ -110,6 +143,12 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
         body: "El organizador te devolverá el dinero. Muestra esta pantalla o guarda una captura.",
       },
       error: { title: "No pudimos generar tu cobro", body: "Intenta apartar de nuevo en un momento." },
+      liberado:
+        hold.refundState === "devuelto"
+          ? { title: "Te devolvimos tu dinero", body: `El organizador ya registró la devolución de ${mxn(hold.price)}. Revisa tu banco.` }
+          : hold.refundState === "por_devolver"
+            ? { title: "Alguien ya tomó tu lugar", body: `El organizador te devolverá ${mxn(hold.price)} por transferencia. Aquí verás cuando quede hecho.` }
+            : { title: "Cediste tu lugar", body: `Pasó al siguiente de la fila. En cuanto alguien lo pague, te devolvemos ${mxn(hold.price)}.` },
     };
     const m = msg[hold.status];
     return (
@@ -118,10 +157,11 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
         <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-5 lg:max-w-xl lg:pt-10">
           <Encabezado />
           <div className="mt-10 text-center">
-            <Turnito mood={hold.status === "cancelado" ? "hola" : "dormido"} size={120} className="mx-auto text-indigo" />
+            <Turnito mood={hold.status === "cancelado" || hold.status === "liberado" ? "hola" : "dormido"} size={120} className="mx-auto text-indigo" />
             <p className="mt-4 text-tinta-soft">{hold.eventName}</p>
             <h1 className="cond mt-1 text-5xl text-indigo">{m.title}</h1>
             <p className="mx-auto mt-4 max-w-sm text-lg">{m.body}</p>
+            {hold.status === "liberado" && <Reembolso estado={hold.refundState} />}
           </div>
           <a href={`/e/${hold.eventId}`} className="btn btn--dark cond mt-auto py-4 text-3xl">
             Volver al evento
@@ -246,5 +286,32 @@ function BankIcon() {
       <path d="M17 16 L24 11 L31 16 M18 17 V25 M24 17 V25 M30 17 V25 M16 27 H32" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
       <circle cx="24" cy="38" r="2" fill="currentColor" />
     </svg>
+  );
+}
+
+function Rayo() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path d="M9.5 1 3 9h4l-1 6 6.5-8h-4z" fill="currentColor" />
+    </svg>
+  );
+}
+
+/** Tres pasos del reembolso: cediste → alguien pagó tu lugar → devuelto. */
+function Reembolso({ estado }: { estado: "espera" | "por_devolver" | "devuelto" | null }) {
+  const paso = estado === "devuelto" ? 3 : estado === "por_devolver" ? 2 : 1;
+  const pasos = ["Cediste tu lugar", "Alguien lo pagó", "Dinero devuelto"];
+  return (
+    <ol className="mx-auto mt-6 flex max-w-sm items-start justify-between gap-2 text-left text-sm" aria-label="Estado de tu reembolso">
+      {pasos.map((t, i) => (
+        <li key={t} className="flex flex-1 flex-col items-center gap-1.5 text-center" aria-current={i === paso ? "step" : undefined}>
+          {/* paso = cuántos pasos ya se cumplieron */}
+          <span className={`grid h-8 w-8 place-items-center rounded-full font-bold ${i + 1 <= paso ? "bg-indigo text-papel" : i === paso ? "border-2 border-dashed border-indigo text-indigo" : "border-2 border-tinta/20 text-tinta/40"}`}>
+            {i + 1 <= paso ? "✓" : i + 1}
+          </span>
+          <span className={i + 1 <= paso ? "font-semibold text-indigo" : "text-tinta/50"}>{t}</span>
+        </li>
+      ))}
+    </ol>
   );
 }

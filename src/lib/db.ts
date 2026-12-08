@@ -93,6 +93,19 @@ function open(): Db {
       raw          TEXT
     );
   `);
+  // Migraciones simples: agregar columnas nuevas si no existen.
+  const addColumn = (table: string, col: string, def: string) => {
+    const cols = raw.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+    if (!cols.some((c) => c.name === col)) raw.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`);
+  };
+  addColumn("events", "admin_token", "TEXT");
+  addColumn("holds", "refund_state", "TEXT"); // espera | por_devolver | devuelto
+  addColumn("holds", "released_at", "INTEGER");
+  addColumn("holds", "refund_at", "INTEGER");
+  addColumn("holds", "charged_at", "INTEGER");
+  addColumn("holds", "confirm_ms", "INTEGER"); // del pago en el banco a nuestra confirmación
+  addColumn("payments", "date_paid", "INTEGER");
+
   return {
     exec: (sql) => raw.exec(sql),
     prepare: (sql) => {

@@ -30,6 +30,15 @@ function findHoldId(meta: unknown): number | undefined {
   return undefined;
 }
 
+/** datePaid llega en segundos Unix; se acepta también en ms o ISO por si cambia. */
+function toMs(v: unknown): number | undefined {
+  if (v == null || v === "") return undefined;
+  const n = Number(v);
+  if (Number.isFinite(n)) return n < 1e12 ? n * 1000 : n;
+  const t = Date.parse(String(v));
+  return Number.isFinite(t) ? t : undefined;
+}
+
 export async function handlePeyEvent(body: Any) {
   const type: string = body.type ?? body.data?.type ?? "";
   const d: Any = body.data && typeof body.data === "object" ? { ...body.data, type } : body;
@@ -42,6 +51,7 @@ export async function handlePeyEvent(body: Any) {
       codiQrId: d.codiQrId ? String(d.codiQrId) : undefined,
       numRef: d.numRef != null ? String(d.numRef) : undefined,
       holdIdHint: findHoldId(d.metadata),
+      datePaidMs: toMs(d.datePaid),
       raw: body,
     };
     if (!p.transactionId || p.transactionId === "undefined") return { ignored: "sin transactionId" };

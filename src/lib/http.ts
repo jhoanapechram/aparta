@@ -8,3 +8,8 @@ export function fail(e: unknown) {
   console.error(e);
   return NextResponse.json({ error: "internal", message: "Error inesperado" }, { status: 500 });
 }
+
+/** Token de organizador: encabezado x-aparta-key o ?k= en la URL. */
+export function adminKey(req: Request): string | null {
+  return req.headers.get("x-aparta-key") ?? new URL(req.url).searchParams.get("k");
+}

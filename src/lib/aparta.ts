@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, timingSafeEqual } from "node:crypto";
 import { db, transaction } from "./db";
 import { config } from "./config";
 import { lotChanged as eventChanged } from "./events";
@@ -21,9 +21,12 @@ export type EventRow = {
   hold_seconds: number;
   status: "abierto" | "cerrado";
   created_at: number;
+  admin_token: string | null;
 };
 
-export type HoldStatus = "pendiente" | "pagado" | "expirado" | "cancelado" | "huerfano" | "error";
+// liberado = ya había pagado y cedió su lugar (se le devuelve el dinero).
+export type HoldStatus = "pendiente" | "pagado" | "expirado" | "cancelado" | "huerfano" | "error" | "liberado";
+export type RefundState = "espera" | "por_devolver" | "devuelto";
 
 export type HoldRow = {
   id: number;
@@ -45,6 +48,11 @@ export type HoldRow = {
   payment_link_id: string | null;
   payment_link_url: string | null;
   confirmation_code: string;
+  refund_state: RefundState | null;
+  released_at: number | null;
+  refund_at: number | null;
+  charged_at: number | null;
+  confirm_ms: number | null;
 };
 
 type WaitRow = {
@@ -67,6 +75,7 @@ export class DomainError extends Error {
 const shortId = () => randomBytes(5).toString("base64url").toLowerCase().replace(/[^a-z0-9]/g, "x");
 const code4 = () => String(Math.floor(1000 + Math.random() * 9000));
 const cleanPhone = (p: string) => (p ?? "").replace(/\D/g, "");
+const newToken = () => randomBytes(18).toString("base64url");
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 300);
 
 // ---------- Eventos ----------
@@ -86,18 +95,39 @@ export function createEvent(input: { name: string; description?: string; price: 
     hold_seconds: holdSeconds,
     status: "abierto",
     created_at: Date.now(),
+    admin_token: newToken(),
   };
   db()
     .prepare(
-      `INSERT INTO events (id,name,description,price,capacity,hold_seconds,status,created_at)
-       VALUES (@id,@name,@description,@price,@capacity,@hold_seconds,@status,@created_at)`
+      `INSERT INTO events (id,name,description,price,capacity,hold_seconds,status,created_at,admin_token)
+       VALUES (@id,@name,@description,@price,@capacity,@hold_seconds,@status,@created_at,@admin_token)`
     )
     .run(ev);
-  return ev;
+  // El token de organizador solo se entrega una vez, al crear.
+  const { admin_token, ...pub } = ev;
+  return { ...pub, adminToken: admin_token! };
+}
+
+/** Compara el token del organizador en tiempo constante. Eventos creados antes de esta versión (sin token) solo quedan abiertos en modo simulado. */
+export function isAdmin(eventId: string, token: string | null | undefined): boolean {
+  const row = db().prepare(`SELECT admin_token FROM events WHERE id = ?`).get(eventId) as { admin_token: string | null } | undefined;
+  if (!row) return false;
+  if (!row.admin_token) return config.mock; // eventos creados antes de esta versión
+  if (!token) return false;
+  const a = Buffer.from(row.admin_token);
+  const b = Buffer.from(token);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+export function requireAdmin(eventId: string, token: string | null | undefined) {
+  if (!getEvent(eventId)) throw new DomainError("not_found", "Evento no encontrado", 404);
+  if (!isAdmin(eventId, token)) throw new DomainError("forbidden", "Necesitas el enlace de organizador para hacer esto.", 403);
 }
 
 export const getEvent = (id: string) => db().prepare(`SELECT * FROM events WHERE id = ?`).get(id) as EventRow | undefined;
-export const listEvents = () => db().prepare(`SELECT * FROM events ORDER BY created_at DESC LIMIT 50`).all() as EventRow[];
+const PUBLIC_EVENT_COLS = `id,name,description,price,capacity,hold_seconds,status,created_at`;
+export const listEvents = () =>
+  db().prepare(`SELECT ${PUBLIC_EVENT_COLS} FROM events ORDER BY created_at DESC LIMIT 50`).all() as Omit<EventRow, "admin_token">[];
 export const getHold = (id: number) => db().prepare(`SELECT * FROM holds WHERE id = ?`).get(id) as HoldRow | undefined;
 const getWait = (id: number) => db().prepare(`SELECT * FROM waitlist WHERE id = ?`).get(id) as WaitRow | undefined;
 
@@ -206,12 +236,13 @@ async function issueCharges(holdId: number): Promise<boolean> {
     return false;
   }
   db()
-    .prepare(`UPDATE holds SET codi_qr_id = ?, qr_string = ?, pn_transaction_id = ?, pn_error = ? WHERE id = ?`)
+    .prepare(`UPDATE holds SET codi_qr_id = ?, qr_string = ?, pn_transaction_id = ?, pn_error = ?, charged_at = ? WHERE id = ?`)
     .run(
       qr.status === "fulfilled" ? qr.value.id : null,
       qr.status === "fulfilled" ? qr.value.qrString : null,
       pn.status === "fulfilled" ? pn.value.transactionId : null,
       pn.status === "rejected" ? errText(pn.reason) : null,
+      Date.now(),
       h.id
     );
   eventChanged(ev.id);
@@ -258,6 +289,46 @@ export function cancelHold(id: number) {
     eventChanged(h.event_id);
     promoteNext(h.event_id);
   }
+}
+
+/**
+ * "Ya no puedo ir": alguien que YA pagó cede su lugar.
+ * El lugar pasa al siguiente de la lista; su dinero se le devuelve
+ * en cuanto alguien más pague ese lugar (o antes, si el organizador decide).
+ */
+export function releasePaidHold(id: number) {
+  const tx = transaction(() => {
+    const h = getHold(id);
+    if (!h) throw new DomainError("not_found", "Apartado no encontrado", 404);
+    if (h.status !== "pagado") throw new DomainError("invalid", "Solo puedes ceder un lugar ya pagado.", 409);
+    if (h.source === "manual") throw new DomainError("invalid", "Este lugar lo registró el organizador; pídele a él que lo libere.", 409);
+    const ev = getEvent(h.event_id)!;
+    if (ev.status !== "abierto") throw new DomainError("closed", "Las inscripciones ya cerraron; habla con el organizador.", 409);
+    db().prepare(`UPDATE holds SET status = 'liberado', released_at = ?, refund_state = 'espera' WHERE id = ?`).run(Date.now(), id);
+    return h.event_id;
+  });
+  const eventId = tx();
+  eventChanged(eventId);
+  promoteNext(eventId);
+}
+
+/** Cuando entra un pago nuevo, el lugar cedido más antiguo (anterior a ese apartado) ya se cubrió: toca devolver. */
+function coverOldestRelease(paid: HoldRow) {
+  const r = db()
+    .prepare(
+      `SELECT id FROM holds WHERE event_id = ? AND refund_state = 'espera' AND released_at <= ? AND id != ? ORDER BY released_at ASC LIMIT 1`
+    )
+    .get(paid.event_id, paid.created_at, paid.id) as { id: number } | undefined;
+  if (r) db().prepare(`UPDATE holds SET refund_state = 'por_devolver' WHERE id = ?`).run(r.id);
+}
+
+/** El organizador ya devolvió el dinero (SPEI) a quien cedió su lugar. */
+export function markRefunded(eventId: string, holdId: number) {
+  const h = getHold(holdId);
+  if (!h || h.event_id !== eventId) throw new DomainError("not_found", "Apartado no encontrado", 404);
+  if (!h.refund_state || h.refund_state === "devuelto") throw new DomainError("invalid", "No hay devolución pendiente.", 409);
+  db().prepare(`UPDATE holds SET refund_state = 'devuelto', refund_at = ? WHERE id = ?`).run(Date.now(), holdId);
+  eventChanged(eventId);
 }
 
 export function leaveWaitlist(id: number) {
@@ -309,6 +380,8 @@ export type IncomingPayment = {
   numRef?: string;
   paymentLinkId?: string;
   holdIdHint?: number;
+  /** Momento del pago según CoDi/Pey (ms). Sirve para medir la velocidad de confirmación. */
+  datePaidMs?: number;
   raw?: unknown;
 };
 
@@ -327,25 +400,29 @@ export function applyPayment(p: IncomingPayment) {
     const now = Date.now();
     const record = (outcome: string, h?: HoldRow) =>
       db()
-        .prepare(`INSERT INTO payments (transaction_id,hold_id,event_id,amount,source,outcome,received_at,raw) VALUES (?,?,?,?,?,?,?,?)`)
-        .run(p.transactionId, h?.id ?? null, h?.event_id ?? null, p.amount, p.source, outcome, now, JSON.stringify(p.raw ?? null).slice(0, 4000));
+        .prepare(`INSERT INTO payments (transaction_id,hold_id,event_id,amount,source,outcome,received_at,raw,date_paid) VALUES (?,?,?,?,?,?,?,?,?)`)
+        .run(p.transactionId, h?.id ?? null, h?.event_id ?? null, p.amount, p.source, outcome, now, JSON.stringify(p.raw ?? null).slice(0, 4000), p.datePaidMs ?? null);
 
     if (!hold) {
       record("sin_apartado");
       return { outcome: "sin_apartado", duplicate: false, eventId: null };
     }
     const enough = p.amount + 0.001 >= hold.price;
+    const lag = p.datePaidMs ? now - p.datePaidMs : NaN;
+    const confirmMs = Number.isFinite(lag) && lag >= 0 && lag < 10 * 60_000 ? Math.round(lag) : null;
 
     if (hold.status === "pendiente" && enough) {
-      db().prepare(`UPDATE holds SET status = 'pagado', paid_at = ? WHERE id = ?`).run(now, hold.id);
+      db().prepare(`UPDATE holds SET status = 'pagado', paid_at = ?, confirm_ms = ? WHERE id = ?`).run(now, confirmMs, hold.id);
       record("aplicado", hold);
+      coverOldestRelease(hold);
       return { outcome: "aplicado", duplicate: false, eventId: hold.event_id };
     }
     if ((hold.status === "expirado" || hold.status === "cancelado" || hold.status === "error") && enough) {
       const ev = getEvent(hold.event_id)!;
       if (activeCount(hold.event_id) < ev.capacity) {
-        db().prepare(`UPDATE holds SET status = 'pagado', paid_at = ?, late = 1 WHERE id = ?`).run(now, hold.id);
+        db().prepare(`UPDATE holds SET status = 'pagado', paid_at = ?, late = 1, confirm_ms = ? WHERE id = ?`).run(now, confirmMs, hold.id);
         record("tardio_respetado", hold);
+        coverOldestRelease(hold);
         return { outcome: "tardio_respetado", duplicate: false, eventId: hold.event_id };
       }
       db().prepare(`UPDATE holds SET status = 'huerfano' WHERE id = ?`).run(hold.id);
@@ -402,7 +479,13 @@ const short = (full: string) => {
   return parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : parts[0];
 };
 
-export function eventSnapshot(id: string) {
+const avg = (xs: number[]) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null);
+
+/**
+ * Foto del evento. La versión pública (pantalla, stream) no incluye celulares,
+ * errores técnicos ni pagos a devolver; esos solo van con `admin = true`.
+ */
+export function eventSnapshot(id: string, opts: { admin?: boolean } = {}) {
   const ev = getEvent(id);
   if (!ev) return null;
   const holds = db().prepare(`SELECT * FROM holds WHERE event_id = ? ORDER BY id ASC`).all(id) as HoldRow[];
@@ -438,7 +521,7 @@ export function eventSnapshot(id: string) {
     holds: holds.map((h) => ({
       id: h.id,
       name: short(h.buyer_name),
-      phoneTail: h.source === "manual" ? "" : h.phone.slice(-4),
+      phoneTail: opts.admin && h.source !== "manual" ? h.phone.slice(-4) : "",
       price: h.price,
       status: h.status,
       source: h.source,
@@ -446,16 +529,34 @@ export function eventSnapshot(id: string) {
       createdAt: h.created_at,
       expiresAt: h.expires_at,
       paidAt: h.paid_at,
-      pushError: h.pn_error,
+      releasedAt: h.released_at,
+      confirmMs: h.confirm_ms,
+      pushError: opts.admin ? h.pn_error : null,
     })),
     stats: {
       confirmed: paid.length,
       revenue: round2(codiPaid.reduce((s, h) => s + h.price, 0)),
       recovered: round2(codiPaid.filter((h) => h.source === "cascada").reduce((s, h) => s + h.price, 0)),
       cascades: holds.filter((h) => h.source === "cascada").length,
-      released: holds.filter((h) => h.status === "expirado" || h.status === "cancelado" || h.status === "huerfano").length,
+      released: holds.filter((h) => ["expirado", "cancelado", "huerfano", "liberado"].includes(h.status)).length,
+      ceded: holds.filter((h) => h.status === "liberado").length,
+      avgConfirmMs: avg(holds.map((h) => h.confirm_ms).filter((x): x is number => x != null)),
     },
-    orphanPayments: payments.filter((p) => p.outcome === "huerfano" || p.outcome === "sin_apartado"),
+    admin: !!opts.admin,
+    orphanPayments: opts.admin ? payments.filter((p) => p.outcome === "huerfano" || p.outcome === "sin_apartado") : [],
+    refunds: opts.admin
+      ? holds
+          .filter((h) => h.refund_state)
+          .map((h) => ({
+            holdId: h.id,
+            name: h.buyer_name,
+            phoneTail: h.phone.slice(-4),
+            amount: h.price,
+            state: h.refund_state!,
+            releasedAt: h.released_at,
+            refundAt: h.refund_at,
+          }))
+      : [],
   };
 }
 export type EventSnapshot = NonNullable<ReturnType<typeof eventSnapshot>>;
@@ -485,6 +586,10 @@ export function holdView(id: number) {
     chargesReady: !!(h.pn_transaction_id || h.qr_string),
     paymentLinkUrl: h.payment_link_url,
     confirmationCode: h.status === "pagado" ? h.confirmation_code : null,
+    confirmMs: h.confirm_ms,
+    refundState: h.refund_state,
+    releasedAt: h.released_at,
+    eventOpen: ev.status === "abierto",
   };
 }
 export type HoldView = NonNullable<ReturnType<typeof holdView>>;
@@ -505,4 +610,56 @@ export function waitlistView(id: number) {
     position: w.status === "esperando" ? ahead + 1 : null,
     holdId: w.hold_id,
   };
+}
+
+
+// ---------- Exportar pagos (CSV para el organizador) ----------
+const csvCell = (v: unknown) => {
+  const t = v == null ? "" : String(v);
+  // Evitar inyección de fórmulas en Excel/Sheets.
+  const safe = /^[=+\-@\t\r]/.test(t) ? `'${t}` : t;
+  return /[",\n;]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+};
+
+const RESULTADO: Record<string, string> = {
+  aplicado: "Lugar confirmado",
+  tardio_respetado: "Pago tardío respetado",
+  huerfano: "Por devolver (sin lugar)",
+  sin_apartado: "Por devolver (sin apartado)",
+};
+
+export function paymentsCsv(eventId: string) {
+  const ev = getEvent(eventId);
+  if (!ev) throw new DomainError("not_found", "Evento no encontrado", 404);
+  const rows = db()
+    .prepare(
+      `SELECT p.transaction_id, p.amount, p.source, p.outcome, p.received_at, h.id AS hold_id, h.buyer_name, h.phone, h.source AS hold_source, h.status AS hold_status, h.refund_state, h.confirm_ms
+       FROM payments p LEFT JOIN holds h ON h.id = p.hold_id
+       WHERE p.event_id = ? ORDER BY p.received_at ASC`
+    )
+    .all(eventId) as {
+    transaction_id: string; amount: number; source: string; outcome: string; received_at: number; hold_id: number | null;
+    buyer_name: string | null; phone: string | null; hold_source: string | null; hold_status: string | null; refund_state: string | null; confirm_ms: number | null;
+  }[];
+  const fmt = new Intl.DateTimeFormat("es-MX", { timeZone: "America/Mexico_City", dateStyle: "short", timeStyle: "medium" });
+  const metodo: Record<string, string> = { pn: "CoDi al celular", qr: "CoDi QR", link: "Enlace de pago" };
+  const header = ["fecha_hora", "apartado", "nombre", "celular", "monto", "metodo", "llegada", "transaction_id", "resultado", "devolucion", "confirmacion_s"];
+  const lines = rows.map((r) => {
+    const resultado = r.hold_status === "liberado" ? "Cedió su lugar" : RESULTADO[r.outcome] ?? r.outcome;
+    const devolucion = r.refund_state ? { espera: "En espera", por_devolver: "Por devolver", devuelto: "Devuelto" }[r.refund_state] : r.outcome === "huerfano" || r.outcome === "sin_apartado" ? "Por devolver" : "";
+    return [
+      fmt.format(new Date(r.received_at)),
+      r.hold_id ?? "",
+      r.buyer_name ?? "",
+      r.phone ? `•••• ${r.phone.slice(-4)}` : "",
+      r.amount.toFixed(2),
+      metodo[r.source] ?? r.source,
+      r.hold_source === "cascada" ? "Cascada" : r.hold_source === "directo" ? "Directo" : "",
+      r.transaction_id,
+      resultado,
+      devolucion,
+      r.confirm_ms != null ? (r.confirm_ms / 1000).toFixed(1) : "",
+    ].map(csvCell).join(",");
+  });
+  return "\uFEFF" + [header.join(","), ...lines].join("\r\n") + "\r\n";
 }

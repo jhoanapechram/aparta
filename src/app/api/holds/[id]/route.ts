@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { cancelHold, ensurePaymentLink, holdView } from "@/lib/aparta";
+import { cancelHold, ensurePaymentLink, holdView, releasePaidHold } from "@/lib/aparta";
 import { fail } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
@@ -14,12 +14,13 @@ export async function GET(_req: Request, { params }: Ctx) {
   return NextResponse.json(v);
 }
 
-/** { action: "cancel" | "link" } */
+/** { action: "cancel" | "link" | "release" } — release = ya pagué y ya no puedo ir. */
 export async function POST(req: Request, { params }: Ctx) {
   try {
     const { id } = await params;
     const { action } = await req.json();
     if (action === "cancel") cancelHold(Number(id));
+    else if (action === "release") releasePaidHold(Number(id));
     else if (action === "link") await ensurePaymentLink(Number(id));
     else return NextResponse.json({ error: "invalid" }, { status: 400 });
     return NextResponse.json(holdView(Number(id)));

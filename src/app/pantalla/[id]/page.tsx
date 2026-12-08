@@ -31,7 +31,11 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
       for (const h of snap.holds) {
         const was = before.get(h.id);
         if (was === h.status) continue;
-        if (h.status === "pagado" && h.source !== "manual") fresh.push({ id: Math.random(), text: `${h.name} pagó y su lugar quedó confirmado`, tone: "ok" });
+        if (h.status === "pagado" && h.source !== "manual") {
+          const s = h.confirmMs != null ? ` en ~${Math.max(1, Math.round(h.confirmMs / 1000))} s` : "";
+          fresh.push({ id: Math.random(), text: `${h.name} pagó: confirmado por CoDi${s}`, tone: "ok" });
+        }
+        if (h.status === "liberado") fresh.push({ id: Math.random(), text: `${h.name} ya no puede ir. Su lugar pasa a la fila`, tone: "free" });
         if (h.status === "expirado") fresh.push({ id: Math.random(), text: `${h.name} no pagó a tiempo. Su lugar se libera`, tone: "free" });
         if (h.status === "cancelado") fresh.push({ id: Math.random(), text: `${h.name} cedió su lugar`, tone: "free" });
         if (!was && h.source === "cascada") fresh.push({ id: Math.random(), text: `Sigue ${h.name}: le llegó el cobro a su celular`, tone: "move" });

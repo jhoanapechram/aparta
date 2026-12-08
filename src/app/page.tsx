@@ -6,9 +6,10 @@ import { mxn } from "@/lib/format";
 import * as v from "@/lib/validate";
 import Turnito from "@/components/Turnito";
 import { SelloMarca } from "@/components/Marca";
+import { panelUrl, saveOrgKey } from "@/lib/organizador";
 import { CopyButton, EstadoInscripciones, Field, ShareWhatsApp, useTouched } from "@/components/ui";
 
-type Ev = { id: string; name: string; description: string; price: number; capacity: number; hold_seconds: number; status: string; created_at: number };
+type Ev = { id: string; name: string; description: string; price: number; capacity: number; hold_seconds: number; status: string; created_at: number; adminToken?: string };
 
 // Cada evento tiene su propio color para no confundirlos. Se asigna por orden de creación:
 // dos eventos seguidos nunca comparten color y un evento conserva el suyo al crear otros.
@@ -96,6 +97,7 @@ export default function Inicio() {
     const j = await r.json();
     setBusy(false);
     if (!r.ok) return setServerError(j.message ?? "No se pudo crear el evento.");
+    if (j.adminToken) saveOrgKey(j.id, j.adminToken);
     setCreated(j);
     t.reset();
     load();
@@ -173,6 +175,18 @@ export default function Inicio() {
                 <span className="text-tinta-soft">Pagos, fila y asistentes que pagaron antes.</span>
               </Link>
             </div>
+            {created.adminToken && origin && (
+              <div className="mt-3 rounded-2xl border-2 border-dashed border-indigo/30 px-5 py-4">
+                <p className="font-semibold">Tu enlace de organizador</p>
+                <p className="text-sm text-indigo/75">
+                  Es la llave de tu panel: guárdalo para abrirlo en otro dispositivo. No lo compartas; con él se pueden cerrar inscripciones y ver pagos.
+                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <span className="max-w-full truncate font-mono text-xs">{panelUrl(origin, created.id, created.adminToken)}</span>
+                  <CopyButton text={panelUrl(origin, created.id, created.adminToken)} className="text-indigo" />
+                </div>
+              </div>
+            )}
             <button onClick={() => setCreated(null)} className="btn btn--ghost mt-4 text-indigo">
               Crear otro evento
             </button>

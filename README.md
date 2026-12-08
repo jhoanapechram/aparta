@@ -78,7 +78,9 @@ extensiones (Grammarly y similares agregan avisos en pantalla).
    Todas vienen con $1, 6 lugares y **20 s** para pagar. Toca **Abrir inscripciones**.
 2. En el aviso amarillo toca **Abrir pantalla**: esta es la ventana grande que verá el jurado.
    Arriba a la derecha toca **Activar sonido**: suena un "¡cha-ching!" al pagar y una campanita cuando el lugar pasa a la fila.
-3. Vuelve al inicio y entra a **Ir al panel**. En "Agregar a alguien que ya pagó" agrega 4 nombres
+3. En el aviso amarillo aparece **Tu enlace de organizador**: es la llave del Panel. Este navegador ya la recuerda;
+   cópiala si quieres abrir el Panel en otro dispositivo. Sin ella el Panel pide el enlace y no muestra pagos ni celulares.
+   Vuelve al inicio y entra a **Ir al panel**. En "Agregar a alguien que ya pagó" agrega 4 nombres
    (Lucía, Marco, Sofía, Diego). Quedan **2 lugares libres**.
 4. Copia el **enlace de inscripción** (*Copiar enlace* o *Compartir por WhatsApp*, en el inicio o en el panel).
 
@@ -92,6 +94,17 @@ extensiones (Grammarly y similares agregan avisos en pantalla).
 | 4 | Juez C (incógnito 3) | Abre el enlace: el cupo está lleno, toca **Formarme en la fila** | Juez C aparece en "¿Quién sigue?" |
 | 5 | Nadie | Esperar a que se acabe el tiempo de Juez B | "Juez B no pagó a tiempo…" y "Sigue Juez C…": el lugar 6 pasa solo a Juez C |
 | 6 | Juez C | Su pantalla cambia sola a **¡Te tocó!**. Toca **fingir que pagué** | Sello **PAGADO** y "La fila ya recuperó $1" |
+
+**Extras para lucir en la demo**
+
+- **Velocidad:** el boleto pagado dice "Confirmado por CoDi en ~X s" y el Panel muestra el promedio
+  (en modo simulado sale ~1 s; con Pey real es el tiempo entre el pago en el banco y la confirmación).
+- **"Ya no puedo ir" después de pagar:** en el boleto pagado de Juez A toca **Ya no puedo ir → Sí, ceder y pedir reembolso**.
+  Su lugar pasa a la fila al instante y en el Panel aparece en **Reembolsos por hacer**. Cuando alguien paga ese lugar,
+  cambia a "Su lugar ya se pagó: devuelve"; al tocar **Marcar como devuelto**, Juez A lo ve en su boleto.
+- **Descargar pagos (CSV)** en el Panel: abre directo en Excel o Google Sheets.
+- **Vista previa al compartir:** el enlace de inscripción sale en WhatsApp con imagen, precio y lugares
+  (solo funciona ya publicado en internet, no en localhost).
 
 **Atajos útiles**
 
@@ -156,7 +169,9 @@ Pago (POST /api/webhooks/pey, firma Standard Webhooks, idempotente por webhook-i
 
 Cada 2 s (src/instrumentation.ts)
   └─ apartados vencidos → "expirado" → promoteNext(): el siguiente de la lista recibe apartado + cobro CoDi
-Ceder lugar ("Ya no puedo ir") → misma cascada, al instante.
+Ceder lugar sin pagar ("Ya no puedo ir") → misma cascada, al instante.
+Ceder lugar ya pagado → "liberado" + reembolso en espera → cascada. Cuando alguien paga ese lugar,
+  el reembolso pasa a "por devolver" y el organizador lo marca como devuelto.
 
 Pantallas en vivo por SSE (/api/events/:id/stream). La página de lista de espera salta sola al apartado.
 ```
@@ -173,7 +188,12 @@ Reglas de Pey que condicionan el diseño (docs.pey.mx/openapi.json): `expiration
 | `/e/:id` | Asistente: inscribirse |
 | `/w/:id` | Asistente: su lugar en la lista de espera |
 | `/h/:id` | Asistente: su apartado, cobro, cuenta regresiva y código de entrada |
-| `/panel/:id` | Organizador: apartados, lista, pagos por devolver, agregar confirmados manuales |
+| `/panel/:id` | Organizador (requiere el enlace con `?k=`): apartados, lista, reembolsos, CSV, agregar confirmados |
+| `/api/events/:id/pagos.csv?k=…` | Organizador: pagos del evento en CSV |
+
+**Seguridad del organizador:** cada evento tiene un token secreto que solo se entrega al crearlo.
+Las acciones del Panel (cerrar, reabrir, agregar, reembolsos, CSV) lo exigen. La pantalla pública y el stream
+no incluyen celulares, errores de cobro ni pagos por devolver.
 
 ## Despliegue (Railway o Render)
 
