@@ -71,22 +71,26 @@ export function Alerta({ color = "#fd492a", ink = "#1c1c1a", live = false, size 
 }
 
 /**
- * Insignia de estado de inscripciones. Informa, no alarma: sin rojo (el rojo es solo para actuar).
- * Sobre azul (`dark`), versión clara sobre transparente; en lo demás, periwinkle con texto azul.
+ * Insignia de estado de inscripciones con la alerta "!" de la marca (no un punto de luz).
+ * Abiertas: alerta roja con onda, porque hay lugares que se están apartando ahora. Cerradas: alerta quieta y apagada.
+ * `dark` = sobre fondo azul.
  */
 export function EstadoInscripciones({ abierto, className, dark = false }: { abierto: boolean; className?: string; dark?: boolean; tono?: "claro" }) {
-  const base = "inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold";
+  const base = "inline-flex items-center gap-2 rounded-full py-1.5 pl-2 pr-3.5 text-sm font-semibold";
   const estilo = dark
     ? abierto
-      ? "bg-papel/15 text-papel"
+      ? "bg-papel text-indigo"
       : "border-[1.5px] border-dashed border-papel/40 text-papel/85"
     : abierto
-      ? "bg-lila-soft text-indigo"
+      ? "bg-papel text-indigo shadow-tarjeta"
       : "border-[1.5px] border-dashed border-indigo/40 text-indigo";
-  const punto = dark ? (abierto ? "bg-papel" : "bg-papel/40") : abierto ? "bg-indigo" : "bg-indigo/35";
   return (
     <span className={`${base} ${estilo} ${className ?? ""}`} role="status">
-      <span className={`h-2 w-2 rounded-full ${punto}`} aria-hidden="true" />
+      {abierto ? (
+        <Alerta live color="#fd492a" ink="#fffdf6" />
+      ) : (
+        <Alerta color={dark ? "rgba(239,237,222,0.45)" : "rgba(22,51,111,0.35)"} ink={dark ? "#16336f" : "#fffdf6"} />
+      )}
       {abierto ? "Inscripciones abiertas" : "Inscripciones cerradas"}
     </span>
   );

@@ -10,11 +10,11 @@ import { CopyButton, EstadoInscripciones, Field, ShareWhatsApp, useTouched } fro
 import BoletoHero from "@/components/inicio/BoletoHero";
 import FilaTimeline from "@/components/inicio/FilaTimeline";
 
-type Ev = { id: string; name: string; description: string; price: number; capacity: number; hold_seconds: number; status: string; created_at: number; adminToken?: string };
+type Ev = { id: string; name: string; description: string; details?: string | null; price: number; capacity: number; hold_seconds: number; status: string; created_at: number; adminToken?: string };
 
 const hora = (ms: number) =>
   new Date(ms).toLocaleString("es-MX", { weekday: "short", hour: "numeric", minute: "2-digit" });
-type Form = { name: string; description: string; price: string; capacity: string; holdSeconds: string };
+type Form = { name: string; when: string; where: string; details: string; price: string; capacity: string; holdSeconds: string };
 type Key = keyof Form;
 
 // Plantillas para la demo: clases con cupo limitado, donde un lugar vacío es dinero perdido.
@@ -22,19 +22,19 @@ type Key = keyof Form;
 const PLANTILLAS: { label: string; form: Form }[] = [
   {
     label: "Pilates Reformer",
-    form: { name: "Pilates Reformer", description: "Nivel intermedio. Martes 7:00 a.m. en Estudio Core, Condesa", price: "1", capacity: "6", holdSeconds: "20" },
+    form: { name: "Pilates Reformer", when: "Martes 7:00 a.m.", where: "Estudio Core, Condesa", details: "Nivel intermedio. Trae calcetas antiderrapantes.", price: "1", capacity: "6", holdSeconds: "20" },
   },
   {
     label: "Simulacro HYROX",
-    form: { name: "Simulacro HYROX", description: "8 estaciones. Sábado 8:00 a.m. en Box Norte, Polanco", price: "1", capacity: "6", holdSeconds: "20" },
+    form: { name: "Simulacro HYROX", when: "Sábado 8:00 a.m.", where: "Box Norte, Polanco", details: "8 estaciones y 8 km de carrera, por equipos.", price: "1", capacity: "6", holdSeconds: "20" },
   },
   {
     label: "Spinning",
-    form: { name: "Spinning Latino", description: "45 min. Jueves 7:30 p.m. en Ride Lab, Roma Norte", price: "1", capacity: "6", holdSeconds: "20" },
+    form: { name: "Spinning Latino", when: "Jueves 7:30 p.m.", where: "Ride Lab, Roma Norte", details: "Clase de 45 minutos con música latina.", price: "1", capacity: "6", holdSeconds: "20" },
   },
   {
     label: "Yoga",
-    form: { name: "Vinyasa al amanecer", description: "Domingo 8:00 a.m. en Terraza Juárez", price: "1", capacity: "6", holdSeconds: "20" },
+    form: { name: "Vinyasa al amanecer", when: "Domingo 8:00 a.m.", where: "Terraza Juárez", details: "Trae tu tapete y una toalla.", price: "1", capacity: "6", holdSeconds: "20" },
   },
 ];
 const DEMO: Form = PLANTILLAS[0].form;
@@ -57,7 +57,9 @@ export default function Inicio() {
   const errors = useMemo(
     () => ({
       name: v.eventName(form.name),
-      description: v.eventDescription(form.description),
+      when: v.eventWhen(form.when),
+      where: v.eventWhere(form.where),
+      details: v.eventDetails(form.details),
       price: v.price(form.price),
       capacity: v.capacity(form.capacity),
       holdSeconds: v.holdSeconds(form.holdSeconds),
@@ -78,7 +80,7 @@ export default function Inicio() {
     setOrigin(window.location.origin);
   }, []);
 
-  const set = (k: Key) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
+  const set = (k: Key) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm({ ...form, [k]: e.target.value });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -92,7 +94,14 @@ export default function Inicio() {
       r = await fetch("/api/events", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, price: Number(form.price), capacity: Number(form.capacity), holdSeconds: Number(form.holdSeconds) }),
+        body: JSON.stringify({
+          name: form.name,
+          description: v.joinWhenWhere(form.when, form.where),
+          details: form.details,
+          price: Number(form.price),
+          capacity: Number(form.capacity),
+          holdSeconds: Number(form.holdSeconds),
+        }),
       });
       j = await r.json().catch(() => ({}));
     } catch {
@@ -314,9 +323,36 @@ export default function Inicio() {
                 <Field label="Nombre" hint="Así lo verá la gente en la pantalla." error={errors.name} showError={t.show("name")} counter={`${form.name.trim().length}/${v.LIMITS.nameMax}`}>
                   {(p) => <input {...p} className="field" value={form.name} onChange={set("name")} onBlur={() => t.touch("name")} placeholder="Ej. Pilates Reformer" maxLength={v.LIMITS.nameMax} />}
                 </Field>
-                <Field label="Cuándo y dónde" hint="Día, hora y lugar." error={errors.description} showError={t.show("description")} counter={`${form.description.trim().length}/${v.LIMITS.descriptionMax}`}>
+                <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
+                  <Field label="Cuándo" hint="Día y hora." error={errors.when} showError={t.show("when")}>
+                    {(p) => (
+                      <input {...p} className="field" value={form.when} onChange={set("when")} onBlur={() => t.touch("when")} placeholder="Ej. Martes 7:00 a.m." maxLength={v.LIMITS.whenMax} />
+                    )}
+                  </Field>
+                  <Field label="Dónde" hint="Lugar y colonia." error={errors.where} showError={t.show("where")}>
+                    {(p) => (
+                      <input {...p} className="field" value={form.where} onChange={set("where")} onBlur={() => t.touch("where")} placeholder="Ej. Estudio Core, Condesa" maxLength={v.LIMITS.whereMax} />
+                    )}
+                  </Field>
+                </div>
+                <Field
+                  label="Detalles (opcional)"
+                  hint="Nivel, duración o qué traer. Se ve al inscribirse."
+                  error={errors.details}
+                  showError={t.show("details")}
+                  counter={`${form.details.trim().length}/${v.LIMITS.detailsMax}`}
+                >
                   {(p) => (
-                    <input {...p} className="field" value={form.description} onChange={set("description")} onBlur={() => t.touch("description")} placeholder="Ej. Martes 7:00 a.m. en Estudio Core, Condesa" maxLength={v.LIMITS.descriptionMax} />
+                    <textarea
+                      {...p}
+                      rows={2}
+                      className="field resize-none"
+                      value={form.details}
+                      onChange={set("details")}
+                      onBlur={() => t.touch("details")}
+                      placeholder="Ej. Nivel intermedio. Trae calcetas antiderrapantes."
+                      maxLength={v.LIMITS.detailsMax}
+                    />
                   )}
                 </Field>
               </div>
@@ -420,6 +456,7 @@ export default function Inicio() {
                       <div className="min-w-0">
                         <p className="cond truncate text-[28px] leading-[1.05] text-indigo md:text-[32px]">{ev.name}</p>
                         <p className="mt-1 text-[17px] text-tinta">{ev.description}</p>
+                        {ev.details && <p className="mt-1 text-[15px] text-tinta-soft">{ev.details}</p>}
                         <p className="mt-1 text-[15px] text-tinta-soft">
                           <span className="tabular-nums">{mxn(ev.price)}</span> por lugar, {ev.capacity} {ev.capacity === 1 ? "lugar" : "lugares"}. Creado {hora(ev.created_at).replace(/\.$/, "")}.
                         </p>

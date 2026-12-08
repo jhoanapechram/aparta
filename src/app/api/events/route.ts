@@ -15,6 +15,7 @@ export async function POST(req: Request) {
     const ev = createEvent({
       name: b.name,
       description: b.description,
+      details: typeof b.details === "string" ? b.details : undefined,
       price: Number(b.price),
       capacity: Number(b.capacity),
       holdSeconds: Number(b.holdSeconds) || undefined,

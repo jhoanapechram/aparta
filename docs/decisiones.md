@@ -70,3 +70,9 @@ Panel pasa a superficie clara (se opera de día); la Pantalla sigue en azul (pro
 pantalla con archivos separados; un auditor con el método impeccable revisó 45 capturas y se corrigieron sus hallazgos:
 botón rojo a un tono más oscuro (texto a 4.6:1), "Inscripciones abiertas" sin rojo, bordes de campos a 3:1, objetivos
 táctiles de 44 px, barra de navegación y tabla del Panel en celular. La lógica no cambió (25 pruebas y prueba de flujo).
+
+## 15. Cuándo, dónde y detalles por separado; la alerta "!" vuelve (8 dic)
+El formulario pide "Cuándo" y "Dónde" por separado (se unen en la descripción que ya usan todas las pantallas)
+y "Detalles" opcionales (columna `details`, máx. 140), visibles en Inscripción, Pantalla, Panel y la lista de eventos.
+Por decisión de la persona, "Inscripciones abiertas" vuelve a llevar la alerta "!" roja con onda en lugar de un punto.
+El foco de los campos ya no suma el anillo rojo global: borde azul con halo periwinkle.

@@ -107,6 +107,7 @@ function open(): Db {
   addColumn("payments", "date_paid", "INTEGER");
   addColumn("holds", "access_token", "TEXT"); // llave del boleto: solo la tiene quien se inscribió
   addColumn("waitlist", "access_token", "TEXT");
+  addColumn("events", "details", "TEXT"); // detalles extra opcionales del evento
 
   return {
     exec: (sql) => raw.exec(sql),

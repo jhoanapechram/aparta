@@ -232,3 +232,11 @@ test("repetir la inscripción con un celular ajeno no entrega su llave", async (
   assert.equal(filaRepetida.waitlistId, fila.waitlistId);
   assert.equal(filaRepetida.token, "");
 });
+
+test("detalles del evento: opcionales, con límite y públicos en la vista", () => {
+  const sin = ap.createEvent({ name: "Clase sin detalles", description: "Martes 7:00 a.m. en Estudio Core", price: 100, capacity: 2, holdSeconds: 60 });
+  assert.equal(ap.eventSnapshot(sin.id)!.event.details, null);
+  const con = ap.createEvent({ name: "Clase con detalles", description: "Martes 7:00 a.m. en Estudio Core", details: "  Nivel   intermedio. ", price: 100, capacity: 2, holdSeconds: 60 });
+  assert.equal(ap.eventSnapshot(con.id)!.event.details, "Nivel intermedio.");
+  assert.throws(() => ap.createEvent({ name: "Clase larga", description: "Martes", details: "x".repeat(141), price: 100, capacity: 2, holdSeconds: 60 }), /Máximo 140/);
+});

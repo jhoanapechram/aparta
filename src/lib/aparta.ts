@@ -22,6 +22,7 @@ export type EventRow = {
   status: "abierto" | "cerrado";
   created_at: number;
   admin_token: string | null;
+  details: string | null;
 };
 
 // liberado = ya había pagado y cedió su lugar (se le devuelve el dinero).
@@ -81,12 +82,13 @@ const newToken = () => randomBytes(18).toString("base64url");
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 300);
 
 // ---------- Eventos ----------
-export function createEvent(input: { name: string; description?: string; price: number; capacity: number; holdSeconds?: number }) {
+export function createEvent(input: { name: string; description?: string; details?: string; price: number; capacity: number; holdSeconds?: number }) {
   const name = (input.name ?? "").trim();
   const description = (input.description ?? "").trim();
+  const details = (input.details ?? "").trim().replace(/\s+/g, " ");
   const holdSeconds = input.holdSeconds ?? config.holdSeconds;
   const err =
-    v.eventName(name) ?? v.eventDescription(description) ?? v.price(input.price) ?? v.capacity(input.capacity) ?? v.holdSeconds(holdSeconds);
+    v.eventName(name) ?? v.eventDescription(description) ?? v.eventDetails(details) ?? v.price(input.price) ?? v.capacity(input.capacity) ?? v.holdSeconds(holdSeconds);
   if (err) throw new DomainError("invalid", err);
   const ev: EventRow = {
     id: shortId(),
@@ -98,11 +100,12 @@ export function createEvent(input: { name: string; description?: string; price: 
     status: "abierto",
     created_at: Date.now(),
     admin_token: newToken(),
+    details: details || null,
   };
   db()
     .prepare(
-      `INSERT INTO events (id,name,description,price,capacity,hold_seconds,status,created_at,admin_token)
-       VALUES (@id,@name,@description,@price,@capacity,@hold_seconds,@status,@created_at,@admin_token)`
+      `INSERT INTO events (id,name,description,price,capacity,hold_seconds,status,created_at,admin_token,details)
+       VALUES (@id,@name,@description,@price,@capacity,@hold_seconds,@status,@created_at,@admin_token,@details)`
     )
     .run(ev);
   // El token de organizador solo se entrega una vez, al crear.
@@ -127,7 +130,7 @@ export function requireAdmin(eventId: string, token: string | null | undefined) 
 }
 
 export const getEvent = (id: string) => db().prepare(`SELECT * FROM events WHERE id = ?`).get(id) as EventRow | undefined;
-const PUBLIC_EVENT_COLS = `id,name,description,price,capacity,hold_seconds,status,created_at`;
+const PUBLIC_EVENT_COLS = `id,name,description,details,price,capacity,hold_seconds,status,created_at`;
 export const listEvents = () =>
   db().prepare(`SELECT ${PUBLIC_EVENT_COLS} FROM events ORDER BY created_at DESC LIMIT 50`).all() as Omit<EventRow, "admin_token">[];
 export const getHold = (id: number) => db().prepare(`SELECT * FROM holds WHERE id = ?`).get(id) as HoldRow | undefined;
@@ -541,6 +544,7 @@ export function eventSnapshot(id: string, opts: { admin?: boolean } = {}) {
       id: ev.id,
       name: ev.name,
       description: ev.description,
+      details: ev.details,
       price: ev.price,
       capacity: ev.capacity,
       holdSeconds: ev.hold_seconds,

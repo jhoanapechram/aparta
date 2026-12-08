@@ -58,7 +58,7 @@ body {
 }
 
 /* Foco visible para teclado en todo lo interactivo. */
-:where(a, button, input):focus-visible {
+:where(a, button, input:not(.field)):focus-visible {
   outline: 3px solid var(--color-naranja);
   outline-offset: 3px;
 }
@@ -304,7 +304,8 @@ body {
 .field::placeholder {
   color: #6f6f68;
 }
-.field:focus {
+.field:focus,
+.field:focus-visible {
   outline: none;
   border-color: var(--color-indigo);
   box-shadow: 0 0 0 4px rgba(177, 190, 226, 0.55);

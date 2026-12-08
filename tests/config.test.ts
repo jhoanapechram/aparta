@@ -32,3 +32,12 @@ test("advertencias de arranque", () => {
   assert.match(mockProd[0], /SIMULADO EN PRODUCCIÓN/);
   assert.deepEqual(configWarnings({ ...base, mock: true } as never, { NODE_ENV: "development" }), []);
 });
+
+test("cuándo + dónde forman la descripción", async () => {
+  const v = await import("../src/lib/validate");
+  assert.equal(v.joinWhenWhere("Martes 7:00 a.m.", "Estudio Core, Condesa"), "Martes 7:00 a.m. en Estudio Core, Condesa");
+  assert.equal(v.joinWhenWhere("Sábado 8:00 a.m., ", "en Box Norte"), "Sábado 8:00 a.m. en Box Norte");
+  assert.ok(v.eventWhen(""));
+  assert.ok(v.eventWhere(""));
+  assert.equal(v.eventDetails(""), null);
+});

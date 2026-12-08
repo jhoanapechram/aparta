@@ -93,6 +93,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
               {event.description ? `${event.description.replace(/[.\s]+$/, "")}. ` : ""}
               {mxn(event.price)} por lugar, {minutos(event.holdSeconds)} para pagar.
             </p>
+            {event.details && <p className="mt-1 text-[15px] text-tinta-soft">{event.details}</p>}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <EstadoInscripciones abierto={abierto} tono="claro" className="mr-2" />

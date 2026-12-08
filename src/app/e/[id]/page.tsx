@@ -90,6 +90,7 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
                   {event.name}
                 </h1>
                 <p className="mt-2 text-[17px] leading-[1.45] text-tinta-soft lg:mt-3 lg:text-[19px]">{event.description}</p>
+                {event.details && <p className="mt-2 max-w-[60ch] text-[16px] leading-[1.45] text-tinta lg:text-[17px]">{event.details}</p>}
               </div>
               <Turnito mood={full ? "espera" : "hola"} size={56} className="hidden shrink-0 text-indigo sm:block lg:h-[110px] lg:w-[100px]" fill={full ? "#b1bee2" : "none"} />
             </div>

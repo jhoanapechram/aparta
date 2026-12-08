@@ -103,6 +103,7 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
               <span className="mx-3 text-papel/35" aria-hidden="true">/</span>
               <span className="whitespace-nowrap font-semibold text-papel">{mxn(event.price)} por lugar</span>
             </p>
+            {event.details && <p className="mt-[clamp(0.25rem,0.8vh,0.5rem)] max-w-[60ch] text-[clamp(1rem,2.2vh,1.5rem)] text-papel/70">{event.details}</p>}
             <div className="mt-[clamp(1rem,3vh,2rem)] flex flex-wrap items-center gap-x-[clamp(1.25rem,2.4vw,2.5rem)] gap-y-3 text-[clamp(1.125rem,2.5vh,1.75rem)]" aria-label="Resumen">
               <Cuenta forma="pagado" n={confirmed} texto={`de ${event.capacity} pagados`} />
               <Cuenta forma="pagando" n={pending} texto="pagando" />
