@@ -3,27 +3,27 @@
 /*
   Aparta · "¿Quién sigue?"
   Cada lugar es un boleto de turno. Pagar = recibir el sello.
-  Paleta CDMX: obsidiana, jacaranda, cempasúchil, nopal (pagado) y cal.
+  Paleta ciruela + durazno: una familia de color y un solo acento.
 */
 @theme {
-  /* Paleta "CDMX": obsidiana, jacaranda, cempasúchil, nopal y cal.
-     (Los nombres de los tokens se conservan para no tocar cada componente.) */
-  --color-indigo: #131a33;        /* Obsidiana: base y texto */
-  --color-indigo-deep: #0b1024;
-  --color-indigo-soft: #232c52;
-  --color-naranja: #ff9f1c;       /* Cempasúchil: acción */
-  --color-naranja-deep: #e07f00;
-  --color-lila: #b7a3f5;          /* Jacaranda: marca y pendiente */
-  --color-lila-soft: #ded4ff;
-  --color-amarillo: #f5f3fb;      /* Cal: fondo claro */
-  --color-amarillo-deep: #e6e1f5;
-  --color-nopal: #0fa37f;         /* Nopal: pagado y éxito */
-  --color-nopal-deep: #0a7d61;
-  --color-error: #a64b00;        /* texto de error legible sobre fondos claros */
+  /* Paleta "Ciruela + durazno": una sola familia (ciruela, de oscuro a casi blanco)
+     y un solo acento (durazno). Los nombres de tokens se conservan por compatibilidad. */
+  --color-indigo: #2a1230;        /* ciruela 900: base oscura y texto */
+  --color-indigo-deep: #1e0c23;   /* ciruela 950 */
+  --color-indigo-soft: #4a2352;   /* ciruela 700 */
+  --color-lila: #ead7ec;          /* ciruela 100: boleto pendiente, superficies */
+  --color-lila-soft: #f4e9f5;     /* ciruela 50 */
+  --color-amarillo: #fbf6fb;      /* fondo claro */
+  --color-amarillo-deep: #efe2f0;
+  --color-naranja: #ff8a5c;       /* durazno: el único acento */
+  --color-naranja-deep: #e86f40;
+  --color-nopal: #f26a3c;         /* durazno intenso: sello PAGADO */
+  --color-nopal-deep: #d9572b;
+  --color-error: #b4431a;
   --color-papel: #ffffff;
-  --color-papel-line: #dcd6ee;
-  --color-tinta: #131a33;
-  --color-tinta-soft: #5a6285;
+  --color-papel-line: #ead7ec;
+  --color-tinta: #2a1230;
+  --color-tinta-soft: #6e5374;
 
   --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
 }
@@ -79,7 +79,7 @@ body {
   background: var(--color-lila);
 }
 .ticket--pending::before {
-  border-color: rgba(19, 26, 51, 0.3);
+  border-color: rgba(42, 18, 48, 0.3);
 }
 .ticket--free {
   background: transparent;
@@ -120,7 +120,7 @@ body {
   background: var(--color-lila);
 }
 .ticket-v--pending::after {
-  border-color: rgba(19, 26, 51, 0.3);
+  border-color: rgba(42, 18, 48, 0.3);
 }
 
 /* ---------- El sello ---------- */
@@ -154,7 +154,7 @@ body {
 .drain {
   height: 6px;
   border-radius: 99px;
-  background: rgba(19, 26, 51, 0.15);
+  background: rgba(42, 18, 48, 0.15);
   overflow: hidden;
 }
 .drain > span {
@@ -186,7 +186,7 @@ body {
 
 /* Sombra para boletos recortados (la máscara recorta box-shadow; el filtro va en el padre). */
 .lift {
-  filter: drop-shadow(0 14px 28px rgba(19, 26, 51, 0.16));
+  filter: drop-shadow(0 14px 28px rgba(42, 18, 48, 0.16));
 }
 
 /* ===================== Interacción y movimiento ===================== */
@@ -218,15 +218,15 @@ body {
   box-shadow: 0 6px 0 var(--color-naranja-deep);
 }
 .btn--primary:hover:not(:disabled) {
-  box-shadow: 0 8px 0 var(--color-naranja-deep), 0 14px 26px rgba(255, 159, 28, 0.35);
+  box-shadow: 0 8px 0 var(--color-naranja-deep), 0 14px 26px rgba(255, 138, 92, 0.35);
 }
 .btn--primary:active:not(:disabled) {
   box-shadow: 0 2px 0 var(--color-naranja-deep);
 }
 .btn--primary:disabled {
   background: var(--color-lila);
-  color: rgba(19, 26, 51, 0.55);
-  box-shadow: 0 6px 0 rgba(19, 26, 51, 0.18);
+  color: rgba(42, 18, 48, 0.55);
+  box-shadow: 0 6px 0 rgba(42, 18, 48, 0.18);
 }
 .btn--dark {
   background: var(--color-indigo);
@@ -273,15 +273,15 @@ body {
 .field:focus {
   outline: none;
   border-color: var(--color-indigo);
-  box-shadow: 0 0 0 4px rgba(183, 163, 245, 0.55);
+  box-shadow: 0 0 0 4px rgba(154, 106, 163, 0.55);
 }
 .field[aria-invalid="true"] {
   border-color: var(--color-naranja);
-  box-shadow: 0 0 0 4px rgba(255, 159, 28, 0.15);
+  box-shadow: 0 0 0 4px rgba(255, 138, 92, 0.15);
   animation: shake 300ms ease;
 }
 .field--ok {
-  border-color: #7c6bd6;
+  border-color: #9a6aa3;
 }
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
@@ -291,8 +291,8 @@ body {
 
 /* Punto "en vivo" */
 @keyframes live {
-  0% { box-shadow: 0 0 0 0 rgba(255, 159, 28, 0.6); }
-  100% { box-shadow: 0 0 0 12px rgba(255, 159, 28, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(255, 138, 92, 0.6); }
+  100% { box-shadow: 0 0 0 12px rgba(255, 138, 92, 0); }
 }
 .live-dot {
   display: inline-block;
@@ -390,94 +390,72 @@ body {
 }
 
 /* ===================== Degradados de la paleta ===================== */
-/* Difuminados sutiles: cada superficie va de un tono claro a uno más profundo. */
+/* Un solo tipo de textura: degradados suaves dentro de la misma familia de color. */
 @utility grad-naranja {
-  background-color: #ff9f1c;
-  background-image: linear-gradient(135deg, #ffc15e 0%, #ff9f1c 50%, #f28a00 100%);
+  background-color: #ff8a5c;
+  background-image: linear-gradient(135deg, #ffa27e 0%, #ff8a5c 55%, #f6784a 100%);
+}
+@utility grad-nopal {
+  background-color: #f26a3c;
+  background-image: linear-gradient(135deg, #ff8a5c 0%, #f26a3c 100%);
 }
 @utility grad-lila {
-  background-color: #b7a3f5;
-  background-image: linear-gradient(135deg, #e4dcff 0%, #b7a3f5 55%, #9a85e6 100%);
+  background-color: #ead7ec;
+  background-image: linear-gradient(135deg, #f4e9f5 0%, #ead7ec 100%);
 }
 @utility grad-amarillo {
-  background-color: #f5f3fb;
-  background-image: linear-gradient(135deg, #ffffff 0%, #f5f3fb 50%, #e9e3fa 100%);
+  background-color: #fbf6fb;
+  background-image: linear-gradient(135deg, #ffffff 0%, #fbf6fb 100%);
 }
 @utility grad-indigo {
-  background-color: #131a33;
-  background-image: linear-gradient(135deg, #2f3a73 0%, #182042 50%, #0b1024 100%);
+  background-color: #2a1230;
+  background-image: linear-gradient(160deg, #4a2352 0%, #2a1230 75%);
 }
 @utility grad-indigo-soft {
-  background-color: #232c52;
-  background-image: linear-gradient(135deg, #34407a 0%, #232c52 55%, #1a2242 100%);
+  background-color: #4a2352;
+  background-image: linear-gradient(160deg, #552a5e 0%, #41204a 100%);
 }
 @utility grad-indigo-deep {
-  background-color: #0b1024;
-  background-image: linear-gradient(160deg, #1b2347 0%, #0b1024 100%);
+  background-color: #1e0c23;
+  background-image: linear-gradient(160deg, #2f1535 0%, #1e0c23 100%);
 }
 @utility grad-papel {
   background-color: #ffffff;
-  background-image: linear-gradient(160deg, #ffffff 0%, #fbfaff 55%, #f0ecfc 100%);
-}
-@utility grad-nopal {
-  background-color: #0fa37f;
-  background-image: linear-gradient(135deg, #3cc9a3 0%, #0fa37f 50%, #0a7d61 100%);
+  background-image: linear-gradient(160deg, #ffffff 0%, #fdf9fd 100%);
 }
 
-/* Fondos de página */
+/* Fondos de página: degradado suave, sin manchas */
 html,
 body {
-  background-color: #131a33;
-  background-image:
-    radial-gradient(55% 45% at 92% -5%, rgba(183, 163, 245, 0.35), transparent 70%),
-    radial-gradient(45% 50% at -8% 40%, rgba(255, 159, 28, 0.16), transparent 70%),
-    radial-gradient(70% 55% at 50% 118%, rgba(70, 90, 200, 0.45), transparent 70%);
-  background-attachment: fixed;
+  background-color: #2a1230;
+  background-image: linear-gradient(160deg, #4a2352 0%, #2a1230 55%, #1e0c23 100%);
+  min-height: 100%;
 }
 @utility fondo-claro {
-  background-color: #f5f3fb;
-  background-image:
-    radial-gradient(60% 45% at 100% -5%, rgba(183, 163, 245, 0.6), transparent 70%),
-    radial-gradient(55% 45% at -10% 105%, rgba(255, 159, 28, 0.16), transparent 70%),
-    linear-gradient(180deg, #f5f3fb 0%, #eeeafb 100%);
-  background-attachment: fixed;
+  background-color: #fbf6fb;
+  background-image: linear-gradient(160deg, #ffffff 0%, #fbf6fb 50%, #f4e9f5 100%);
 }
 
-/* Boletos y botones con degradado */
+/* Boletos y botones */
 .ticket--pending,
 .ticket-v--pending {
-  background: linear-gradient(135deg, #ece6ff 0%, #c9b9f8 55%, #ab97ee 100%);
+  background: linear-gradient(135deg, #f4e9f5 0%, #ead7ec 100%);
 }
 .ticket:not(.ticket--pending):not(.ticket--free),
 .ticket-v:not(.ticket-v--pending) {
-  background: linear-gradient(160deg, #ffffff 0%, #fbfaff 60%, #f0ecfc 100%);
+  background: #ffffff;
 }
 .btn--primary {
-  background: linear-gradient(135deg, #ffc15e 0%, #ff9f1c 50%, #f28a00 100%);
-  color: #131a33;
+  background: linear-gradient(135deg, #ffa27e 0%, #ff8a5c 55%, #f6784a 100%);
+  color: #2a1230;
 }
 .btn--primary:disabled {
-  background: linear-gradient(135deg, #e4dcff, #b7a3f5);
+  background: #ead7ec;
+  color: rgba(42, 18, 48, 0.5);
 }
 .btn--dark {
-  background: linear-gradient(135deg, #2f3a73 0%, #131a33 100%);
+  background: linear-gradient(160deg, #4a2352 0%, #2a1230 100%);
 }
 .drain > span {
-  background: linear-gradient(90deg, #ffc15e, #ff9f1c);
-}
-
-/* Orbes difuminados que flotan detrás de todo */
-.orbe {
-  position: absolute;
-  border-radius: 999px;
-  filter: blur(70px);
-  animation: orbe 26s ease-in-out infinite alternate;
-}
-@keyframes orbe {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(6vw, 4vh, 0) scale(1.15); }
-  100% { transform: translate3d(-4vw, 8vh, 0) scale(0.95); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .orbe { animation: none; }
+  background: #ff8a5c;
 }

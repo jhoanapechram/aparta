@@ -69,7 +69,7 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
 
         {/* Portada del evento */}
         <section className="relative mt-4 overflow-hidden rounded-[28px] grad-indigo px-6 pb-6 pt-7 text-papel lg:mt-0 lg:px-10 lg:pb-10 lg:pt-12">
-          <Turnito mood={full ? "espera" : "hola"} size={92} className="absolute bottom-3 right-3 text-papel lg:bottom-6 lg:right-8 lg:h-[200px] lg:w-[180px]" fill={full ? "#b7a3f5" : "none"} />
+          <Turnito mood={full ? "espera" : "hola"} size={92} className="absolute bottom-3 right-3 text-papel lg:bottom-6 lg:right-8 lg:h-[200px] lg:w-[180px]" fill={full ? "#ead7ec" : "none"} />
           <h1 className="cond max-w-[78%] text-5xl lg:max-w-[70%] lg:text-7xl">{event.name}</h1>
           <p className="mt-2 max-w-[70%] text-papel/85">{event.description}</p>
           <p className="mt-6 inline-flex rounded-full grad-papel px-4 py-1.5 font-semibold text-indigo">{mxn(event.price)} por lugar</p>
@@ -78,10 +78,10 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
         {/* Disponibilidad */}
         <div className="mt-4 flex flex-wrap gap-2" aria-live="polite">
           {closed ? (
-            <span className="inline-flex items-center gap-2.5 rounded-full grad-lila px-4 py-1.5 font-semibold" role="status"><Alerta color="#131a33" ink="#ffffff" /> Inscripciones cerradas</span>
+            <span className="inline-flex items-center gap-2.5 rounded-full grad-lila px-4 py-1.5 font-semibold" role="status"><Alerta color="#2a1230" ink="#ffffff" /> Inscripciones cerradas</span>
           ) : full ? (
             <>
-              <span className="inline-flex items-center gap-2.5 rounded-full grad-naranja px-4 py-1.5 font-semibold text-tinta" role="status"><Alerta live color="#131a33" ink="#ff9f1c" /> Cupo lleno</span>
+              <span className="inline-flex items-center gap-2.5 rounded-full grad-naranja px-4 py-1.5 font-semibold text-tinta" role="status"><Alerta live color="#2a1230" ink="#ff8a5c" /> Cupo lleno</span>
               <span className="rounded-full border-2 border-indigo/25 px-4 py-1.5 text-indigo">
                 {snap.waitlist.length === 0 ? "Nadie en la fila" : `${snap.waitlist.length} en la fila`}
               </span>
@@ -89,7 +89,7 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
           ) : (
             <>
               <span className="inline-flex items-center gap-2.5 rounded-full grad-indigo px-4 py-1.5 font-semibold text-papel" role="status">
-                <Alerta live={snap.free <= 2} color="#ff9f1c" />
+                <Alerta live={snap.free <= 2} color="#ff8a5c" />
                 {snap.free === 1 ? "Queda 1 lugar" : `Quedan ${snap.free} lugares`}
               </span>
               <span className="rounded-full border-2 border-indigo/25 px-4 py-1.5 text-indigo">de {event.capacity}</span>
@@ -117,7 +117,7 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
         </div>
 
         {!closed && (
-          <form onSubmit={submit} className="mt-7 flex flex-col gap-4 lg:mt-0 lg:rounded-[28px] lg:grad-papel lg:p-8 lg:shadow-[0_14px_40px_rgba(19,26,51,0.12)]" noValidate>
+          <form onSubmit={submit} className="mt-7 flex flex-col gap-4 lg:mt-0 lg:rounded-[28px] lg:grad-papel lg:p-8 lg:shadow-[0_14px_40px_rgba(42,18,48,0.12)]" noValidate>
             <h2 className="cond hidden text-4xl lg:block">{full ? "Fórmate en la fila" : "Aparta tu lugar"}</h2>
             <Field label="Tu nombre" hint="Así te verán en la pantalla del evento." error={nameError} showError={t.show("name")}>
               {(p) => (

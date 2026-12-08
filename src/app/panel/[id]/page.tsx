@@ -17,7 +17,7 @@ const statusLabel: Record<string, string> = {
 const sourceLabel: Record<string, string> = { directo: "Directo", cascada: "Desde la fila", manual: "Pagó antes" };
 
 const statusStyle: Record<string, string> = {
-  pagado: "text-[#5fe0bc] font-semibold",
+  pagado: "text-[#ffb08f] font-semibold",
   pendiente: "text-naranja",
   expirado: "text-papel/55",
   cancelado: "text-papel/55",
