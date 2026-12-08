@@ -51,28 +51,45 @@ function Boleto({ kind, ink, accent }: { kind: Kind; ink: string; accent: string
 export default function CascadaFondo({ tone = "oscuro", fixed = true }: { tone?: "oscuro" | "claro"; fixed?: boolean }) {
   const ink = tone === "oscuro" ? "#bcacce" : "#23003f";
   const accent = "#f94500";
+  const orbes =
+    tone === "oscuro"
+      ? [
+          { c: "rgba(249,69,0,0.45)", w: 520, top: "-12%", left: "62%", d: "0s" },
+          { c: "rgba(188,172,206,0.35)", w: 460, top: "35%", left: "-12%", d: "-8s" },
+          { c: "rgba(130,52,200,0.55)", w: 640, top: "70%", left: "40%", d: "-16s" },
+        ]
+      : [
+          { c: "rgba(188,172,206,0.75)", w: 480, top: "-14%", left: "58%", d: "0s" },
+          { c: "rgba(249,69,0,0.22)", w: 420, top: "68%", left: "-14%", d: "-9s" },
+          { c: "rgba(255,240,150,0.9)", w: 380, top: "30%", left: "35%", d: "-17s" },
+        ];
   return (
-    <div className={`cascada pointer-events-none ${fixed ? "fixed" : "absolute"} inset-0 -z-10 overflow-hidden ${tone === "oscuro" ? "opacity-[0.22]" : "opacity-[0.13]"}`} aria-hidden="true">
-      {DROPS.map((d, i) => (
-        <span
-          key={i}
-          className="cascada__drop"
-          style={
-            {
-              left: `${d.left}%`,
-              width: d.size,
-              height: d.size * 1.07,
-              animationDuration: `${d.dur}s`,
-              animationDelay: `${d.delay}s`,
-              "--r0": `${d.r0}deg`,
-              "--r1": `${d.r1}deg`,
-              "--dx": `${d.dx}px`,
-            } as React.CSSProperties
-          }
-        >
-          <Boleto kind={d.kind} ink={ink} accent={accent} />
-        </span>
+    <div className={`cascada pointer-events-none ${fixed ? "fixed" : "absolute"} inset-0 -z-10 overflow-hidden`} aria-hidden="true">
+      {orbes.map((o, i) => (
+        <span key={i} className="orbe" style={{ background: o.c, width: o.w, height: o.w, top: o.top, left: o.left, animationDelay: o.d }} />
       ))}
+      <div className={`absolute inset-0 ${tone === "oscuro" ? "opacity-[0.22]" : "opacity-[0.13]"}`}>
+        {DROPS.map((d, i) => (
+          <span
+            key={i}
+            className="cascada__drop"
+            style={
+              {
+                left: `${d.left}%`,
+                width: d.size,
+                height: d.size * 1.07,
+                animationDuration: `${d.dur}s`,
+                animationDelay: `${d.delay}s`,
+                "--r0": `${d.r0}deg`,
+                "--r1": `${d.r1}deg`,
+                "--dx": `${d.dx}px`,
+              } as React.CSSProperties
+            }
+          >
+            <Boleto kind={d.kind} ink={ink} accent={accent} />
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

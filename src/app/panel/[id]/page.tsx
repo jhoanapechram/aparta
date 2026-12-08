@@ -72,7 +72,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
           </button>
           {abierto ? (
             confirmClose ? (
-              <span className="rise flex items-center gap-2 rounded-full bg-papel py-1 pl-4 pr-1 text-indigo">
+              <span className="rise flex items-center gap-2 rounded-full grad-papel py-1 pl-4 pr-1 text-indigo">
                 ¿Cerrar? Nadie más podrá inscribirse.
                 <button onClick={() => { post({ action: "close" }, "Inscripciones cerradas."); setConfirmClose(false); }} className="btn btn--primary px-4 py-2 text-sm">
                   Sí, cerrar
@@ -95,7 +95,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
       </div>
 
       {origin && (
-        <div className="mt-5 flex flex-wrap items-center gap-2 rounded-2xl bg-indigo-soft px-4 py-3">
+        <div className="mt-5 flex flex-wrap items-center gap-2 rounded-2xl grad-indigo-soft px-4 py-3">
           <span className="mr-1 text-papel/80">Enlace de inscripción:</span>
           <span className="mr-2 truncate font-semibold">{origin}/e/{id}</span>
           <CopyButton text={`${origin}/e/${id}`} className="text-papel" />
@@ -104,7 +104,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
       )}
 
       {msg && (
-        <p role="status" className={`rise mt-5 rounded-2xl px-5 py-3 font-semibold ${msg.tone === "ok" ? "bg-amarillo text-indigo" : "bg-naranja text-papel"}`}>
+        <p role="status" className={`rise mt-5 rounded-2xl px-5 py-3 font-semibold ${msg.tone === "ok" ? "grad-amarillo text-indigo" : "grad-naranja text-papel"}`}>
           {msg.text}
         </p>
       )}
@@ -117,7 +117,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
       </div>
 
       {snap.orphanPayments.length > 0 && (
-        <section className="rise mt-8 rounded-[24px] bg-naranja p-5 text-papel">
+        <section className="rise mt-8 rounded-[24px] grad-naranja p-5 text-papel">
           <h2 className="cond text-3xl">Pagos por devolver ({snap.orphanPayments.length})</h2>
           <p className="text-papel/85">Llegaron cuando ya no había lugar. Devuélvelos por SPEI con estos datos.</p>
           <ul className="mt-3 space-y-1 text-sm tabular-nums">
@@ -131,7 +131,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
       )}
 
       <form
-        className="mt-8 rounded-[24px] bg-indigo-soft p-5"
+        className="mt-8 rounded-[24px] grad-indigo-soft p-5"
         noValidate
         onSubmit={async (e) => {
           e.preventDefault();
@@ -162,7 +162,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
           <h2 className="font-semibold">Apartados</h2>
           <div className="mt-3 overflow-x-auto rounded-2xl border border-papel/20">
             <table className="w-full text-left text-sm">
-              <thead className="bg-indigo-deep text-papel/75">
+              <thead className="grad-indigo-deep text-papel/75">
                 <tr>
                   <th className="p-3">#</th>
                   <th className="p-3">Persona</th>
@@ -208,7 +208,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
           <ol className="mt-3 space-y-2">
             {snap.waitlist.length === 0 && <li className="text-papel/55">Nadie esperando</li>}
             {snap.waitlist.map((w) => (
-              <li key={w.id} className="rounded-lg bg-indigo-deep px-3 py-2">
+              <li key={w.id} className="rounded-lg grad-indigo-deep px-3 py-2">
                 {w.position}. {w.name}
               </li>
             ))}
@@ -222,7 +222,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
 
 function Kpi({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className={`lift-card rounded-2xl p-4 ${accent ? "bg-amarillo text-indigo" : "bg-indigo-deep"}`}>
+    <div className={`lift-card rounded-2xl p-4 ${accent ? "grad-amarillo text-indigo" : "grad-indigo-deep"}`}>
       <div className={`cond text-4xl tabular-nums ${accent ? "" : "text-amarillo"}`}>{value}</div>
       <div className={`text-sm ${accent ? "text-indigo/80" : "text-papel/75"}`}>{label}</div>
     </div>

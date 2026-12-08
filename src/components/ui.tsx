@@ -22,7 +22,7 @@ export function TopNav({ eventId, current }: { eventId?: string; current?: "pant
     <Link
       href={href}
       aria-current={current === key ? "page" : undefined}
-      className={`btn px-4 py-2 text-sm ${current === key ? "bg-papel text-indigo" : "text-papel/85 hover:bg-papel/10"}`}
+      className={`btn px-4 py-2 text-sm ${current === key ? "grad-papel text-indigo" : "text-papel/85 hover:bg-papel/10"}`}
     >
       {label}
     </Link>
@@ -61,11 +61,11 @@ export function Alerta({ color = "#f94500", ink = "#fffef7", live = false, size 
 /** Insignia de estado de inscripciones. */
 export function EstadoInscripciones({ abierto, className, dark = false }: { abierto: boolean; className?: string; dark?: boolean }) {
   return abierto ? (
-    <span className={`inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 font-bold ${dark ? "bg-indigo text-amarillo" : "bg-amarillo text-indigo"} ${className ?? ""}`} role="status">
+    <span className={`inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 font-bold ${dark ? "grad-indigo text-amarillo" : "grad-amarillo text-indigo"} ${className ?? ""}`} role="status">
       <Alerta live color="#f94500" /> Inscripciones abiertas
     </span>
   ) : (
-    <span className={`inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 font-bold ${dark ? "bg-indigo text-lila" : "bg-lila text-indigo"} ${className ?? ""}`} role="status">
+    <span className={`inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 font-bold ${dark ? "grad-indigo text-lila" : "grad-lila text-indigo"} ${className ?? ""}`} role="status">
       <Alerta color={dark ? "#bcacce" : "#23003f"} ink={dark ? "#23003f" : "#fffef7"} /> Inscripciones cerradas
     </span>
   );

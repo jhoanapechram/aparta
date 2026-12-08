@@ -13,11 +13,11 @@ type Ev = { id: string; name: string; description: string; price: number; capaci
 // Cada evento tiene su propio color para no confundirlos. Se asigna por orden de creación:
 // dos eventos seguidos nunca comparten color y un evento conserva el suyo al crear otros.
 const TEMAS = [
-  { card: "bg-naranja text-papel", sub: "text-papel/85", meta: "text-papel/75", primary: "btn--dark", outline: "text-papel", darkBadge: true },
-  { card: "bg-lila text-indigo", sub: "text-indigo/80", meta: "text-indigo/65", primary: "btn--primary", outline: "text-indigo", darkBadge: true },
-  { card: "bg-amarillo text-indigo", sub: "text-indigo/80", meta: "text-indigo/65", primary: "btn--primary", outline: "text-indigo", darkBadge: true },
-  { card: "bg-papel text-indigo", sub: "text-indigo/80", meta: "text-indigo/65", primary: "btn--primary", outline: "text-indigo", darkBadge: true },
-  { card: "bg-indigo-soft text-papel", sub: "text-papel/80", meta: "text-papel/65", primary: "btn--primary", outline: "text-papel", darkBadge: false },
+  { card: "grad-naranja text-papel", sub: "text-papel/85", meta: "text-papel/75", primary: "btn--dark", outline: "text-papel", darkBadge: true },
+  { card: "grad-lila text-indigo", sub: "text-indigo/80", meta: "text-indigo/65", primary: "btn--primary", outline: "text-indigo", darkBadge: true },
+  { card: "grad-amarillo text-indigo", sub: "text-indigo/80", meta: "text-indigo/65", primary: "btn--primary", outline: "text-indigo", darkBadge: true },
+  { card: "grad-papel text-indigo", sub: "text-indigo/80", meta: "text-indigo/65", primary: "btn--primary", outline: "text-indigo", darkBadge: true },
+  { card: "grad-indigo-soft text-papel", sub: "text-papel/80", meta: "text-papel/65", primary: "btn--primary", outline: "text-papel", darkBadge: false },
 ];
 const temaDe = (rank: number) => TEMAS[rank % TEMAS.length];
 const hora = (ms: number) =>
@@ -119,7 +119,7 @@ export default function Inicio() {
 
         {/* Aviso: inscripciones abiertas */}
         {created && (
-          <section className="rise mt-8 overflow-hidden rounded-[28px] bg-amarillo p-6 text-indigo lg:p-8" role="status" aria-live="polite">
+          <section className="rise mt-8 overflow-hidden rounded-[28px] grad-amarillo p-6 text-indigo lg:p-8" role="status" aria-live="polite">
             <div className="flex flex-wrap items-center gap-6">
               <Turnito mood="tetoco" size={96} className="shrink-0" />
               <div className="min-w-0 flex-1">
@@ -131,11 +131,11 @@ export default function Inicio() {
               </div>
             </div>
             <div className="mt-6 grid gap-3 sm:grid-cols-3">
-              <a href={`/pantalla/${created.id}`} target="_blank" rel="noreferrer" className="lift-card rounded-2xl bg-indigo p-5 text-papel">
+              <a href={`/pantalla/${created.id}`} target="_blank" rel="noreferrer" className="lift-card rounded-2xl grad-indigo p-5 text-papel">
                 <span className="cond block text-3xl">Abrir pantalla ↗</span>
                 <span className="text-papel/80">Para proyectar: lugares, fila y QR.</span>
               </a>
-              <div className="lift-card rounded-2xl bg-papel p-5">
+              <div className="lift-card rounded-2xl grad-papel p-5">
                 <span className="cond block text-3xl">Enlace de inscripción</span>
                 <span className="block truncate text-tinta-soft">{origin}/e/{created.id}</span>
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -143,7 +143,7 @@ export default function Inicio() {
                   <ShareWhatsApp url={`${origin}/e/${created.id}`} eventName={created.name} />
                 </div>
               </div>
-              <Link href={`/panel/${created.id}`} className="lift-card rounded-2xl bg-papel p-5">
+              <Link href={`/panel/${created.id}`} className="lift-card rounded-2xl grad-papel p-5">
                 <span className="cond block text-3xl">Ir al panel →</span>
                 <span className="text-tinta-soft">Pagos, fila y asistentes que pagaron antes.</span>
               </Link>
@@ -156,7 +156,7 @@ export default function Inicio() {
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[1.15fr_1fr]">
           {/* Formulario */}
-          <form onSubmit={submit} noValidate className="rounded-[28px] bg-papel p-6 text-tinta shadow-[0_24px_60px_rgba(0,0,0,0.35)] lg:p-8">
+          <form onSubmit={submit} noValidate className="rounded-[28px] grad-papel p-6 text-tinta shadow-[0_24px_60px_rgba(0,0,0,0.35)] lg:p-8">
             <h1 className="cond text-5xl">Crea tu evento</h1>
             <p className="mt-1 text-tinta-soft">En menos de un minuto. Los campos con error se marcan en naranja.</p>
 
@@ -174,7 +174,7 @@ export default function Inicio() {
                         setForm(pl.form);
                         t.reset();
                       }}
-                      className={`btn border-2 px-4 py-2 text-sm ${on ? "border-indigo bg-indigo text-papel" : "border-lila bg-papel text-indigo hover:border-indigo"}`}
+                      className={`btn border-2 px-4 py-2 text-sm ${on ? "border-indigo grad-indigo text-papel" : "border-lila grad-papel text-indigo hover:border-indigo"}`}
                     >
                       {pl.label}
                     </button>
@@ -185,7 +185,7 @@ export default function Inicio() {
 
             <fieldset className="mt-7">
               <legend className="mb-3 flex items-center gap-2 font-bold text-indigo">
-                <span className="cond grid h-8 w-8 place-items-center rounded-full bg-indigo text-lg text-papel">1</span> El evento
+                <span className="cond grid h-8 w-8 place-items-center rounded-full grad-indigo text-lg text-papel">1</span> El evento
               </legend>
               <div className="grid gap-2">
                 <Field label="Nombre" hint="Así lo verá la gente en la pantalla." error={errors.name} showError={t.show("name")} counter={`${form.name.trim().length}/${v.LIMITS.nameMax}`}>
@@ -202,7 +202,7 @@ export default function Inicio() {
             <fieldset className="mt-5 border-t-2 border-dashed border-lila pt-6">
               <legend className="sr-only">Cupo y pago</legend>
               <p className="mb-3 flex items-center gap-2 font-bold text-indigo">
-                <span className="cond grid h-8 w-8 place-items-center rounded-full bg-indigo text-lg text-papel">2</span> Cupo y pago
+                <span className="cond grid h-8 w-8 place-items-center rounded-full grad-indigo text-lg text-papel">2</span> Cupo y pago
               </p>
               <div className="grid gap-2 sm:grid-cols-2 sm:gap-x-4">
                 <Field label="Precio por lugar" hint="En pesos. Se cobra con CoDi, sin comisión." error={errors.price} showError={t.show("price")}>
@@ -230,7 +230,7 @@ export default function Inicio() {
                         role="radio"
                         aria-checked={on}
                         onClick={() => setForm({ ...form, holdSeconds: o.s })}
-                        className={`btn flex-col rounded-2xl border-2 px-2 py-3 ${on ? "border-indigo bg-indigo text-papel" : "border-lila bg-papel text-indigo hover:border-indigo"}`}
+                        className={`btn flex-col rounded-2xl border-2 px-2 py-3 ${on ? "border-indigo grad-indigo text-papel" : "border-lila grad-papel text-indigo hover:border-indigo"}`}
                       >
                         <span className="cond text-2xl">{o.label}</span>
                         <span className={`text-xs font-medium ${on ? "text-papel/80" : "text-tinta-soft"}`}>{o.note}</span>

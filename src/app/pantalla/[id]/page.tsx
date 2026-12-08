@@ -72,7 +72,7 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
             if (next) sonidoPago();
           }}
           aria-pressed={sound}
-          className={`btn px-4 py-2 text-sm ${sound ? "bg-amarillo text-indigo" : "btn--outline text-papel"}`}
+          className={`btn px-4 py-2 text-sm ${sound ? "grad-amarillo text-indigo" : "btn--outline text-papel"}`}
         >
           {sound ? "🔔 Sonido activado" : "🔕 Activar sonido"}
         </button>
@@ -85,11 +85,11 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
           <h1 className="cond mt-4 text-6xl lg:text-8xl">{event.name}</h1>
           <p className="mt-3 text-2xl text-papel/80">{event.description}</p>
           <div className="mt-6 flex flex-wrap gap-3 text-lg" aria-label="Resumen">
-            <span className="rounded-full bg-naranja px-5 py-2 font-bold text-papel">{mxn(event.price)} por lugar</span>
-            <span className="rounded-full bg-papel px-5 py-2 font-bold text-indigo">
+            <span className="rounded-full grad-naranja px-5 py-2 font-bold text-papel">{mxn(event.price)} por lugar</span>
+            <span className="rounded-full grad-papel px-5 py-2 font-bold text-indigo">
               <span className="cond text-2xl tabular-nums">{snap.free}</span> libres
             </span>
-            <span className="rounded-full bg-lila px-5 py-2 font-bold text-indigo">
+            <span className="rounded-full grad-lila px-5 py-2 font-bold text-indigo">
               <span className="cond text-2xl tabular-nums">{pending}</span> pagando
             </span>
             <span className="rounded-full border-2 border-papel/40 px-5 py-2 font-bold">
@@ -111,7 +111,7 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
             <p
               key={n.id}
               className={`animate-pop flex items-center gap-3 rounded-2xl py-2 pl-3 pr-6 text-2xl font-bold ${
-                n.tone === "ok" ? "bg-naranja text-papel" : n.tone === "free" ? "bg-lila text-tinta" : "bg-papel text-indigo"
+                n.tone === "ok" ? "grad-naranja text-papel" : n.tone === "free" ? "grad-lila text-tinta" : "grad-papel text-indigo"
               }`}
             >
               <Turnito mood={n.tone === "ok" ? "pagado" : n.tone === "free" ? "dormido" : "tetoco"} size={44} accent="#fffefa" />
@@ -155,7 +155,7 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
           <ol className="mt-7 grid grid-cols-3 gap-1 text-sm text-tinta">
             {["Escanea", "Aparta", "Paga en tu banco"].map((t, i) => (
               <li key={t} className="flex flex-col items-center gap-1">
-                <span className="cond grid h-7 w-7 place-items-center rounded-full bg-naranja text-base text-papel">{i + 1}</span>
+                <span className="cond grid h-7 w-7 place-items-center rounded-full grad-naranja text-base text-papel">{i + 1}</span>
                 <span className="leading-tight">{t}</span>
               </li>
             ))}

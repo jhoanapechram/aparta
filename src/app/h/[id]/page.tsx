@@ -15,7 +15,7 @@ export default function Boleto({ params }: { params: Promise<{ id: string }> }) 
   useEffect(() => {
     load();
   }, [load]);
-  if (!hold) return <div className="grid min-h-dvh place-items-center bg-amarillo text-tinta-soft">Cargando tu boleto…</div>;
+  if (!hold) return <div className="grid min-h-dvh place-items-center fondo-claro text-tinta-soft">Cargando tu boleto…</div>;
   return <Live hold={hold} reload={load} />;
 }
 
@@ -57,7 +57,7 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
   // ---------- Pagado: el sello ----------
   if (hold.status === "pagado") {
     return (
-      <main className="relative isolate min-h-dvh overflow-hidden bg-amarillo text-tinta">
+      <main className="relative isolate min-h-dvh overflow-hidden fondo-claro text-tinta">
       <CascadaFondo tone="claro" />
         <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-5 lg:max-w-5xl lg:px-10 lg:pt-10">
           <Encabezado />
@@ -113,7 +113,7 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
     };
     const m = msg[hold.status];
     return (
-      <main className="relative isolate min-h-dvh overflow-hidden bg-amarillo text-tinta">
+      <main className="relative isolate min-h-dvh overflow-hidden fondo-claro text-tinta">
       <CascadaFondo tone="claro" />
         <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-5 lg:max-w-xl lg:pt-10">
           <Encabezado />
@@ -137,14 +137,14 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
   const pct = total > 0 ? (left / total) * 100 : 0;
 
   return (
-    <main className="relative isolate min-h-dvh overflow-hidden bg-amarillo text-tinta">
+    <main className="relative isolate min-h-dvh overflow-hidden fondo-claro text-tinta">
       <CascadaFondo tone="claro" />
       <div className="mx-auto flex max-w-md flex-col px-5 pb-8 pt-5 lg:max-w-6xl lg:px-10 lg:pt-10">
         <Encabezado />
         <div className="lg:mt-8 lg:grid lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-14">
         <div>
         {hold.source === "cascada" && (
-          <div className="animate-pop mt-4 flex items-center gap-3 rounded-[24px] bg-indigo px-5 py-4 text-papel lg:mt-0 lg:mb-5">
+          <div className="animate-pop mt-4 flex items-center gap-3 rounded-[24px] grad-indigo px-5 py-4 text-papel lg:mt-0 lg:mb-5">
             <Turnito mood="tetoco" size={74} className="shrink-0 text-papel" />
             <p>
               <strong className="cond block text-4xl">¡Te tocó, {first}!</strong>
@@ -185,7 +185,7 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
         </div>
         </div>
 
-        <div className="mt-5 grid gap-3 lg:mt-0 lg:rounded-[28px] lg:bg-papel lg:p-8 lg:shadow-[0_14px_40px_rgba(35,0,63,0.12)]">
+        <div className="mt-5 grid gap-3 lg:mt-0 lg:rounded-[28px] lg:grad-papel lg:p-8 lg:shadow-[0_14px_40px_rgba(35,0,63,0.12)]">
           <div className="hidden lg:block">
             <h2 className="cond text-4xl">¿Estás en la computadora?</h2>
             <p className="mt-1 text-tinta-soft">Escanea este QR con la app de tu banco, o acepta el cobro que te llegó al celular.</p>
@@ -210,7 +210,7 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
           )}
 
           {confirmCancel ? (
-            <div className="rounded-2xl bg-papel p-4 lg:order-last lg:bg-amarillo">
+            <div className="rounded-2xl grad-papel p-4 lg:order-last lg:grad-amarillo">
               <p>¿Ceder tu lugar? Pasará al siguiente de la fila y no podrás recuperarlo.</p>
               <div className="mt-3 flex gap-3">
                 <button disabled={busy} onClick={() => act("cancel")} className="btn btn--dark px-4 py-2">

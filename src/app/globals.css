@@ -383,3 +383,91 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .cascada__drop { animation: none; transform: translateY(calc(var(--r0) * 2vh + 40vh)) rotate(var(--r0)); }
 }
+
+/* ===================== Degradados de la paleta ===================== */
+/* Los colores de marca ya no van lisos: cada superficie lleva un difuminado suave. */
+@utility grad-naranja {
+  background-color: #f94500;
+  background-image: linear-gradient(135deg, #ff8a4c 0%, #f94500 48%, #cf3600 100%);
+}
+@utility grad-lila {
+  background-color: #bcacce;
+  background-image: linear-gradient(135deg, #e6ddf0 0%, #bcacce 52%, #9c86b8 100%);
+}
+@utility grad-amarillo {
+  background-color: #fffdb4;
+  background-image: linear-gradient(135deg, #fffee6 0%, #fffdb4 48%, #f8e49b 100%);
+}
+@utility grad-indigo {
+  background-color: #23003f;
+  background-image: linear-gradient(135deg, #52208a 0%, #2b0050 45%, #160026 100%);
+}
+@utility grad-indigo-soft {
+  background-color: #3d1a5e;
+  background-image: linear-gradient(135deg, #5e2f8c 0%, #3d1a5e 55%, #2a0d47 100%);
+}
+@utility grad-indigo-deep {
+  background-color: #170029;
+  background-image: linear-gradient(160deg, #2d0b4c 0%, #170029 100%);
+}
+@utility grad-papel {
+  background-color: #fffef7;
+  background-image: linear-gradient(160deg, #ffffff 0%, #fffef7 55%, #f1ebf8 100%);
+}
+
+/* Fondos de página */
+html,
+body {
+  background-color: #23003f;
+  background-image:
+    radial-gradient(55% 45% at 92% -5%, rgba(249, 69, 0, 0.38), transparent 70%),
+    radial-gradient(45% 55% at -8% 35%, rgba(188, 172, 206, 0.3), transparent 70%),
+    radial-gradient(70% 55% at 50% 115%, rgba(118, 46, 180, 0.6), transparent 70%);
+  background-attachment: fixed;
+}
+@utility fondo-claro {
+  background-color: #fffdb4;
+  background-image:
+    radial-gradient(60% 45% at 100% -5%, rgba(188, 172, 206, 0.85), transparent 70%),
+    radial-gradient(55% 45% at -10% 105%, rgba(249, 69, 0, 0.22), transparent 70%),
+    linear-gradient(180deg, #fffdb4 0%, #fff7d1 100%);
+  background-attachment: fixed;
+}
+
+/* Boletos y botones con degradado */
+.ticket--pending,
+.ticket-v--pending {
+  background: linear-gradient(135deg, #e6ddf0 0%, #bcacce 55%, #a592bf 100%);
+}
+.ticket:not(.ticket--pending):not(.ticket--free),
+.ticket-v:not(.ticket-v--pending) {
+  background: linear-gradient(160deg, #ffffff 0%, #fffef7 60%, #f2ecf9 100%);
+}
+.btn--primary {
+  background: linear-gradient(135deg, #ff8a4c 0%, #f94500 50%, #e03d00 100%);
+}
+.btn--primary:disabled {
+  background: linear-gradient(135deg, #e6ddf0, #bcacce);
+}
+.btn--dark {
+  background: linear-gradient(135deg, #52208a 0%, #23003f 100%);
+}
+.drain > span {
+  background: linear-gradient(90deg, #ffb23d, #f94500);
+}
+
+/* Orbes difuminados que flotan detrás de todo */
+.orbe {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(70px);
+  animation: orbe 26s ease-in-out infinite alternate;
+}
+@keyframes orbe {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6vw, 4vh, 0) scale(1.15); }
+  100% { transform: translate3d(-4vw, 8vh, 0) scale(0.95); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbe { animation: none; }
+}

@@ -5,7 +5,7 @@ import { SelloMarca } from "@/components/Marca";
 export default function MarcaPage() {
   const moods = ["hola", "espera", "tetoco", "pagado", "dormido"] as const;
   return (
-    <main className="min-h-dvh bg-amarillo p-10 text-indigo">
+    <main className="min-h-dvh fondo-claro p-10 text-indigo">
       <div className="flex flex-wrap items-end gap-10">
         <SelloMarca size={180} />
         {moods.map((m) => (
@@ -15,7 +15,7 @@ export default function MarcaPage() {
           </figure>
         ))}
       </div>
-      <div className="mt-10 flex flex-wrap items-end gap-10 rounded-3xl bg-indigo p-10 text-papel">
+      <div className="mt-10 flex flex-wrap items-end gap-10 rounded-3xl grad-indigo p-10 text-papel">
         <SelloMarca size={180} />
         {moods.map((m) => (
           <Turnito key={m} mood={m} size={120} fill={m === "espera" ? "#bcacce" : "none"} />

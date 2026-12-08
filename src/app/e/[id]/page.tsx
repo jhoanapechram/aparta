@@ -29,7 +29,7 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
     }
   }, []);
 
-  if (!snap) return <div className="grid min-h-dvh place-items-center bg-amarillo text-tinta-soft">Cargando…</div>;
+  if (!snap) return <div className="grid min-h-dvh place-items-center fondo-claro text-tinta-soft">Cargando…</div>;
   const { event } = snap;
   const full = snap.free === 0 || snap.waitlist.length > 0;
   const closed = event.status !== "abierto";
@@ -60,7 +60,7 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
   }
 
   return (
-    <main className="relative isolate min-h-dvh overflow-hidden bg-amarillo text-tinta">
+    <main className="relative isolate min-h-dvh overflow-hidden fondo-claro text-tinta">
       <CascadaFondo tone="claro" />
       <div className="mx-auto flex max-w-md flex-col px-5 pb-10 pt-5 lg:max-w-6xl lg:px-10 lg:pt-10">
         <Encabezado />
@@ -68,27 +68,27 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
         <div>
 
         {/* Portada del evento */}
-        <section className="relative mt-4 overflow-hidden rounded-[28px] bg-indigo px-6 pb-6 pt-7 text-papel lg:mt-0 lg:px-10 lg:pb-10 lg:pt-12">
+        <section className="relative mt-4 overflow-hidden rounded-[28px] grad-indigo px-6 pb-6 pt-7 text-papel lg:mt-0 lg:px-10 lg:pb-10 lg:pt-12">
           <Turnito mood={full ? "espera" : "hola"} size={92} className="absolute bottom-3 right-3 text-papel lg:bottom-6 lg:right-8 lg:h-[200px] lg:w-[180px]" fill={full ? "#bcacce" : "none"} />
           <h1 className="cond max-w-[78%] text-5xl lg:max-w-[70%] lg:text-7xl">{event.name}</h1>
           <p className="mt-2 max-w-[70%] text-papel/85">{event.description}</p>
-          <p className="mt-6 inline-flex rounded-full bg-papel px-4 py-1.5 font-semibold text-indigo">{mxn(event.price)} por lugar</p>
+          <p className="mt-6 inline-flex rounded-full grad-papel px-4 py-1.5 font-semibold text-indigo">{mxn(event.price)} por lugar</p>
         </section>
 
         {/* Disponibilidad */}
         <div className="mt-4 flex flex-wrap gap-2" aria-live="polite">
           {closed ? (
-            <span className="inline-flex items-center gap-2.5 rounded-full bg-lila px-4 py-1.5 font-semibold" role="status"><Alerta color="#23003f" /> Inscripciones cerradas</span>
+            <span className="inline-flex items-center gap-2.5 rounded-full grad-lila px-4 py-1.5 font-semibold" role="status"><Alerta color="#23003f" /> Inscripciones cerradas</span>
           ) : full ? (
             <>
-              <span className="inline-flex items-center gap-2.5 rounded-full bg-naranja px-4 py-1.5 font-semibold text-papel" role="status"><Alerta live color="#fffef7" ink="#f94500" /> Cupo lleno</span>
+              <span className="inline-flex items-center gap-2.5 rounded-full grad-naranja px-4 py-1.5 font-semibold text-papel" role="status"><Alerta live color="#fffef7" ink="#f94500" /> Cupo lleno</span>
               <span className="rounded-full border-2 border-indigo/25 px-4 py-1.5 text-indigo">
                 {snap.waitlist.length === 0 ? "Nadie en la fila" : `${snap.waitlist.length} en la fila`}
               </span>
             </>
           ) : (
             <>
-              <span className="inline-flex items-center gap-2.5 rounded-full bg-indigo px-4 py-1.5 font-semibold text-papel" role="status">
+              <span className="inline-flex items-center gap-2.5 rounded-full grad-indigo px-4 py-1.5 font-semibold text-papel" role="status">
                 <Alerta live={snap.free <= 2} color="#f94500" />
                 {snap.free === 1 ? "Queda 1 lugar" : `Quedan ${snap.free} lugares`}
               </span>
@@ -117,7 +117,7 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
         </div>
 
         {!closed && (
-          <form onSubmit={submit} className="mt-7 flex flex-col gap-4 lg:mt-0 lg:rounded-[28px] lg:bg-papel lg:p-8 lg:shadow-[0_14px_40px_rgba(35,0,63,0.12)]" noValidate>
+          <form onSubmit={submit} className="mt-7 flex flex-col gap-4 lg:mt-0 lg:rounded-[28px] lg:grad-papel lg:p-8 lg:shadow-[0_14px_40px_rgba(35,0,63,0.12)]" noValidate>
             <h2 className="cond hidden text-4xl lg:block">{full ? "Fórmate en la fila" : "Aparta tu lugar"}</h2>
             <Field label="Tu nombre" hint="Así te verán en la pantalla del evento." error={nameError} showError={t.show("name")}>
               {(p) => (
@@ -143,7 +143,7 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
               {busy ? "Un momento…" : full ? "Formarme en la fila" : `Apartar por ${mxn(event.price)}`}
             </button>
             {error && (
-              <p role="alert" className="rounded-2xl bg-naranja px-4 py-3 text-center text-papel">
+              <p role="alert" className="rounded-2xl grad-naranja px-4 py-3 text-center text-papel">
                 {error}
               </p>
             )}
