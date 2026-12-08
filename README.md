@@ -74,8 +74,8 @@ extensiones (Grammarly y similares agregan avisos en pantalla).
 
 **Preparación (1 minuto)**
 
-1. En **http://localhost:3000** deja los datos que vienen (Taller de Tacos al Pastor, $1, 6 lugares,
-   **20 s** para pagar) y toca **Abrir inscripciones**.
+1. En **http://localhost:3000** elige una plantilla (**Pilates Reformer**, **Simulacro HYROX**, **Spinning** o **Yoga**).
+   Todas vienen con $1, 6 lugares y **20 s** para pagar. Toca **Abrir inscripciones**.
 2. En el aviso amarillo toca **Abrir pantalla**: esta es la ventana grande que verá el jurado.
    Arriba a la derecha toca **Activar sonido**: suena un "¡cha-ching!" al pagar y una campanita cuando el lugar pasa a la fila.
 3. Vuelve al inicio y entra a **Ir al panel**. En "Agregar a alguien que ya pagó" agrega 4 nombres

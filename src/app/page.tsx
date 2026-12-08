@@ -25,13 +25,27 @@ const hora = (ms: number) =>
 type Form = { name: string; description: string; price: string; capacity: string; holdSeconds: string };
 type Key = keyof Form;
 
-const DEMO: Form = {
-  name: "Taller de Tacos al Pastor",
-  description: "Sábado 10:00 · Cocina Abierta, Roma Norte",
-  price: "1",
-  capacity: "6",
-  holdSeconds: "20",
-};
+// Plantillas para la demo: clases con cupo limitado, donde un lugar vacío es dinero perdido.
+// Precio de $1 para probar con dinero real; 6 lugares para el guion (4 ya pagados + 2 libres).
+const PLANTILLAS: { label: string; form: Form }[] = [
+  {
+    label: "Pilates Reformer",
+    form: { name: "Pilates Reformer · Nivel intermedio", description: "Martes 7:00 a.m. · Estudio Core, Condesa", price: "1", capacity: "6", holdSeconds: "20" },
+  },
+  {
+    label: "Simulacro HYROX",
+    form: { name: "Simulacro HYROX · 8 estaciones", description: "Sábado 8:00 a.m. · Box Norte, Polanco", price: "1", capacity: "6", holdSeconds: "20" },
+  },
+  {
+    label: "Spinning",
+    form: { name: "Spinning 45 min · Ritmo latino", description: "Jueves 7:30 p.m. · Ride Lab, Roma Norte", price: "1", capacity: "6", holdSeconds: "20" },
+  },
+  {
+    label: "Yoga",
+    form: { name: "Vinyasa al amanecer", description: "Domingo 8:00 a.m. · Terraza Juárez", price: "1", capacity: "6", holdSeconds: "20" },
+  },
+];
+const DEMO: Form = PLANTILLAS[0].form;
 
 const TIEMPOS = [
   { s: "20", label: "20 s", note: "Para la demo" },
@@ -146,17 +160,40 @@ export default function Inicio() {
             <h1 className="cond text-5xl">Crea tu evento</h1>
             <p className="mt-1 text-tinta-soft">En menos de un minuto. Los campos con error se marcan en naranja.</p>
 
+            <div className="mt-5">
+              <p className="mb-2 text-sm font-semibold text-tinta-soft">Empieza con una plantilla</p>
+              <div className="flex flex-wrap gap-2">
+                {PLANTILLAS.map((pl) => {
+                  const on = form.name === pl.form.name;
+                  return (
+                    <button
+                      key={pl.label}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => {
+                        setForm(pl.form);
+                        t.reset();
+                      }}
+                      className={`btn border-2 px-4 py-2 text-sm ${on ? "border-indigo bg-indigo text-papel" : "border-lila bg-papel text-indigo hover:border-indigo"}`}
+                    >
+                      {pl.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <fieldset className="mt-7">
               <legend className="mb-3 flex items-center gap-2 font-bold text-indigo">
                 <span className="cond grid h-8 w-8 place-items-center rounded-full bg-indigo text-lg text-papel">1</span> El evento
               </legend>
               <div className="grid gap-2">
                 <Field label="Nombre" hint="Así lo verá la gente en la pantalla." error={errors.name} showError={t.show("name")} counter={`${form.name.trim().length}/${v.LIMITS.nameMax}`}>
-                  {(p) => <input {...p} className="field" value={form.name} onChange={set("name")} onBlur={() => t.touch("name")} placeholder="Ej. Clase de cerámica" maxLength={v.LIMITS.nameMax} />}
+                  {(p) => <input {...p} className="field" value={form.name} onChange={set("name")} onBlur={() => t.touch("name")} placeholder="Ej. Pilates Reformer" maxLength={v.LIMITS.nameMax} />}
                 </Field>
                 <Field label="Cuándo y dónde" hint="Día, hora y lugar." error={errors.description} showError={t.show("description")} counter={`${form.description.trim().length}/${v.LIMITS.descriptionMax}`}>
                   {(p) => (
-                    <input {...p} className="field" value={form.description} onChange={set("description")} onBlur={() => t.touch("description")} placeholder="Ej. Sábado 10:00 · Coyoacán" maxLength={v.LIMITS.descriptionMax} />
+                    <input {...p} className="field" value={form.description} onChange={set("description")} onBlur={() => t.touch("description")} placeholder="Ej. Martes 7:00 a.m. · Estudio Core, Condesa" maxLength={v.LIMITS.descriptionMax} />
                   )}
                 </Field>
               </div>
