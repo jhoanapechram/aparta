@@ -145,6 +145,11 @@ Juez B sigue siendo pagable unos minutos después de liberarse: si lo paga, el s
    APP_URL=https://TU-DOMINIO
    ```
 
+   **Modo simulado vs. real.** `PEY_MOCK=1` activa el simulado (pagos falsos) y `PEY_MOCK=0` el real.
+   Si no pones `PEY_MOCK`, la app usa modo real en producción o si hay `PEY_API_KEY`, y simulado solo en tu compu sin llave.
+   En el sitio público usa siempre `PEY_MOCK=0`. Al arrancar, el log dice el modo (`[aparta] modo REAL (Pey)`)
+   y avisa con `[aparta] ⚠` si falta una variable.
+
 ### Pruebas obligatorias con dinero real ($1 o menos)
 
 - [ ] Aparto → llega el **push CoDi** a mi app bancaria → pago → el lugar se pone verde.
@@ -201,6 +206,22 @@ Un proceso siempre activo (barrido de vencimientos) y disco persistente para SQL
 Railway: servicio desde el repo + **Volume** en `/data` + `DATABASE_PATH=/data/aparta.db`.
 Build `npm run build`, start `npm start`. **Una sola instancia.**
 
+## Pruebas y verificación
+
+```
+npm test           # 21 pruebas de la lógica de dinero (cascada, pagos tardíos, reembolsos, llaves, CSV, modo)
+npm run typecheck
+npm run build
+```
+
+Las pruebas usan el runner que ya trae Node (`node --test`) y una base de datos temporal; no hace falta instalar nada.
+
+## Trabajo con Claude
+
+`CLAUDE.md` resume la arquitectura y las reglas que no se pueden romper; `docs/decisiones.md` guarda las decisiones.
+En `.claude/` hay agentes (planner, revisor de pagos y seguridad, revisor de código) y skills (verificación,
+auditoría de producción, video de la demo) adaptados de Everything Claude Code (MIT, créditos en `.claude/ECC-NOTICE.md`).
+
 ## Herramientas
 
 - `scripts/firmar-webhook.mjs <secreto> <url> '<json>'`: manda un webhook firmado para probar la verificación.
@@ -208,4 +229,5 @@ Build `npm run build`, start `npm start`. **Una sola instancia.**
 
 ## Componentes de terceros (para la declaración de la entrega)
 
-Next.js, React, Tailwind CSS, Bricolage Grotesque e Instrument Sans (fuentes, OFL), standardwebhooks, qrcode. Base de datos: SQLite integrado en Node. El código de la aplicación se escribió durante el periodo del hackatón.
+Next.js, React, Tailwind CSS, Bricolage Grotesque e Instrument Sans (fuentes, OFL), standardwebhooks, qrcode.
+Para el flujo de trabajo con Claude: agentes y skills adaptados de Everything Claude Code (MIT); no forman parte de la app. Base de datos: SQLite integrado en Node. El código de la aplicación se escribió durante el periodo del hackatón.
