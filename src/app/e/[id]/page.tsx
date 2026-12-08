@@ -59,8 +59,9 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
         setBusy(false);
         return setError(j.message ?? "No se pudo completar. Intenta de nuevo.");
       }
-      const t = encodeURIComponent(j.token ?? "");
-      router.push(j.holdId ? `/h/${j.holdId}?t=${t}` : `/w/${j.waitlistId}?t=${t}`);
+      // Si ya estaba inscrito no llega llave: el boleto la toma de este navegador, o pide el enlace original.
+      const q = j.token ? `?t=${encodeURIComponent(j.token)}` : "";
+      router.push(j.holdId ? `/h/${j.holdId}${q}` : `/w/${j.waitlistId}${q}`);
     } catch {
       setBusy(false);
       setError("No se pudo conectar. Revisa tu internet e intenta de nuevo.");

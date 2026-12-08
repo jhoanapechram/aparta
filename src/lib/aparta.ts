@@ -177,7 +177,7 @@ function insertHold(ev: EventRow, p: { name: string; phone: string; source: Hold
 export async function join(
   eventId: string,
   input: { name: string; phone: string }
-): Promise<{ holdId?: number; waitlistId?: number; token: string }> {
+): Promise<{ holdId?: number; waitlistId?: number; token: string; existing: boolean }> {
   const name = (input.name ?? "").trim().replace(/\s+/g, " ");
   const phone = cleanPhone(input.phone);
   const err = v.personName(name) ?? v.mxPhone(phone);
@@ -214,9 +214,12 @@ export async function join(
     const ok = await issueCharges(res.holdId);
     if (!ok) throw new DomainError("pey_error", "No se pudo generar tu cobro CoDi. Intenta de nuevo.", 502);
   }
-  // La llave del boleto o del lugar en la fila solo se entrega a quien se inscribe.
+  // La llave solo se entrega al crear el registro. Si el celular ya estaba inscrito, NO se devuelve:
+  // conocer un celular no debe bastar para tomar el lugar de otra persona. Quien ya se inscribió
+  // la tiene en su enlace o guardada en su navegador.
+  if (!res.isNew) return { holdId: res.holdId, waitlistId: res.waitlistId, token: "", existing: true };
   const token = res.holdId ? getHold(res.holdId)!.access_token : getWait(res.waitlistId!)!.access_token;
-  return { holdId: res.holdId, waitlistId: res.waitlistId, token: token ?? "" };
+  return { holdId: res.holdId, waitlistId: res.waitlistId, token: token ?? "", existing: false };
 }
 
 const sameToken = (expected: string | null, given: string | null | undefined) => {
@@ -390,7 +393,8 @@ export async function ensurePaymentLink(id: number) {
   if (!h) throw new DomainError("not_found", "Apartado no encontrado", 404);
   if (h.status !== "pendiente") throw new DomainError("invalid", "Este apartado ya no está pendiente", 409);
   if (h.payment_link_url) return h.payment_link_url;
-  const back = `${config.appUrl}/h/${h.id}${h.access_token ? `?t=${encodeURIComponent(h.access_token)}` : ""}`;
+  // Sin la llave en la URL: no la guardamos en Pey. Al volver, el boleto la toma del navegador.
+  const back = `${config.appUrl}/h/${h.id}`;
   const link = await pey.createPaymentLink({
     amount: h.price,
     successUrl: back,

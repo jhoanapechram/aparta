@@ -19,7 +19,12 @@ export function accessToken(req: Request): string | null {
   return req.headers.get("x-aparta-t") ?? new URL(req.url).searchParams.get("t");
 }
 
-/** IP del cliente detrás del proxy de Railway (primer valor de x-forwarded-for). */
+/**
+ * IP del cliente detrás del proxy de Railway. Se usa el ÚLTIMO valor de x-forwarded-for:
+ * el primero lo puede inventar el cliente; el último lo agrega el proxy.
+ */
 export function clientIp(req: Request): string {
-  return (req.headers.get("x-forwarded-for")?.split(",")[0] ?? req.headers.get("x-real-ip") ?? "local").trim();
+  const xff = req.headers.get("x-forwarded-for");
+  const last = xff?.split(",").map((s) => s.trim()).filter(Boolean).pop();
+  return last ?? req.headers.get("x-real-ip")?.trim() ?? "local";
 }

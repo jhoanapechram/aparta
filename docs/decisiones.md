@@ -48,11 +48,14 @@ Descartado por ahora: TDD estricto con 80 % de cobertura y Playwright como depen
 ## 11. Llave por boleto y por lugar en la fila (8 dic)
 Hallazgo de la revisión de seguridad: cualquiera podía ceder o cancelar el lugar de otra persona con solo adivinar el número.
 Ahora cada boleto y cada lugar en la fila tienen una llave aleatoria que solo recibe quien se inscribe (enlace con `?t=`,
-también guardada en su navegador). Sin llave, la API responde 404. Riesgo aceptado: quien conoce el celular exacto de alguien
-e intenta inscribirse con él recibe el enlace de esa persona.
+también guardada en su navegador). Sin llave, la API responde 404. Si alguien repite la inscripción con un celular ya inscrito, no recibe la llave
+(conocer un celular no basta para tomar el lugar de otra persona); quien se inscribió la tiene en su enlace o en su navegador.
+El enlace de pago de Pey vuelve a `/h/[id]` sin la llave, para no guardarla en Pey.
+Los boletos creados antes de esta versión no tienen llave: en el sitio público hay que empezar con una base de datos limpia.
 
 ## 12. Límite de inscripciones (8 dic)
-12 por minuto por IP y 60 por minuto por evento, en memoria. Evita que un script llene el cupo o mande cobros CoDi
+12 por minuto por IP y 60 por minuto por evento, en memoria. La IP es el último valor de `x-forwarded-for`
+(el que agrega el proxy de Railway), no el primero, que lo puede inventar el cliente. Evita que un script llene el cupo o mande cobros CoDi
 a celulares ajenos. El límite por IP deja inscribirse a un grupo en la misma red Wi-Fi durante la demo.
 
 ## 13. Interfaz que no se congela (8 dic)

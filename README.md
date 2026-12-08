@@ -213,7 +213,7 @@ Build `npm run build`, start `npm start`. **Una sola instancia.**
 ## Pruebas y verificación
 
 ```
-npm test           # 24 pruebas de la lógica de dinero (cascada, pagos tardíos, reembolsos, llaves, CSV, modo)
+npm test           # 25 pruebas de la lógica de dinero (cascada, pagos tardíos, reembolsos, llaves, CSV, modo)
 npm run typecheck
 npm run build
 ```

@@ -216,3 +216,19 @@ test("límite de inscripciones por IP", () => {
   assert.equal(allow("ip:prueba", 12, 60_000, t0 + 100), false);
   assert.equal(allow("ip:prueba", 12, 60_000, t0 + 61_000), true);
 });
+
+test("repetir la inscripción con un celular ajeno no entrega su llave", async () => {
+  const ev = nuevoEvento(1);
+  const tel = phone();
+  const ana = await ap.join(ev.id, { name: "Ana López", phone: tel });
+  const otro = await ap.join(ev.id, { name: "Mallory Ruiz", phone: tel });
+  assert.equal(otro.holdId, ana.holdId);
+  assert.equal(otro.existing, true);
+  assert.equal(otro.token, "");
+  const telBeto = phone();
+  const fila = await ap.join(ev.id, { name: "Beto Ruiz", phone: telBeto });
+  assert.ok(fila.waitlistId && fila.token);
+  const filaRepetida = await ap.join(ev.id, { name: "Otra Persona", phone: telBeto });
+  assert.equal(filaRepetida.waitlistId, fila.waitlistId);
+  assert.equal(filaRepetida.token, "");
+});
