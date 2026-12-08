@@ -6,6 +6,7 @@ import * as v from "@/lib/validate";
 import Turnito from "@/components/Turnito";
 import { panelUrl, saveOrgKey } from "@/lib/organizador";
 import VistaPrevia from "@/components/inicio/VistaPrevia";
+import BoletoPasos from "@/components/inicio/BoletoPasos";
 import { LogoAparta } from "@/components/Marca";
 import { activarSonido, sonidoAbrir } from "@/lib/sonido";
 import { IcAviso, IcCheck, IcDescarga, IcExterno, IcLlave } from "@/components/Iconos";
@@ -124,11 +125,6 @@ export default function Inicio() {
 
   const hold = Number(form.holdSeconds);
 
-  const PASOS = [
-    { t: "Abre las inscripciones.", d: "Pon precio, lugares y tiempo para pagar; comparte el enlace o proyecta el QR.", marca: "border-2 border-indigo bg-amarillo text-indigo" },
-    { t: "Cobra al apartar.", d: "A cada persona le llega un cobro CoDi al celular, con QR de respaldo.", marca: "border-2 border-dashed border-indigo bg-lila text-indigo-deep" },
-    { t: "Confirma al pagar.", d: "Cuando Pey avisa del pago, el lugar se confirma en segundos.", marca: "border-2 border-indigo bg-indigo text-papel" },
-  ];
   const ESTUDIO = [
     { Ic: IcCheck, t: "Solo cuentan los lugares pagados.", d: "Sin pago, el lugar vuelve a la fila." },
     { Ic: IcDescarga, t: "Cuentas claras.", d: "Cada pago en un CSV y los reembolsos en tu panel." },
@@ -253,18 +249,7 @@ export default function Inicio() {
       {/* Cómo funciona */}
       <section id="como-funciona" className={`${WRAP} scroll-mt-4 pt-14 md:pt-24 lg:pt-24`}>
         <h2 className={H2}>Cómo funciona</h2>
-        <ol className="relative mt-12 grid gap-10 md:mt-16 md:grid-cols-3 md:gap-10 lg:gap-16">
-          <div aria-hidden="true" className="absolute bottom-6 left-6 top-6 border-l-2 border-dashed border-indigo/25 md:bottom-auto md:left-6 md:right-0 md:top-6 md:border-l-0 md:border-t-2" />
-          {PASOS.map((p, i) => (
-            <li key={p.t} className="relative flex gap-5 md:block">
-              <span className={`cond grid h-12 w-12 shrink-0 place-items-center rounded-full text-[22px] tabular-nums ${p.marca}`}>{i + 1}</span>
-              <div className="md:mt-7">
-                <h3 className="text-[20px] font-semibold leading-[1.25] text-tinta lg:text-[22px]">{p.t}</h3>
-                <p className="mt-2 max-w-[34ch] text-[17px] leading-[1.45] text-tinta-soft">{p.d}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <BoletoPasos />
       </section>
 
       {/* La fila se mueve sola */}

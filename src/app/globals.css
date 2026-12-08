@@ -562,3 +562,40 @@ input, textarea {
 html {
   scrollbar-color: color-mix(in srgb, var(--color-indigo) 45%, transparent) transparent;
 }
+
+/* Perforación entre talones de un mismo boleto (Cómo funciona).
+   Celular: línea horizontal arriba con muescas a los lados. Escritorio: vertical a la izquierda con muescas arriba y abajo. */
+.talon-perf {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 0;
+  border-top: 2px dashed color-mix(in srgb, var(--color-indigo) 30%, transparent);
+}
+.talon-perf::before,
+.talon-perf::after {
+  content: "";
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-amarillo);
+  top: -15px;
+}
+.talon-perf::before { left: -38px; }
+.talon-perf::after { right: -38px; }
+@media (min-width: 768px) {
+  .talon-perf {
+    left: 0;
+    right: auto;
+    top: 24px;
+    bottom: 24px;
+    border-top: 0;
+    border-left: 2px dashed color-mix(in srgb, var(--color-indigo) 30%, transparent);
+  }
+  .talon-perf::before,
+  .talon-perf::after { left: -15px; right: auto; }
+  .talon-perf::before { top: -38px; }
+  .talon-perf::after { top: auto; bottom: -38px; }
+}
+.talon-perf--claro { border-color: rgba(239, 237, 222, 0.4) !important; }
