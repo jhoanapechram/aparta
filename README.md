@@ -233,5 +233,5 @@ auditoría de producción, video de la demo) adaptados de Everything Claude Code
 
 ## Componentes de terceros (para la declaración de la entrega)
 
-Next.js, React, Tailwind CSS, Bricolage Grotesque e Instrument Sans (fuentes, OFL), standardwebhooks, qrcode.
+Next.js, React, Tailwind CSS, Unbounded e Instrument Sans (fuentes, OFL), standardwebhooks, qrcode.
 Para el flujo de trabajo con Claude: agentes y skills adaptados de Everything Claude Code (MIT); no forman parte de la app. Base de datos: SQLite integrado en Node. El código de la aplicación se escribió durante el periodo del hackatón.

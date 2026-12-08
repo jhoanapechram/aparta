@@ -34,7 +34,7 @@
   --radius-tarjeta: 20px;
 
   --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", "Instrument Sans Variable", ui-sans-serif, sans-serif;
+  --font-display: var(--font-unbounded), "Instrument Sans Variable", ui-sans-serif, sans-serif;
 }
 
 html,
@@ -44,13 +44,12 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Condensada y pesada: números, títulos, el sello. */
+/* Ancha y pesada (Unbounded): números, títulos, el sello. Interlineado sobre el tamaño ya ajustado al 72 %. */
 .cond {
   font-family: var(--font-display);
-  font-stretch: 75%;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 0.95;
+  letter-spacing: -0.015em;
+  line-height: 0.86;
   font-optical-sizing: auto;
 }
 .wide {
@@ -142,9 +141,8 @@ body {
   padding: 0.1em 0.4em 0.05em;
   color: var(--color-nopal);
   font-family: var(--font-display);
-  font-stretch: 75%;
   font-weight: 900;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
   line-height: 1;
   transform: rotate(-11deg);
   mix-blend-mode: multiply;

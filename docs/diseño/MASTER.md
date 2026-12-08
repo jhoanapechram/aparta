@@ -40,7 +40,7 @@ es hueso al 70 %, nunca gris. Sin degradados de texto, sin brillos de color alre
 
 ## Tipografía (marca, sin cambios)
 
-- **Bricolage Grotesque** (`.cond`): títulos, números, cuenta regresiva, sello. Ancho 75–82 %, peso 800, tracking −0.02 a −0.03 em.
+- **Unbounded** (`.cond`, OFL): títulos, números, cuenta regresiva, sello. Peso 800, tracking −0.015 em. Se carga al 72 % (`size-adjust`) para ocupar el ancho de la tipografía angosta anterior. Elegida el 8 dic en lugar de Bricolage condensada (se sentía genérica); referencia: Monument Extended + Cy Grotesk, que son de pago.
 - **Instrument Sans**: todo el texto. Cuerpo 17 px (16 px mínimo en celular), interlineado 1.45, medida ≤ 70 caracteres.
 
 | Rol | Tamaño (escritorio / celular) |

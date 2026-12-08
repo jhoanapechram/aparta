@@ -138,7 +138,7 @@ function Live({ hold, reload, token }: { hold: HoldView; reload: () => void; tok
                   <div className="mt-1 flex items-center justify-between gap-3">
                     <p className="cond text-[72px] leading-[0.9] tracking-[0.06em] text-tinta tabular-nums lg:text-[80px] xl:text-[96px]">{hold.confirmationCode}</p>
                     <span
-                      className={`sello ${eraPendiente ? "sello--in" : ""} mr-1 shrink-0 text-[30px] sm:text-[34px] lg:mr-2 xl:text-5xl`}
+                      className={`sello ${eraPendiente ? "sello--in" : ""} mr-1 shrink-0 text-[19px] min-[380px]:text-[24px] sm:text-[34px] lg:mr-2 xl:text-5xl`}
                       style={eraPendiente ? { animationDelay: "420ms" } : undefined}
                       role="img"
                       aria-label="Pagado"

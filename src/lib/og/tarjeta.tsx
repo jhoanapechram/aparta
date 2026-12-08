@@ -41,12 +41,12 @@ export function Tarjeta({ titulo, detalle, chips }: { titulo: string; detalle: s
       <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
         <Mascota size={84} />
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 44, fontWeight: 800, color: PERI, fontFamily: "Bricolage" }}>Aparta</div>
+          <div style={{ fontSize: 44, fontWeight: 800, color: PERI, fontFamily: "Display" }}>Aparta</div>
           <div style={{ fontSize: 26, opacity: 0.8 }}>Pagas y es tuyo. Si no, pasa al siguiente.</div>
         </div>
       </div>
       <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ fontSize: titulo.length > 28 ? 76 : 100, fontWeight: 800, lineHeight: 1.0, letterSpacing: -2, fontFamily: "Bricolage" }}>{titulo}</div>
+        <div style={{ fontSize: titulo.length > 28 ? 56 : 72, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2, fontFamily: "Display" }}>{titulo}</div>
         <div style={{ fontSize: 34, marginTop: 16, opacity: 0.85 }}>{detalle}</div>
       </div>
       <div style={{ display: "flex", gap: 16 }}>
@@ -79,12 +79,12 @@ const files = (pkg: string, file: string) => readFile(path.join(process.cwd(), "
 export async function ogFonts() {
   try {
     const [b800, i400, i500] = await Promise.all([
-      files("bricolage-grotesque", "bricolage-grotesque-latin-800-normal.woff"),
+      files("unbounded", "unbounded-latin-800-normal.woff"),
       files("instrument-sans", "instrument-sans-latin-400-normal.woff"),
       files("instrument-sans", "instrument-sans-latin-500-normal.woff"),
     ]);
     return [
-      { name: "Bricolage", data: b800, weight: 800 as const, style: "normal" as const },
+      { name: "Display", data: b800, weight: 800 as const, style: "normal" as const },
       { name: "Instrument Sans", data: i400, weight: 400 as const, style: "normal" as const },
       { name: "Instrument Sans", data: i500, weight: 500 as const, style: "normal" as const },
     ];

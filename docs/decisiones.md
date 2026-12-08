@@ -82,3 +82,8 @@ Abrir inscripciones suena como un boleto que se rasga por la perforación seguid
 (Do-Sol-Do); cerrar baja el mismo motivo y termina con el golpe del sello. Sintetizado con Web Audio, sin archivos.
 Suena al crear el evento, al abrir o cerrar desde el Panel y en la Pantalla si tiene el sonido activado.
 Se quitaron ayudas redundantes en formularios y se acortaron textos de Inicio, Inscripción y Panel.
+
+## 17. Tipografía de títulos: Unbounded (8 dic)
+Bricolage condensada se sentía genérica. La referencia de la persona (Monument Extended + Cy Grotesk) es de pago para uso
+comercial, así que se eligió Unbounded (OFL), ancha y pesada, en altas y bajas; el texto sigue en Instrument Sans.
+Se carga al 72 % con `size-adjust` para no recalcular tamaños en cada pantalla; se ajustó el sello del boleto en celulares chicos.

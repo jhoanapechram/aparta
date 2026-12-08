@@ -61,7 +61,7 @@ Pantallas: `/` (crear evento), `/pantalla/[id]` (proyector), `/panel/[id]` (orga
 
 - Paleta (los nombres de los tokens son históricos): `indigo` #16336F azul marino, `naranja` #FD492A rojo (único acento),
   `lila` #B1BEE2 (pendiente), `amarillo`/`papel` #EFEDDE hueso, `tinta` #1C1C1A carbón.
-- Tipografías: Bricolage Grotesque (`.cond`, títulos) e Instrument Sans (texto).
+- Tipografías: Unbounded (`.cond`, títulos y números; cargada al 72 % con `next/font/local` en `layout.tsx`) e Instrument Sans (texto).
 - Estados: sólido = pagado, punteado = pagando, **rojo solo cuando alguien tiene que actuar**. Usa `EstadoBadge`.
 - Movimiento: la cascada de boletos solo en Inicio y Pantalla; pantallas de trabajo con `CascadaFondo quieto`.
   Respetar `prefers-reduced-motion`.

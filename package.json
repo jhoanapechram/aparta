@@ -10,10 +10,10 @@
     "test": "tsc -p tsconfig.test.json && node --test --test-reporter=spec \".test-build/tests/*.test.js\""
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
     "@fontsource-variable/instrument-sans": "^5.3.1",
-    "@fontsource/bricolage-grotesque": "^5.3.1",
+    "@fontsource-variable/unbounded": "^5.3.1",
     "@fontsource/instrument-sans": "^5.3.1",
+    "@fontsource/unbounded": "^5.3.1",
     "next": "^15.1.0",
     "qrcode": "^1.5.4",
     "react": "^19.0.0",
