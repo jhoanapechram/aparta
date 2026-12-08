@@ -26,6 +26,13 @@
   --color-tinta: #1c1c1a;         /* carbón: texto */
   --color-tinta-soft: #55554f;
 
+  /* Profundidad: una sola sombra suave y desplazada (docs/diseño/MASTER.md). */
+  --shadow-boleto: 0 30px 70px rgba(13, 32, 80, 0.16), 0 2px 6px rgba(13, 32, 80, 0.06);
+  --shadow-tarjeta: 0 12px 32px rgba(13, 32, 80, 0.1), 0 1px 3px rgba(13, 32, 80, 0.06);
+  --shadow-flotante: 0 24px 60px rgba(13, 32, 80, 0.28);
+  --radius-boleto: 28px;
+  --radius-tarjeta: 20px;
+
   --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Bricolage Grotesque Variable", "Instrument Sans Variable", ui-sans-serif, sans-serif;
 }
@@ -196,7 +203,7 @@ body {
 
 /* ===================== Interacción y movimiento ===================== */
 
-/* Botones: relieve corto (como un sello de goma), se hunden al presionar. */
+/* Botones: planos con sombra suave; suben 1 px al pasar y bajan al presionar. */
 .btn {
   position: relative;
   display: inline-flex;
@@ -220,13 +227,14 @@ body {
 .btn--primary {
   background: var(--color-naranja);
   color: var(--color-papel);
-  box-shadow: 0 3px 0 var(--color-naranja-deep), 0 6px 14px rgba(253, 73, 42, 0.18);
+  box-shadow: 0 8px 22px rgba(253, 73, 42, 0.26);
 }
 .btn--primary:hover:not(:disabled) {
-  box-shadow: 0 4px 0 var(--color-naranja-deep), 0 10px 20px rgba(253, 73, 42, 0.26);
+  background: #f23d1f;
+  box-shadow: 0 12px 28px rgba(253, 73, 42, 0.32);
 }
 .btn--primary:active:not(:disabled) {
-  box-shadow: 0 1px 0 var(--color-naranja-deep);
+  box-shadow: 0 4px 12px rgba(253, 73, 42, 0.24);
 }
 .btn--primary:disabled {
   background: var(--color-lila);
@@ -236,10 +244,13 @@ body {
 .btn--dark {
   background: var(--color-indigo);
   color: var(--color-papel);
-  box-shadow: 0 3px 0 #0a1a3d;
+  box-shadow: 0 8px 22px rgba(13, 32, 80, 0.22);
+}
+.btn--dark:hover:not(:disabled) {
+  background: #1b3d82;
 }
 .btn--dark:active:not(:disabled) {
-  box-shadow: 0 1px 0 #0a1a3d;
+  box-shadow: 0 4px 12px rgba(13, 32, 80, 0.2);
 }
 /* Acción secundaria sobre fondo oscuro: superficie tenue, sin borde. */
 .btn--quiet {
@@ -270,7 +281,7 @@ body {
 }
 .lift-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-tarjeta);
 }
 
 /* Campos */
@@ -463,16 +474,13 @@ body {
   background: #fffdf6;
 }
 .btn--primary {
-  background: linear-gradient(160deg, #ff6347 0%, #fd492a 60%, #ec3d1f 100%);
   color: #fffdf6;
 }
 .btn--primary:disabled {
   background: #d6def2;
   color: rgba(28, 28, 26, 0.45);
 }
-.btn--dark {
-  background: linear-gradient(160deg, #1d3f86 0%, #16336f 100%);
-}
+
 .drain > span {
   background: #fd492a;
 }
@@ -509,3 +517,39 @@ html {
 .estado--claro.estado--espera { border-color: var(--color-indigo-soft); color: var(--color-indigo); }
 .estado--claro.estado--fin { color: var(--color-tinta-soft); }
 .estado--claro.estado--suave { background: var(--color-lila-soft); color: var(--color-indigo); }
+
+/* ===================== Firma: la perforación =====================
+   Línea punteada con muescas: separa secciones y divide cada boleto en cuerpo y talón.
+   Uso: <div class="perf" style="--perf-bg: <color del fondo>" /> */
+.perf {
+  position: relative;
+  height: 0;
+  border-top: 2px dashed color-mix(in srgb, var(--color-indigo) 28%, transparent);
+}
+.perf--muescas::before,
+.perf--muescas::after {
+  content: "";
+  position: absolute;
+  top: -15px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--perf-bg, var(--color-amarillo));
+}
+.perf--muescas::before { left: -14px; }
+.perf--muescas::after { right: -14px; }
+.perf--claro {
+  border-top-color: rgba(239, 237, 222, 0.35);
+}
+
+/* ===================== Superficies del navegador con la paleta ===================== */
+::selection {
+  background: var(--color-lila);
+  color: var(--color-indigo-deep);
+}
+input, textarea {
+  caret-color: var(--color-naranja);
+}
+html {
+  scrollbar-color: color-mix(in srgb, var(--color-indigo) 45%, transparent) transparent;
+}
