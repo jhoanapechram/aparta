@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEventStream } from "@/lib/useEventStream";
 import Turnito from "@/components/Turnito";
 import { Encabezado } from "@/components/Marca";
-import { Alerta, NoEncontrado } from "@/components/ui";
+import { NoEncontrado } from "@/components/ui";
+import { IcAviso, IcCampana } from "@/components/Iconos";
+import { BoletoPunteado } from "@/components/boleto/Boleto";
 import { fetchWithToken, tokenFor } from "@/lib/acceso";
 
 type WaitView = { id: number; eventId: string; eventName: string; name: string; status: string; position: number | null; holdId: number | null; holdToken: string | null };
@@ -74,16 +76,25 @@ function Live({ w, reload, token }: { w: WaitView; reload: () => void; token: st
     reload();
   };
 
+  const contenedor = "mx-auto flex min-h-dvh w-full max-w-6xl flex-col px-6 pb-10 pt-5 md:px-12 lg:px-16 lg:pb-20 lg:pt-10";
+
   if (w.status === "retirado")
     return (
       <main className="relative isolate min-h-dvh overflow-hidden fondo-claro text-tinta">
-      <CascadaFondo tone="claro" quieto />
-        <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 text-center">
-          <Turnito mood="dormido" size={110} className="text-indigo" />
-          <p className="mt-4 text-xl">Saliste de la fila de {w.eventName}.</p>
-          <a href={`/e/${w.eventId}`} className="mt-6 btn btn--outline px-6 py-3 text-indigo">
-            Volver al evento
-          </a>
+        <CascadaFondo tone="claro" quieto />
+        <div className={contenedor}>
+          <Encabezado />
+          <div className="mx-auto mt-10 flex w-full max-w-md flex-1 flex-col text-center md:max-w-lg lg:mt-20 lg:flex-none">
+            <Turnito mood="dormido" size={112} className="mx-auto text-indigo lg:h-[154px] lg:w-[140px]" />
+            <p className="mt-6 text-[15px] text-tinta-soft">{w.eventName}</p>
+            <h1 className="cond mt-2 text-[40px] text-indigo lg:text-[56px]">Saliste de la fila</h1>
+            <p className="mx-auto mt-4 max-w-[36ch] text-[17px]">Ya no estás formado. Si cambias de opinión, vuelve al evento.</p>
+            <div className="mt-auto pt-10 lg:mt-12 lg:pt-0">
+              <a href={`/e/${w.eventId}`} className="btn btn--dark min-h-14 w-full px-8 text-[17px] sm:w-auto">
+                Volver al evento
+              </a>
+            </div>
+          </div>
         </div>
       </main>
     );
@@ -96,63 +107,83 @@ function Live({ w, reload, token }: { w: WaitView; reload: () => void; token: st
   return (
     <main className="relative isolate min-h-dvh overflow-hidden fondo-claro text-tinta">
       <CascadaFondo tone="claro" quieto />
-      <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-5 lg:max-w-5xl lg:px-10 lg:pt-10">
+      <div className={contenedor}>
         <Encabezado />
-        <div className="flex flex-1 flex-col lg:mt-10 lg:grid lg:flex-none lg:grid-cols-2 lg:items-center lg:gap-14">
-        <section className="mt-6 text-center lg:mt-0 lg:rounded-[28px] lg:grad-papel lg:p-10">
-          <Turnito mood="espera" size={120} className="mx-auto text-indigo lg:h-[176px] lg:w-[160px]" fill="#b1bee2" />
-          <p className="mt-3 text-lg text-tinta-soft">{w.eventName}</p>
-          <p className="mt-1 text-xl">{first}, vas en el</p>
-          <p key={pos} className="cond animate-pop text-[8.5rem] leading-none tabular-nums text-indigo" aria-live="polite">
-            {pos}
-          </p>
-          <p className="text-lg text-tinta-soft">{ahead === 0 ? "Eres el siguiente" : `${ahead} ${ahead === 1 ? "persona va" : "personas van"} antes que tú`}</p>
-        </section>
-
-        <div className="flex flex-1 flex-col">
-        <h2 className="cond mb-6 hidden text-5xl lg:block">Así va la fila</h2>
-        {/* La fila, en boletos */}
-        <div className="mt-6 flex items-end justify-center gap-2 lg:mt-0 lg:justify-start" aria-hidden="true">
-          {Array.from({ length: shown }, (_, i) => (
-            <span key={i} className="h-12 w-9 rounded-md border-2 border-indigo/40 grad-papel lg:h-20 lg:w-14" />
-          ))}
-          {ahead > shown && <span className="pb-3 text-tinta-soft">+{ahead - shown}</span>}
-          <span className="grid h-16 w-12 place-items-center rounded-lg border-2 border-indigo grad-naranja text-sm font-bold text-tinta lg:h-24 lg:w-[72px] lg:text-lg">Tú</span>
-        </div>
-
-        <p className="mt-7 rounded-2xl grad-papel px-5 py-4 text-center lg:text-left lg:text-lg">
-          Deja esta pantalla abierta. Si alguien no paga a tiempo, su lugar pasa a ti: te llega el cobro a tu banco y esta pantalla cambia sola.
-        </p>
-        <p className="mt-3 flex items-center justify-center gap-2 text-tinta-soft lg:justify-start">
-          <Alerta live={connected} color={connected ? "#e83a1c" : "#fd492a"} ink={connected ? "#ffffff" : "#1c1c1a"} />
-          {connected ? "Conectado en vivo" : "Reconectando…"}
-        </p>
-
-        <div className="mt-auto pt-8 text-center lg:text-left">
-          {confirmLeave ? (
-            <div className="flex flex-col gap-3">
-              <p>¿Salir de la fila? Perderás tu turno.</p>
-              <div className="flex justify-center gap-3">
-                <button onClick={leave} className="btn btn--dark px-5 py-2.5">
-                  Sí, salir
-                </button>
-                <button onClick={() => setConfirmLeave(false)} className="btn btn--outline px-5 py-2.5 text-indigo">
-                  Seguir en la fila
-                </button>
+        <div className="mx-auto mt-6 flex w-full max-w-md flex-1 flex-col md:max-w-lg lg:mt-14 lg:grid lg:max-w-none lg:flex-none lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-x-12 xl:gap-x-20">
+          <BoletoPunteado
+            etiqueta="Tu lugar en la fila"
+            cuerpo={
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-[15px] font-semibold text-indigo-deep">{w.eventName}</p>
+                  <p className="mt-6 text-lg text-indigo-deep lg:mt-8 lg:text-xl">{first}, vas en el</p>
+                  <p key={pos} className="cond animate-pop mt-1 text-[112px] leading-[0.86] tracking-[-0.03em] text-indigo tabular-nums lg:text-[170px]" aria-live="polite">
+                    {pos}
+                  </p>
+                  <p className="mt-3 text-[17px] text-indigo-deep">{ahead === 0 ? "Sigues tú" : `${ahead} ${ahead === 1 ? "persona va" : "personas van"} antes que tú`}</p>
+                </div>
+                <Turnito mood="espera" size={72} className="mt-1 shrink-0 text-indigo lg:h-[132px] lg:w-[120px]" fill="#b1bee2" />
               </div>
-            </div>
-          ) : (
-            <button onClick={() => setConfirmLeave(true)} className="btn btn--ghost text-tinta-soft">
-              Salir de la fila
-            </button>
-          )}
-          {leaveError && (
-            <p role="alert" className="mt-2 text-sm font-semibold text-error">
-              {leaveError}
+            }
+            talon={
+              <div>
+                <p className="text-[13px] text-tinta-soft">Así va la fila</p>
+                {/* La fila, en boletos: los de adelante punteados, el tuyo sólido */}
+                <div className="mt-3 flex items-end gap-2" aria-hidden="true">
+                  {Array.from({ length: shown }, (_, i) => (
+                    <span key={i} className="h-11 w-8 rounded-md border-2 border-dashed border-indigo/35 lg:h-14 lg:w-10" />
+                  ))}
+                  {ahead > shown && <span className="pb-2 text-[15px] text-tinta-soft tabular-nums">+{ahead - shown}</span>}
+                  <span className="grid h-14 w-11 place-items-center rounded-lg bg-indigo text-sm font-bold text-papel lg:h-[72px] lg:w-14 lg:text-base">Tú</span>
+                </div>
+              </div>
+            }
+          />
+
+          <div className="mt-8 flex flex-1 flex-col lg:mt-0">
+            <h2 className="cond hidden text-[36px] text-indigo lg:block">Te avisamos aquí</h2>
+            <p className="flex gap-3 text-[17px] leading-[1.45] lg:mt-4 lg:text-lg">
+              <IcCampana size={22} className="mt-0.5 text-indigo" />
+              <span>Deja esta pantalla abierta. Si se libera un lugar, te llega el cobro CoDi al celular y aquí aparece tu boleto.</span>
             </p>
-          )}
-        </div>
-        </div>
+            <p className="mt-4 flex items-center gap-2.5 pl-1 text-[15px] text-tinta-soft" aria-live="polite">
+              {connected ? (
+                <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-indigo/40 motion-safe:animate-ping" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-indigo" />
+                </span>
+              ) : (
+                <span className="inline-flex h-2.5 w-2.5 rounded-full bg-naranja" aria-hidden="true" />
+              )}
+              {connected ? "Conectado en vivo" : "Reconectando…"}
+            </p>
+
+            <div className="mt-auto pt-10 text-center lg:mt-10 lg:border-t-2 lg:border-dashed lg:border-indigo/15 lg:pt-6 lg:text-left">
+              {confirmLeave ? (
+                <div className="rise rounded-[20px] bg-papel p-5 text-left shadow-tarjeta">
+                  <p className="font-semibold">¿Salir de la fila?</p>
+                  <p className="mt-1.5 text-[15px] text-tinta-soft">Perderás tu turno.</p>
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    <button onClick={leave} className="btn btn--dark min-h-11 px-5">
+                      Sí, salir
+                    </button>
+                    <button onClick={() => setConfirmLeave(false)} className="btn btn--ghost min-h-11 px-5 text-indigo">
+                      Seguir en la fila
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button onClick={() => setConfirmLeave(true)} className="btn btn--ghost min-h-11 px-4 text-tinta-soft underline-offset-4 hover:underline lg:-ml-4">
+                  Salir de la fila
+                </button>
+              )}
+              {leaveError && (
+                <p role="alert" className="mt-3 flex items-center justify-center gap-1.5 text-sm font-semibold text-error lg:justify-start">
+                  <IcAviso size={15} /> {leaveError}
+                </p>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </main>

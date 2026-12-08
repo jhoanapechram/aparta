@@ -203,6 +203,8 @@ body {
 
 /* ===================== Interacción y movimiento ===================== */
 
+/* En una capa para que las utilidades de Tailwind (p. ej. lg:hidden, bg-*) puedan sobrescribirlos. */
+@layer components {
 /* Botones: planos con sombra suave; suben 1 px al pasar y bajan al presionar. */
 .btn {
   position: relative;
@@ -315,6 +317,8 @@ body {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-5px); }
   75% { transform: translateX(5px); }
+}
+
 }
 
 /* Punto "en vivo" */
@@ -473,6 +477,7 @@ body {
 .ticket-v:not(.ticket-v--pending) {
   background: #fffdf6;
 }
+@layer components {
 .btn--primary {
   color: #fffdf6;
 }
@@ -481,6 +486,7 @@ body {
   color: rgba(28, 28, 26, 0.45);
 }
 
+}
 .drain > span {
   background: #fd492a;
 }

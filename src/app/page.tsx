@@ -1,27 +1,17 @@
 "use client";
-import CascadaFondo from "@/components/CascadaFondo";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { mxn } from "@/lib/format";
 import * as v from "@/lib/validate";
 import Turnito from "@/components/Turnito";
-import { SelloMarca } from "@/components/Marca";
 import { panelUrl, saveOrgKey } from "@/lib/organizador";
-import { IcAviso, IcExterno, IcLlave } from "@/components/Iconos";
+import { IcAviso, IcCheck, IcDescarga, IcExterno, IcLlave } from "@/components/Iconos";
 import { CopyButton, EstadoInscripciones, Field, ShareWhatsApp, useTouched } from "@/components/ui";
+import BoletoHero from "@/components/inicio/BoletoHero";
+import FilaTimeline from "@/components/inicio/FilaTimeline";
 
 type Ev = { id: string; name: string; description: string; price: number; capacity: number; hold_seconds: number; status: string; created_at: number; adminToken?: string };
 
-// Cada evento tiene su propio color para no confundirlos. Se asigna por orden de creación:
-// dos eventos seguidos nunca comparten color y un evento conserva el suyo al crear otros.
-const TEMAS = [
-  { card: "grad-naranja text-tinta", sub: "text-tinta/85", meta: "text-tinta/70", primary: "btn--dark", outline: "text-tinta", darkBadge: true },
-  { card: "grad-lila text-indigo", sub: "text-indigo/80", meta: "text-indigo/65", primary: "btn--primary", outline: "text-indigo", darkBadge: true },
-  { card: "grad-amarillo text-indigo", sub: "text-indigo/80", meta: "text-indigo/65", primary: "btn--primary", outline: "text-indigo", darkBadge: true },
-  { card: "grad-papel text-indigo", sub: "text-indigo/80", meta: "text-indigo/65", primary: "btn--primary", outline: "text-indigo", darkBadge: true },
-  { card: "grad-indigo-soft text-papel", sub: "text-papel/80", meta: "text-papel/65", primary: "btn--primary", outline: "text-papel", darkBadge: false },
-];
-const temaDe = (rank: number) => TEMAS[rank % TEMAS.length];
 const hora = (ms: number) =>
   new Date(ms).toLocaleString("es-MX", { weekday: "short", hour: "numeric", minute: "2-digit" });
 type Form = { name: string; description: string; price: string; capacity: string; holdSeconds: string };
@@ -32,19 +22,19 @@ type Key = keyof Form;
 const PLANTILLAS: { label: string; form: Form }[] = [
   {
     label: "Pilates Reformer",
-    form: { name: "Pilates Reformer", description: "Nivel intermedio · Martes 7:00 a.m. · Estudio Core, Condesa", price: "1", capacity: "6", holdSeconds: "20" },
+    form: { name: "Pilates Reformer", description: "Nivel intermedio. Martes 7:00 a.m. en Estudio Core, Condesa", price: "1", capacity: "6", holdSeconds: "20" },
   },
   {
     label: "Simulacro HYROX",
-    form: { name: "Simulacro HYROX", description: "8 estaciones · Sábado 8:00 a.m. · Box Norte, Polanco", price: "1", capacity: "6", holdSeconds: "20" },
+    form: { name: "Simulacro HYROX", description: "8 estaciones. Sábado 8:00 a.m. en Box Norte, Polanco", price: "1", capacity: "6", holdSeconds: "20" },
   },
   {
     label: "Spinning",
-    form: { name: "Spinning Latino", description: "45 min · Jueves 7:30 p.m. · Ride Lab, Roma Norte", price: "1", capacity: "6", holdSeconds: "20" },
+    form: { name: "Spinning Latino", description: "45 min. Jueves 7:30 p.m. en Ride Lab, Roma Norte", price: "1", capacity: "6", holdSeconds: "20" },
   },
   {
     label: "Yoga",
-    form: { name: "Vinyasa al amanecer", description: "Domingo 8:00 a.m. · Terraza Juárez", price: "1", capacity: "6", holdSeconds: "20" },
+    form: { name: "Vinyasa al amanecer", description: "Domingo 8:00 a.m. en Terraza Juárez", price: "1", capacity: "6", holdSeconds: "20" },
   },
 ];
 const DEMO: Form = PLANTILLAS[0].form;
@@ -120,111 +110,205 @@ export default function Inicio() {
 
   const hold = Number(form.holdSeconds);
 
+  const PASOS = [
+    { t: "Abre las inscripciones.", d: "Pon precio, lugares y tiempo para pagar; comparte el enlace o proyecta el QR.", marca: "border-2 border-indigo bg-amarillo text-indigo" },
+    { t: "Cobra al apartar.", d: "A cada persona le llega un cobro CoDi al celular, con QR de respaldo.", marca: "border-2 border-dashed border-indigo bg-lila text-indigo-deep" },
+    { t: "Confirma al pagar.", d: "Cuando Pey avisa del pago, el lugar se confirma en segundos.", marca: "border-2 border-indigo bg-indigo text-papel" },
+  ];
+  const ESTUDIO = [
+    { Ic: IcCheck, t: "Solo cuentan los lugares pagados.", d: "Un apartado sin pago vuelve a la fila; tu cupo no se llena de promesas." },
+    { Ic: IcDescarga, t: "Cuentas claras.", d: "Descarga el CSV con cada pago. Los reembolsos y los pagos que llegaron tarde aparecen en tu panel para devolverlos." },
+    { Ic: IcLlave, t: "Tu panel, con tu llave.", d: "Cierra inscripciones, agrega a quien pagó en efectivo y sigue la fila en vivo. Solo entra quien tiene tu enlace de organizador." },
+  ];
+  const WRAP = "mx-auto w-full max-w-[1280px] px-6 md:px-10 lg:px-16";
+  const H2 = "cond text-[28px] leading-[1] tracking-[-0.025em] text-indigo md:text-[36px]";
+  const ANCLA = "rounded-full px-1 py-2 text-[15px] font-medium text-indigo underline-offset-[6px] decoration-2 decoration-indigo/30 hover:underline";
+
   return (
-    <main className="relative isolate min-h-dvh overflow-hidden">
-      <CascadaFondo tone="oscuro" />
+    <main className="min-h-dvh overflow-x-clip bg-amarillo text-tinta">
+      {/* Encabezado */}
+      <header className={`${WRAP} flex h-[72px] items-center justify-between gap-6 md:h-20`}>
+        <a href="#" className="flex items-center gap-2 rounded-full text-indigo" aria-label="Aparta, ir arriba">
+          <Turnito mood="hola" size={30} title="Turnito" />
+          <span className="cond text-[26px]">Aparta</span>
+        </a>
+        <nav aria-label="Secciones" className="hidden items-center gap-8 md:flex">
+          <a href="#como-funciona" className={ANCLA}>Cómo funciona</a>
+          <a href="#estudio" className={ANCLA}>Para el estudio</a>
+          <a href="#eventos" className={ANCLA}>
+            Tus eventos{events.length ? <span className="tabular-nums"> ({events.length})</span> : null}
+          </a>
+        </nav>
+        <a href="#crear" className="btn btn--dark h-11 px-5 text-[15px]">
+          Crear evento
+        </a>
+      </header>
 
-      <div className="relative mx-auto max-w-6xl px-5 pb-16 pt-8 lg:px-10">
-        <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-          <div className="flex items-center gap-4">
-            <SelloMarca size={72} className="text-papel" />
-            <div>
-              <p className="cond text-4xl text-lila">Aparta</p>
-              <p className="text-papel/80">Pagas y es tuyo. Si no, pasa al siguiente.</p>
-            </div>
-          </div>
-
-          <nav aria-label="Navegación principal" className="flex flex-wrap items-center gap-2">
-            <a href="#crear" className="btn btn--primary px-5 py-2.5 text-sm">
-              Crear evento
-            </a>
-            <a href="#eventos" className="btn btn--outline px-5 py-2.5 text-sm text-papel">
-              Mis eventos{events.length ? ` (${events.length})` : ""}
-            </a>
-          </nav>
-        </header>
-
-        {/* Aviso: inscripciones abiertas */}
-        {created && (
-          <section className="rise mt-8 overflow-hidden rounded-[28px] grad-amarillo p-6 text-indigo lg:p-8" role="status" aria-live="polite">
-            <div className="flex flex-wrap items-center gap-6">
-              <Turnito mood="tetoco" size={96} className="shrink-0" />
+      {/* Aviso: inscripciones abiertas */}
+      {created && (
+        <section className={`${WRAP} mt-4`} role="status" aria-live="polite">
+          <div className="rise relative rounded-[28px] bg-papel text-indigo shadow-tarjeta">
+            <div className="flex flex-wrap items-center gap-6 p-6 lg:p-10">
+              <Turnito mood="tetoco" size={88} className="shrink-0" />
               <div className="min-w-0 flex-1">
                 <EstadoInscripciones abierto dark />
-                <h2 className="cond mt-3 text-5xl">¡Abriste las inscripciones de {created.name}!</h2>
-                <p className="mt-1 text-lg">
+                <h2 className="cond mt-3 text-[36px] leading-[1] tracking-[-0.025em] lg:text-[48px]">¡Abriste las inscripciones de {created.name}!</h2>
+                <p className="mt-2 text-[17px] text-tinta-soft">
                   {created.capacity} lugares a {mxn(created.price)}. Comparte el enlace o proyecta la pantalla con el QR.
                 </p>
               </div>
             </div>
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
-              <a href={`/pantalla/${created.id}`} target="_blank" rel="noreferrer" className="lift-card rounded-2xl grad-indigo p-5 text-papel">
-                <span className="cond flex items-center gap-2 text-3xl">
-                  Abrir pantalla <IcExterno size={22} title="se abre en otra pestaña" />
+            <div className="perf perf--muescas" style={{ "--perf-bg": "var(--color-amarillo)" } as React.CSSProperties} />
+            <div className="grid gap-6 p-6 md:grid-cols-3 md:gap-0 lg:px-10">
+              <a href={`/pantalla/${created.id}`} target="_blank" rel="noreferrer" className="group rounded-2xl md:pr-6">
+                <span className="cond flex items-center gap-2 text-[28px] group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">
+                  Abrir pantalla <IcExterno size={20} title="se abre en otra pestaña" />
                 </span>
-                <span className="text-papel/80">Para proyectar: lugares, fila y QR.</span>
+                <span className="mt-1 block text-[15px] text-tinta-soft">Para proyectar: lugares, fila y QR.</span>
               </a>
-              <div className="rounded-2xl grad-papel p-5">
-                <span className="cond block text-3xl">Enlace de inscripción</span>
-                <span className="block truncate text-tinta-soft">{origin}/e/{created.id}</span>
+              <div className="min-w-0 md:border-l-2 md:border-dashed md:border-indigo/20 md:px-6">
+                <span className="cond block text-[28px]">Enlace de inscripción</span>
+                <span className="mt-1 block truncate text-[15px] text-tinta-soft">{origin}/e/{created.id}</span>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <CopyButton text={`${origin}/e/${created.id}`} className="text-indigo" />
                   <ShareWhatsApp url={`${origin}/e/${created.id}`} eventName={created.name} />
                 </div>
               </div>
-              <Link href={`/panel/${created.id}`} className="lift-card rounded-2xl grad-papel p-5">
-                <span className="cond block text-3xl">Ir al panel</span>
-                <span className="text-tinta-soft">Pagos, fila y asistentes que pagaron antes.</span>
+              <Link href={`/panel/${created.id}`} className="group rounded-2xl md:border-l-2 md:border-dashed md:border-indigo/20 md:pl-6">
+                <span className="cond block text-[28px] group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">Ir al panel</span>
+                <span className="mt-1 block text-[15px] text-tinta-soft">Pagos, fila y asistentes que pagaron antes.</span>
               </Link>
             </div>
             {created.adminToken && origin && (
-              <div className="mt-3 flex flex-wrap items-center gap-4 rounded-2xl border-2 border-dashed border-indigo/25 px-5 py-4">
+              <div className="mx-6 flex flex-wrap items-center gap-4 border-t border-indigo/15 py-5 lg:mx-10">
                 <IcLlave size={26} className="text-indigo" />
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">Guarda tu enlace de organizador</p>
-                  <p className="text-sm text-indigo/75">Abre tu panel desde otro dispositivo. No lo compartas: con él se cierran inscripciones y se ven pagos.</p>
+                  <p className="text-[15px] text-tinta-soft">Abre tu panel desde otro dispositivo. No lo compartas: con él se cierran inscripciones y se ven pagos.</p>
                 </div>
                 <CopyButton text={panelUrl(origin, created.id, created.adminToken)} label="Copiar enlace de organizador" className="text-indigo" />
               </div>
             )}
-            <button onClick={() => setCreated(null)} className="btn btn--ghost mt-4 text-indigo">
-              Crear otro evento
-            </button>
-          </section>
-        )}
+            <div className="px-4 pb-4 lg:px-8 lg:pb-6">
+              <button onClick={() => setCreated(null)} className="btn btn--ghost h-11 px-4 text-indigo">
+                Crear otro evento
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
 
-        <div className="mt-10 grid gap-10 lg:grid-cols-[1.15fr_1fr]">
-          {/* Formulario */}
-          <form id="crear" onSubmit={submit} noValidate className="scroll-mt-6 rounded-[28px] grad-papel p-6 text-tinta shadow-[0_24px_60px_rgba(0,0,0,0.35)] lg:p-8">
-            <h1 className="cond text-5xl">Crea tu evento</h1>
-            <p className="mt-1 text-tinta-soft">En menos de un minuto. Los campos con error se marcan en rojo.</p>
+      {/* Hero: el boleto es la página */}
+      <section className={`${WRAP} grid items-center gap-12 pb-20 pt-10 md:pt-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:gap-16 lg:pb-24 lg:pt-12`}>
+        <div>
+          <h1 className="cond text-[56px] leading-[0.92] tracking-[-0.03em] text-indigo [text-wrap:balance] sm:text-[80px] lg:text-[96px]">
+            El lugar se aparta pagando.
+          </h1>
+          <p className="mt-6 max-w-[36ch] text-[19px] leading-[1.45] text-tinta-soft lg:mt-8 lg:text-[21px]">
+            Tus asistentes pagan desde la app de su banco con CoDi. Si alguien no paga a tiempo, su lugar pasa solo al siguiente de la fila.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 lg:mt-10">
+            <a href="#crear" className="btn btn--primary h-14 px-7 text-[17px]">
+              Crear un evento
+            </a>
+            <a href="#como-funciona" className="inline-flex h-14 items-center rounded-full px-1 text-[17px] font-semibold text-indigo underline decoration-indigo/30 decoration-2 underline-offset-[6px] transition-colors hover:decoration-indigo">
+              Ver cómo funciona
+            </a>
+          </div>
+        </div>
+        <div className="mx-auto w-full max-w-[560px] lg:mx-0 lg:justify-self-end">
+          <BoletoHero />
+        </div>
+      </section>
 
-            <div className="mt-5">
-              <p className="mb-2 text-sm font-semibold text-tinta-soft">Empieza con una plantilla</p>
-              <div className="flex flex-wrap gap-2">
-                {PLANTILLAS.map((pl) => {
-                  const on = form.name === pl.form.name;
-                  return (
-                    <button
-                      key={pl.label}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => {
-                        setForm(pl.form);
-                        t.reset();
-                      }}
-                      className={`btn border-2 px-4 py-2 text-sm ${on ? "border-indigo grad-indigo text-papel" : "border-lila grad-papel text-indigo hover:border-indigo"}`}
-                    >
-                      {pl.label}
-                    </button>
-                  );
-                })}
+      <div className="perf perf--muescas" style={{ "--perf-bg": "var(--color-indigo)" } as React.CSSProperties} aria-hidden="true" />
+
+      {/* Cómo funciona */}
+      <section id="como-funciona" className={`${WRAP} scroll-mt-4 pt-24 lg:pt-32`}>
+        <h2 className={H2}>Cómo funciona</h2>
+        <ol className="relative mt-12 grid gap-10 md:mt-16 md:grid-cols-3 md:gap-10 lg:gap-16">
+          <div aria-hidden="true" className="absolute bottom-6 left-6 top-6 border-l-2 border-dashed border-indigo/25 md:bottom-auto md:left-6 md:right-0 md:top-6 md:border-l-0 md:border-t-2" />
+          {PASOS.map((p, i) => (
+            <li key={p.t} className="relative flex gap-5 md:block">
+              <span className={`cond grid h-12 w-12 shrink-0 place-items-center rounded-full text-[22px] tabular-nums ${p.marca}`}>{i + 1}</span>
+              <div className="md:mt-7">
+                <h3 className="text-[20px] font-semibold leading-[1.25] text-tinta lg:text-[22px]">{p.t}</h3>
+                <p className="mt-2 max-w-[34ch] text-[17px] leading-[1.45] text-tinta-soft">{p.d}</p>
               </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* La fila se mueve sola */}
+      <section className="mt-24 bg-indigo py-24 text-amarillo lg:mt-32 lg:py-32">
+        <div className={`${WRAP} grid gap-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:items-center lg:gap-16`}>
+          <div>
+            <h2 className="cond text-[28px] leading-[1] tracking-[-0.025em] text-amarillo md:text-[36px]">La fila se mueve sola</h2>
+            <p className="mt-5 max-w-[40ch] text-[17px] leading-[1.45] text-amarillo/70">
+              Cada lugar apartado tiene un tiempo para pagarse. Si vence o alguien lo cede, pasa al primero de la fila y le llega su propio cobro. Tú no mueves nada.
+            </p>
+          </div>
+          <FilaTimeline />
+        </div>
+      </section>
+
+      {/* Para el estudio */}
+      <section id="estudio" className={`${WRAP} grid scroll-mt-4 gap-10 pt-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16 lg:pt-32`}>
+        <div className="flex items-end justify-between gap-6 lg:block">
+          <h2 className={H2}>Para el estudio</h2>
+          <Turnito mood="pagado" size={88} className="shrink-0 text-indigo lg:mt-10" />
+        </div>
+        <ul>
+          {ESTUDIO.map(({ Ic, t: titulo, d }, i) => (
+            <li key={titulo} className={`flex gap-5 py-8 md:gap-8 ${i ? "border-t border-indigo/15" : "pt-0 md:pt-1"}`}>
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-lila-soft text-indigo">
+                <Ic size={26} />
+              </span>
+              <div>
+                <h3 className="text-[20px] font-semibold leading-[1.25] text-tinta lg:text-[22px]">{titulo}</h3>
+                <p className="mt-2 max-w-[60ch] text-[17px] leading-[1.45] text-tinta-soft">{d}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Crea tu evento */}
+      <section className={`${WRAP} grid gap-10 pt-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16 lg:pt-32`}>
+        <div>
+          <h2 className={H2}>Crea tu evento</h2>
+          <p className="mt-4 max-w-[34ch] text-[17px] leading-[1.45] text-tinta-soft">
+            Tarda menos de un minuto. Al terminar tienes enlace de inscripción, pantalla para proyectar y panel.
+          </p>
+        </div>
+
+        <form id="crear" onSubmit={submit} noValidate className="scroll-mt-6 rounded-[28px] bg-papel text-tinta shadow-tarjeta">
+          <div className="p-6 md:p-10">
+            <p className="mb-3 text-[15px] font-semibold text-tinta-soft">Empieza con una plantilla</p>
+            <div className="flex flex-wrap gap-2">
+              {PLANTILLAS.map((pl) => {
+                const on = form.name === pl.form.name;
+                return (
+                  <button
+                    key={pl.label}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => {
+                      setForm(pl.form);
+                      t.reset();
+                    }}
+                    className={`btn h-11 border-2 px-4 text-[15px] ${on ? "border-indigo bg-indigo text-papel" : "border-lila bg-papel text-indigo hover:border-indigo"}`}
+                  >
+                    {pl.label}
+                  </button>
+                );
+              })}
             </div>
 
-            <fieldset className="mt-7">
-              <legend className="mb-3 flex items-center gap-2 font-bold text-indigo">
-                <span className="cond grid h-8 w-8 place-items-center rounded-full grad-indigo text-lg text-papel">1</span> El evento
+            <fieldset className="mt-10">
+              <legend className="mb-4 flex items-center gap-3 text-[17px] font-bold text-indigo">
+                <span className="cond grid h-8 w-8 place-items-center rounded-full bg-indigo text-[18px] text-papel">1</span> El evento
               </legend>
               <div className="grid gap-2">
                 <Field label="Nombre" hint="Así lo verá la gente en la pantalla." error={errors.name} showError={t.show("name")} counter={`${form.name.trim().length}/${v.LIMITS.nameMax}`}>
@@ -232,51 +316,56 @@ export default function Inicio() {
                 </Field>
                 <Field label="Cuándo y dónde" hint="Día, hora y lugar." error={errors.description} showError={t.show("description")} counter={`${form.description.trim().length}/${v.LIMITS.descriptionMax}`}>
                   {(p) => (
-                    <input {...p} className="field" value={form.description} onChange={set("description")} onBlur={() => t.touch("description")} placeholder="Ej. Martes 7:00 a.m. · Estudio Core, Condesa" maxLength={v.LIMITS.descriptionMax} />
+                    <input {...p} className="field" value={form.description} onChange={set("description")} onBlur={() => t.touch("description")} placeholder="Ej. Martes 7:00 a.m. en Estudio Core, Condesa" maxLength={v.LIMITS.descriptionMax} />
                   )}
                 </Field>
               </div>
             </fieldset>
+          </div>
 
-            <fieldset className="mt-5 border-t-2 border-dashed border-lila pt-6">
-              <legend className="sr-only">Cupo y pago</legend>
-              <p className="mb-3 flex items-center gap-2 font-bold text-indigo">
-                <span className="cond grid h-8 w-8 place-items-center rounded-full grad-indigo text-lg text-papel">2</span> Cupo y pago
-              </p>
-              <div className="grid gap-2 sm:grid-cols-2 sm:gap-x-4">
-                <Field label="Precio por lugar" hint="En pesos. Se cobra con CoDi, sin comisión." error={errors.price} showError={t.show("price")}>
-                  {(p) => (
-                    <div className="relative">
-                      <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg text-tinta-soft">$</span>
-                      <input {...p} className="field" style={{ paddingLeft: "2rem" }} inputMode="decimal" value={form.price} onChange={set("price")} onBlur={() => t.touch("price")} />
-                    </div>
-                  )}
-                </Field>
-                <Field label="Lugares" hint={`De 1 a ${v.LIMITS.capacityMax}.`} error={errors.capacity} showError={t.show("capacity")}>
-                  {(p) => <input {...p} className="field" inputMode="numeric" value={form.capacity} onChange={set("capacity")} onBlur={() => t.touch("capacity")} />}
-                </Field>
+          <div className="perf perf--muescas" style={{ "--perf-bg": "var(--color-amarillo)" } as React.CSSProperties} aria-hidden="true" />
+
+          <fieldset className="p-6 md:p-10">
+            <legend className="sr-only">Cupo y pago</legend>
+            <p className="mb-4 flex items-center gap-3 text-[17px] font-bold text-indigo" aria-hidden="true">
+              <span className="cond grid h-8 w-8 place-items-center rounded-full bg-indigo text-[18px] text-papel">2</span> Cupo y pago
+            </p>
+            <div className="grid gap-2 sm:grid-cols-2 sm:gap-x-4">
+              <Field label="Precio por lugar" hint="En pesos. Se cobra con CoDi." error={errors.price} showError={t.show("price")}>
+                {(p) => (
+                  <div className="relative">
+                    <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg text-tinta-soft">$</span>
+                    <input {...p} className="field tabular-nums" style={{ paddingLeft: "2rem" }} inputMode="decimal" value={form.price} onChange={set("price")} onBlur={() => t.touch("price")} />
+                  </div>
+                )}
+              </Field>
+              <Field label="Lugares" hint={`De 1 a ${v.LIMITS.capacityMax}.`} error={errors.capacity} showError={t.show("capacity")}>
+                {(p) => <input {...p} className="field tabular-nums" inputMode="numeric" value={form.capacity} onChange={set("capacity")} onBlur={() => t.touch("capacity")} />}
+              </Field>
+            </div>
+
+            <div className="mt-2">
+              <p className="mb-2 font-semibold">Tiempo para pagar</p>
+              <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Tiempo para pagar">
+                {TIEMPOS.map((o) => {
+                  const on = form.holdSeconds === o.s;
+                  return (
+                    <button
+                      key={o.s}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => setForm({ ...form, holdSeconds: o.s })}
+                      style={{ borderRadius: 16 }}
+                      className={`btn flex-col gap-1 border-2 px-2 py-3 ${on ? "border-indigo bg-indigo text-papel" : "border-lila bg-papel text-indigo hover:border-indigo"}`}
+                    >
+                      <span className="cond text-[24px] tabular-nums">{o.label}</span>
+                      <span className={`text-[13px] font-medium ${on ? "text-papel/80" : "text-tinta-soft"}`}>{o.note}</span>
+                    </button>
+                  );
+                })}
               </div>
-
-              <div className="mt-1">
-                <p className="mb-2 font-semibold">Tiempo para pagar</p>
-                <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Tiempo para pagar">
-                  {TIEMPOS.map((o) => {
-                    const on = form.holdSeconds === o.s;
-                    return (
-                      <button
-                        key={o.s}
-                        type="button"
-                        role="radio"
-                        aria-checked={on}
-                        onClick={() => setForm({ ...form, holdSeconds: o.s })}
-                        className={`btn flex-col rounded-2xl border-2 px-2 py-3 ${on ? "border-indigo grad-indigo text-papel" : "border-lila grad-papel text-indigo hover:border-indigo"}`}
-                      >
-                        <span className="cond text-2xl">{o.label}</span>
-                        <span className={`text-xs font-medium ${on ? "text-papel/80" : "text-tinta-soft"}`}>{o.note}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+              <div className="mt-4">
                 <Field
                   label="O escribe los segundos"
                   hint={
@@ -287,72 +376,87 @@ export default function Inicio() {
                   error={errors.holdSeconds}
                   showError={t.show("holdSeconds")}
                 >
-                  {(p) => <input {...p} className="field mt-1" inputMode="numeric" value={form.holdSeconds} onChange={set("holdSeconds")} onBlur={() => t.touch("holdSeconds")} />}
+                  {(p) => <input {...p} className="field tabular-nums" inputMode="numeric" value={form.holdSeconds} onChange={set("holdSeconds")} onBlur={() => t.touch("holdSeconds")} />}
                 </Field>
               </div>
-            </fieldset>
-
-            <div className="mt-6 border-t-2 border-dashed border-lila pt-7">
-              {serverError && (
-                <p role="alert" className="mb-4 flex items-center gap-2 rounded-2xl bg-naranja/12 px-4 py-3 font-semibold text-error">
-                  <IcAviso size={18} /> {serverError}
-                </p>
-              )}
-              <button disabled={busy} className="btn btn--primary cond w-full py-4 text-3xl">
-                {busy ? "Abriendo…" : "Abrir inscripciones"}
-              </button>
-              <p className="mt-3 text-center text-sm text-tinta-soft">Podrás cerrarlas cuando quieras desde el panel.</p>
             </div>
-          </form>
+          </fieldset>
 
-          {/* Eventos */}
-          <section id="eventos" className="scroll-mt-6">
-            <h2 className="cond text-4xl">Tus eventos</h2>
-            {events.length === 0 ? (
-              <div className="mt-4 flex items-center gap-4 rounded-[24px] border-2 border-dashed border-papel/25 p-6">
-                <Turnito mood="dormido" size={70} className="shrink-0 text-papel" />
-                <p className="text-papel/80">Aún no hay eventos. Llena el formulario y abre las inscripciones.</p>
-              </div>
-            ) : (
-              <ul className="mt-4 grid gap-3">
-                {events.map((ev, i) => {
-                  const t = temaDe(events.length - 1 - i);
-                  const abierto = ev.status === "abierto";
-                  return (
-                    <li
-                      key={ev.id}
-                      className={`rise relative overflow-hidden rounded-[24px] p-5 ${t.card} ${abierto ? "" : "opacity-80"}`}
-                      style={{ animationDelay: `${i * 60}ms` }}
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="cond truncate text-3xl">{ev.name}</p>
-                          <p className={t.sub}>{ev.description}</p>
-                          <p className={`mt-1 text-sm ${t.meta}`}>
-                            {mxn(ev.price)} por lugar, {ev.capacity} {ev.capacity === 1 ? "lugar" : "lugares"}. Creado {hora(ev.created_at)}, código {ev.id.toUpperCase()}
-                          </p>
-                        </div>
-                        <EstadoInscripciones abierto={abierto} dark={t.darkBadge} className="text-sm" />
-                      </div>
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        <a href={`/pantalla/${ev.id}`} target="_blank" rel="noreferrer" className={`btn ${t.primary} px-4 py-2 text-sm`}>
-                          Pantalla <IcExterno size={15} title="se abre en otra pestaña" />
-                        </a>
-                        <Link href={`/panel/${ev.id}`} className={`btn btn--outline px-4 py-2 text-sm ${t.outline}`}>
-                          Panel
-                        </Link>
-                        <a href={`/e/${ev.id}`} target="_blank" rel="noreferrer" className={`btn btn--outline px-4 py-2 text-sm ${t.outline}`}>
-                          Inscripción <IcExterno size={15} title="se abre en otra pestaña" />
-                        </a>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+          <div className="perf perf--muescas" style={{ "--perf-bg": "var(--color-amarillo)" } as React.CSSProperties} aria-hidden="true" />
+
+          <div className="p-6 md:px-10 md:pb-10 md:pt-8">
+            {serverError && (
+              <p role="alert" className="mb-4 flex items-center gap-2 rounded-2xl bg-naranja/12 px-4 py-3 font-semibold text-error">
+                <IcAviso size={18} /> {serverError}
+              </p>
             )}
-          </section>
-        </div>
-      </div>
+            <button disabled={busy} className="btn btn--primary cond h-16 w-full text-[28px]">
+              {busy ? "Abriendo…" : "Abrir inscripciones"}
+            </button>
+            <p className="mt-3 text-center text-[15px] text-tinta-soft">Puedes cerrarlas cuando quieras desde el panel.</p>
+          </div>
+        </form>
+      </section>
+
+      {/* Tus eventos */}
+      <section id="eventos" className={`${WRAP} scroll-mt-4 pb-24 pt-24 lg:pb-32 lg:pt-32`}>
+        <h2 className={H2}>Tus eventos</h2>
+        {events.length === 0 ? (
+          <div className="mt-8 flex items-center gap-5 rounded-[20px] border-2 border-dashed border-indigo/25 p-6 md:p-8">
+            <Turnito mood="dormido" size={64} className="shrink-0 text-indigo" />
+            <p className="max-w-[48ch] text-[17px] text-tinta-soft">Aún no hay eventos. Crea uno y aquí tendrás su pantalla, su panel y su enlace.</p>
+          </div>
+        ) : (
+          <ul className="mt-8 grid gap-5 md:mt-10">
+            {events.map((ev) => {
+              const abierto = ev.status === "abierto";
+              return (
+                <li
+                  key={ev.id}
+                  className={`relative flex flex-col rounded-[20px] md:flex-row ${abierto ? "bg-papel shadow-tarjeta" : "border-2 border-dashed border-indigo/25"}`}
+                >
+                  <div className="min-w-0 flex-1 p-5 md:p-7">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="cond truncate text-[28px] leading-[1.05] text-indigo md:text-[32px]">{ev.name}</p>
+                        <p className="mt-1 text-[17px] text-tinta">{ev.description}</p>
+                        <p className="mt-1 text-[15px] text-tinta-soft">
+                          <span className="tabular-nums">{mxn(ev.price)}</span> por lugar, {ev.capacity} {ev.capacity === 1 ? "lugar" : "lugares"}. Creado {hora(ev.created_at).replace(/\.$/, "")}.
+                        </p>
+                      </div>
+                      <EstadoInscripciones abierto={abierto} dark={abierto} className="text-sm" />
+                    </div>
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      <a href={`/pantalla/${ev.id}`} target="_blank" rel="noreferrer" className="btn btn--dark h-11 px-4 text-[15px]">
+                        Pantalla <IcExterno size={15} title="se abre en otra pestaña" />
+                      </a>
+                      <Link href={`/panel/${ev.id}`} className="btn btn--outline h-11 px-4 text-[15px] text-indigo">
+                        Panel
+                      </Link>
+                      <a href={`/e/${ev.id}`} target="_blank" rel="noreferrer" className="btn btn--outline h-11 px-4 text-[15px] text-indigo">
+                        Inscripción <IcExterno size={15} title="se abre en otra pestaña" />
+                      </a>
+                    </div>
+                  </div>
+                  {/* Talón con el código */}
+                  <div className="relative flex items-center justify-between gap-4 border-t-2 border-dashed border-indigo/20 px-5 py-4 md:w-[176px] md:flex-col md:items-start md:justify-center md:border-l-2 md:border-t-0 md:px-7 md:py-7">
+                    <span aria-hidden="true" className="absolute -left-[13px] -top-[13px] h-6 w-6 rounded-full bg-amarillo md:-left-[13px] md:-top-[13px]" />
+                    <span aria-hidden="true" className="absolute -right-[13px] -top-[13px] h-6 w-6 rounded-full bg-amarillo md:-bottom-[13px] md:-left-[13px] md:right-auto md:top-auto" />
+                    <span className="text-[13px] font-semibold text-tinta-soft">Código</span>
+                    <span className="cond text-[30px] tabular-nums tracking-[0.02em] text-indigo">{ev.id.toUpperCase()}</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      {/* Pie */}
+      <footer className={`${WRAP} pb-10`}>
+        <div className="perf" aria-hidden="true" />
+        <p className="pt-6 text-[15px] text-tinta-soft">Hecho por Dúo Binario para Hackatón México 2026, con Pey y CoDi.</p>
+      </footer>
     </main>
   );
 }

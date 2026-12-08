@@ -17,29 +17,29 @@ export function Asterisco({ size = 120, color = "currentColor", className, spin 
   );
 }
 
-/** Barra superior de las vistas del organizador: siempre se puede volver al inicio. */
-export function TopNav({ eventId, current }: { eventId?: string; current?: "pantalla" | "panel" | "inicio" }) {
+/** Barra superior de las vistas del organizador: siempre se puede volver al inicio.
+ *  `tono="claro"` para superficies hueso (Panel); por omisión, sobre azul marino (Pantalla). */
+export function TopNav({ eventId, current, tono = "oscuro" }: { eventId?: string; current?: "pantalla" | "panel" | "inicio"; tono?: "oscuro" | "claro" }) {
+  const claro = tono === "claro";
+  const on = claro ? "bg-indigo/10 text-indigo" : "bg-papel/15 text-papel";
+  const off = claro ? "text-tinta-soft hover:bg-indigo/[0.06] hover:text-indigo" : "text-papel/75 hover:bg-papel/10 hover:text-papel";
   const item = (href: string, label: string, key: string) => (
-    <Link
-      href={href}
-      aria-current={current === key ? "page" : undefined}
-      className={`btn gap-1.5 px-4 py-2 text-sm ${current === key ? "bg-papel/15 text-papel" : "text-papel/75 hover:bg-papel/10 hover:text-papel"}`}
-    >
+    <Link href={href} aria-current={current === key ? "page" : undefined} className={`btn gap-1.5 px-4 py-2 text-sm ${current === key ? on : off}`}>
       {key === "inicio" && <IcAtras size={16} />}
       {label}
     </Link>
   );
   return (
-    <nav className="flex flex-wrap items-center gap-2" aria-label="Navegación del organizador">
-      <Link href="/" className="btn mr-2 gap-2 py-1 pr-3 text-papel hover:bg-papel/10" aria-label="Ir al inicio">
-        <SelloMarca size={36} />
+    <nav className="flex flex-wrap items-center gap-x-1 gap-y-2" aria-label="Navegación del organizador">
+      <Link href="/" className={`btn mr-3 gap-2 py-1 pr-3 ${claro ? "text-indigo hover:bg-indigo/[0.06]" : "text-papel hover:bg-papel/10"}`} aria-label="Ir al inicio">
+        <SelloMarca size={34} />
         <span className="cond text-2xl">Aparta</span>
       </Link>
       {item("/", "Inicio", "inicio")}
       {eventId && item(`/pantalla/${eventId}`, "Pantalla", "pantalla")}
       {eventId && item(`/panel/${eventId}`, "Panel", "panel")}
       {eventId && (
-        <a href={`/e/${eventId}`} target="_blank" rel="noreferrer" className="btn gap-1.5 px-4 py-2 text-sm text-papel/75 hover:bg-papel/10 hover:text-papel">
+        <a href={`/e/${eventId}`} target="_blank" rel="noreferrer" className={`btn gap-1.5 px-4 py-2 text-sm ${off}`}>
           Inscripción <IcExterno size={15} title="se abre en otra pestaña" />
         </a>
       )}
@@ -60,8 +60,18 @@ export function Alerta({ color = "#fd492a", ink = "#1c1c1a", live = false, size 
   );
 }
 
-/** Insignia de estado de inscripciones. */
-export function EstadoInscripciones({ abierto, className, dark = false }: { abierto: boolean; className?: string; dark?: boolean }) {
+/** Insignia de estado de inscripciones. `tono="claro"`: versión sobria para superficies hueso (Panel). */
+export function EstadoInscripciones({ abierto, className, dark = false, tono }: { abierto: boolean; className?: string; dark?: boolean; tono?: "claro" }) {
+  if (tono === "claro")
+    return (
+      <span
+        className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold ${abierto ? "bg-lila-soft text-indigo" : "border-[1.5px] border-dashed border-indigo/40 text-indigo"} ${className ?? ""}`}
+        role="status"
+      >
+        <span className={`h-2 w-2 rounded-full ${abierto ? "bg-indigo" : "bg-indigo/35"}`} aria-hidden="true" />
+        {abierto ? "Inscripciones abiertas" : "Inscripciones cerradas"}
+      </span>
+    );
   return abierto ? (
     <span className={`inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 font-bold ${dark ? "grad-indigo text-amarillo" : "grad-amarillo text-indigo"} ${className ?? ""}`} role="status">
       <Alerta live color="#fd492a" /> Inscripciones abiertas
@@ -180,7 +190,8 @@ const ESTADOS: Record<EstadoApartado, { label: string; kind: "hecho" | "espera" 
 export function EstadoBadge({ status, claro = false, extra }: { status: EstadoApartado; claro?: boolean; extra?: string }) {
   const e = ESTADOS[status];
   return (
-    <span className={`estado estado--${e.kind} ${claro ? "estado--claro" : ""}`}>
+    // Rojo de acción con texto carbón: el papel sobre rojo no llega a 4.5:1 en 13 px.
+    <span className={`estado estado--${e.kind} ${claro ? "estado--claro" : ""}`} style={e.kind === "accion" ? { color: "var(--color-tinta)" } : undefined}>
       {e.kind === "hecho" && <IcCheck size={14} />}
       {e.kind === "espera" && <IcReloj size={14} />}
       {e.kind === "accion" && <IcAviso size={14} />}
