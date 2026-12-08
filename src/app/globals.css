@@ -559,9 +559,8 @@ html {
 input, textarea {
   caret-color: var(--color-naranja);
 }
-html {
-  scrollbar-color: color-mix(in srgb, var(--color-indigo) 45%, transparent) transparent;
-}
+/* La barra de desplazamiento se deja del sistema: con el riel transparente, en Windows se asomaba
+   el azul del fondo base como una franja a la derecha. */
 
 /* Perforación entre talones de un mismo boleto (Cómo funciona).
    Celular: línea horizontal arriba con muescas a los lados. Escritorio: vertical a la izquierda con muescas arriba y abajo. */
