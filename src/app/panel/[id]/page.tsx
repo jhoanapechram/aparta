@@ -307,8 +307,8 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
                       {snap.mock && (
                         <td className="py-2.5 pl-3 pr-5 max-sm:pr-4">
                           {h.source !== "manual" && (h.status === "pendiente" || h.status === "expirado") && (
-                            <button onClick={() => simulate(h.id)} className="btn btn--outline px-3 py-1 text-[13px] text-indigo">
-                              Simular pago
+                            <button onClick={() => simulate(h.id)} className="btn btn--outline px-3 py-1 text-[13px] text-indigo max-sm:px-2.5">
+                              Simular<span className="max-sm:hidden"> pago</span>
                             </button>
                           )}
                         </td>

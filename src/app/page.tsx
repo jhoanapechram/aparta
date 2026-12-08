@@ -5,6 +5,7 @@ import { mxn } from "@/lib/format";
 import * as v from "@/lib/validate";
 import Turnito from "@/components/Turnito";
 import { panelUrl, saveOrgKey } from "@/lib/organizador";
+import VistaPrevia from "@/components/inicio/VistaPrevia";
 import { IcAviso, IcCheck, IcDescarga, IcExterno, IcLlave } from "@/components/Iconos";
 import { CopyButton, EstadoInscripciones, Field, ShareWhatsApp, useTouched } from "@/components/ui";
 import BoletoHero from "@/components/inicio/BoletoHero";
@@ -208,7 +209,7 @@ export default function Inicio() {
       )}
 
       {/* Hero: el boleto es la página */}
-      <section className={`${WRAP} grid items-center gap-12 pb-20 pt-10 md:pt-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:gap-16 lg:pb-24 lg:pt-12`}>
+      <section className={`${WRAP} grid items-center gap-12 pb-14 pt-8 md:pb-20 md:pt-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:gap-16 lg:pb-24 lg:pt-12`}>
         <div>
           <h1 className="cond text-[56px] leading-[0.92] tracking-[-0.03em] text-indigo [text-wrap:balance] sm:text-[80px] lg:text-[96px]">
             El lugar se aparta pagando.
@@ -233,7 +234,7 @@ export default function Inicio() {
       <div className="perf perf--muescas" style={{ "--perf-bg": "var(--color-indigo)" } as React.CSSProperties} aria-hidden="true" />
 
       {/* Cómo funciona */}
-      <section id="como-funciona" className={`${WRAP} scroll-mt-4 pt-24 lg:pt-32`}>
+      <section id="como-funciona" className={`${WRAP} scroll-mt-4 pt-14 md:pt-24 lg:pt-24`}>
         <h2 className={H2}>Cómo funciona</h2>
         <ol className="relative mt-12 grid gap-10 md:mt-16 md:grid-cols-3 md:gap-10 lg:gap-16">
           <div aria-hidden="true" className="absolute bottom-6 left-6 top-6 border-l-2 border-dashed border-indigo/25 md:bottom-auto md:left-6 md:right-0 md:top-6 md:border-l-0 md:border-t-2" />
@@ -250,7 +251,7 @@ export default function Inicio() {
       </section>
 
       {/* La fila se mueve sola */}
-      <section className="mt-24 bg-indigo py-24 text-amarillo lg:mt-32 lg:py-32">
+      <section className="mt-16 bg-indigo py-14 text-amarillo md:mt-24 md:py-24 lg:mt-24 lg:py-24">
         <div className={`${WRAP} grid gap-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:items-center lg:gap-16`}>
           <div>
             <h2 className="cond text-[28px] leading-[1] tracking-[-0.025em] text-amarillo md:text-[36px]">La fila se mueve sola</h2>
@@ -263,7 +264,7 @@ export default function Inicio() {
       </section>
 
       {/* Para el estudio */}
-      <section id="estudio" className={`${WRAP} grid scroll-mt-4 gap-10 pt-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16 lg:pt-32`}>
+      <section id="estudio" className={`${WRAP} grid scroll-mt-4 gap-8 pt-14 md:gap-10 md:pt-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16 lg:pt-24`}>
         <div className="flex items-end justify-between gap-6 lg:block">
           <h2 className={H2}>Para el estudio</h2>
           <Turnito mood="pagado" size={88} className="shrink-0 text-indigo lg:mt-10" />
@@ -284,12 +285,16 @@ export default function Inicio() {
       </section>
 
       {/* Crea tu evento */}
-      <section className={`${WRAP} grid gap-10 pt-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16 lg:pt-32`}>
-        <div>
+      <section className={`${WRAP} grid gap-8 pt-14 md:gap-10 md:pt-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16 lg:pt-24`}>
+        {/* En escritorio esta columna acompaña al formulario: la vista previa se actualiza mientras escribes. */}
+        <div className="lg:sticky lg:top-8 lg:self-start">
           <h2 className={H2}>Crea tu evento</h2>
           <p className="mt-4 max-w-[34ch] text-[17px] leading-[1.45] text-tinta-soft">
             Tarda menos de un minuto. Al terminar tienes enlace de inscripción, pantalla para proyectar y panel.
           </p>
+          <div className="mt-10 hidden lg:block">
+            <VistaPrevia {...form} />
+          </div>
         </div>
 
         <form id="crear" onSubmit={submit} noValidate className="scroll-mt-6 rounded-[28px] bg-papel text-tinta shadow-tarjeta">
@@ -393,10 +398,10 @@ export default function Inicio() {
                       aria-checked={on}
                       onClick={() => setForm({ ...form, holdSeconds: o.s })}
                       style={{ borderRadius: 16 }}
-                      className={`btn flex-col gap-1 border-2 px-2 py-3 ${on ? "border-indigo bg-indigo text-papel" : "border-lila bg-papel text-indigo hover:border-indigo"}`}
+                      className={`btn min-w-0 flex-col gap-1 border-2 px-1.5 py-3 ${on ? "border-indigo bg-indigo text-papel" : "border-lila bg-papel text-indigo hover:border-indigo"}`}
                     >
                       <span className="cond text-[24px] tabular-nums">{o.label}</span>
-                      <span className={`text-[13px] font-medium ${on ? "text-papel/80" : "text-tinta-soft"}`}>{o.note}</span>
+                      <span className={`text-[11px] font-medium leading-tight sm:text-[13px] ${on ? "text-papel/80" : "text-tinta-soft"}`}>{o.note}</span>
                     </button>
                   );
                 })}
@@ -435,7 +440,7 @@ export default function Inicio() {
       </section>
 
       {/* Tus eventos */}
-      <section id="eventos" className={`${WRAP} scroll-mt-4 pb-24 pt-24 lg:pb-32 lg:pt-32`}>
+      <section id="eventos" className={`${WRAP} scroll-mt-4 pb-14 pt-14 md:pb-24 md:pt-24 lg:pb-24 lg:pt-24`}>
         <h2 className={H2}>Tus eventos</h2>
         {events.length === 0 ? (
           <div className="mt-8 flex items-center gap-5 rounded-[20px] border-2 border-dashed border-indigo/25 p-6 md:p-8">
