@@ -598,3 +598,15 @@ input, textarea {
   .talon-perf::after { top: auto; bottom: -38px; }
 }
 .talon-perf--claro { border-color: rgba(239, 237, 222, 0.4) !important; }
+
+/* Botón boleto (portada): muescas arriba y abajo de la perforación, recortadas con máscara. */
+.boton-boleto__cuerpo {
+  --x: 57px; /* talón (56 px) + mitad de la perforación */
+  -webkit-mask:
+    radial-gradient(circle 8px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 8px at var(--x) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle 8px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 8px at var(--x) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+.boton-boleto:focus-visible { outline: 3px solid var(--color-naranja); outline-offset: 3px; }

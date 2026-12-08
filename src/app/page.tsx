@@ -7,9 +7,10 @@ import Turnito from "@/components/Turnito";
 import { panelUrl, saveOrgKey } from "@/lib/organizador";
 import VistaPrevia from "@/components/inicio/VistaPrevia";
 import BoletoPasos from "@/components/inicio/BoletoPasos";
+import BotonBoleto from "@/components/inicio/BotonBoleto";
 import { LogoAparta } from "@/components/Marca";
 import { activarSonido, sonidoAbrir } from "@/lib/sonido";
-import { IcAviso, IcCheck, IcDescarga, IcExterno, IcLlave } from "@/components/Iconos";
+import { IcAviso, IcCheck, IcDescarga, IcExterno, IcFila, IcLlave, IcMas } from "@/components/Iconos";
 import { CopyButton, EstadoInscripciones, Field, ShareWhatsApp, useTouched } from "@/components/ui";
 import BoletoHero from "@/components/inicio/BoletoHero";
 import FilaTimeline from "@/components/inicio/FilaTimeline";
@@ -216,16 +217,16 @@ export default function Inicio() {
         <h1 id="portada" className="mt-4 flex justify-center text-indigo md:mt-2">
           <LogoAparta className="text-[21vw] tracking-[-0.03em] lg:text-[268px]" />
         </h1>
-        <nav aria-label="Para empezar" className="mt-8 flex flex-wrap items-center justify-center gap-3 md:mt-10">
-          <a href="#crear" className="btn btn--primary h-14 px-7 text-[17px]">
+        <nav aria-label="Para empezar" className="mt-8 flex flex-wrap items-center justify-center gap-4 md:mt-10">
+          <BotonBoleto href="#crear" tono="rojo" talon={<IcMas size={22} />}>
             Crear un evento
-          </a>
-          <a href="#como-funciona" className="btn btn--outline h-14 px-7 text-[17px] text-indigo">
+          </BotonBoleto>
+          <BotonBoleto href="#como-funciona" tono="lila" talon={<IcFila size={22} />}>
             Ver cómo funciona
-          </a>
-          <a href="#eventos" className="btn btn--outline h-14 px-7 text-[17px] text-indigo">
-            Tus eventos{events.length ? <span className="tabular-nums">({events.length})</span> : null}
-          </a>
+          </BotonBoleto>
+          <BotonBoleto href="#eventos" tono="papel" talon={<span className="cond text-[22px] tabular-nums">{events.length}</span>}>
+            Tus eventos
+          </BotonBoleto>
         </nav>
       </section>
 

@@ -89,3 +89,8 @@ export const IcRayo = (p: P) => (
     <path d="M9.5 1 3 9h4l-1 6 6.5-8h-4z" fill="currentColor" />
   </svg>
 );
+export const IcMas = (p: P) => (
+  <Svg {...p}>
+    <path d="M10 4.5v11M4.5 10h11" />
+  </Svg>
+);
