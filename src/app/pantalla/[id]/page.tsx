@@ -6,7 +6,7 @@ import type { EventSnapshot } from "@/lib/aparta";
 import { clock, mxn } from "@/lib/format";
 import Turnito from "@/components/Turnito";
 import { activarSonido, sonidoCascada, sonidoPago, sonidoVencio } from "@/lib/sonido";
-import { EstadoInscripciones, TopNav } from "@/components/ui";
+import { EstadoInscripciones, TopNav, NoEncontrado } from "@/components/ui";
 import { IcCampana, IcSilencio } from "@/components/Iconos";
 
 type Note = { id: number; text: string; tone: "ok" | "free" | "move" };
@@ -14,7 +14,10 @@ type Note = { id: number; text: string; tone: "ok" | "free" | "move" };
 // Pantalla grande del evento: el tablero de "¿Quién sigue?".
 export default function Pantalla({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { snap, now, connected } = useEventStream(id);
+  const { snap, now, connected, notFound } = useEventStream(id);
+  // Sonidos y avisos pendientes: se cancelan al salir de la pantalla.
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const [origin, setOrigin] = useState("");
   const [notes, setNotes] = useState<Note[]>([]);
   const [sound, setSound] = useState(false);
@@ -46,15 +49,16 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
     if (fresh.length && soundRef.current) {
       // Un sonido por cambio, en orden: vence → pasa a la fila → paga.
       fresh.forEach((f, i) =>
-        setTimeout(() => (f.tone === "ok" ? sonidoPago() : f.tone === "move" ? sonidoCascada() : sonidoVencio()), i * 450)
+        timers.current.push(setTimeout(() => (f.tone === "ok" ? sonidoPago() : f.tone === "move" ? sonidoCascada() : sonidoVencio()), i * 450))
       );
     }
     if (fresh.length) {
       setNotes((n) => [...n, ...fresh].slice(-2));
-      fresh.forEach((f) => setTimeout(() => setNotes((n) => n.filter((x) => x.id !== f.id)), 5500));
+      fresh.forEach((f) => timers.current.push(setTimeout(() => setNotes((n) => n.filter((x) => x.id !== f.id)), 5500)));
     }
   }, [snap]);
 
+  if (notFound) return <NoEncontrado titulo="Este evento no existe" detalle="Revisa el enlace de la pantalla." />;
   if (!snap) return <div className="grid min-h-dvh place-items-center text-papel/70">Cargando el tablero…</div>;
   const { event } = snap;
   const joinUrl = `${origin}/e/${event.id}`;

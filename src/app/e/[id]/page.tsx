@@ -7,14 +7,14 @@ import { useEventStream } from "@/lib/useEventStream";
 import { mxn } from "@/lib/format";
 import Turnito from "@/components/Turnito";
 import { Encabezado } from "@/components/Marca";
-import { Alerta, Field, useTouched } from "@/components/ui";
+import { Alerta, Field, useTouched, NoEncontrado } from "@/components/ui";
 import { formatPhone, mxPhone, personName } from "@/lib/validate";
 
 // Inscripción desde el celular: lugar directo si hay, o la fila si no.
 export default function Inscripcion({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
-  const { snap } = useEventStream(id);
+  const { snap, notFound } = useEventStream(id);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
@@ -30,6 +30,7 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
     }
   }, []);
 
+  if (notFound) return <NoEncontrado claro titulo="Este evento no existe" detalle="Revisa el enlace que te compartieron o pídeselo de nuevo al organizador." />;
   if (!snap) return <div className="grid min-h-dvh place-items-center fondo-claro text-tinta-soft">Cargando…</div>;
   const { event } = snap;
   const full = snap.free === 0 || snap.waitlist.length > 0;
@@ -51,13 +52,19 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
     } catch {
       /* sin almacenamiento */
     }
-    const r = await fetch(`/api/events/${id}/join`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, phone }) });
-    const j = await r.json();
-    if (!r.ok) {
+    try {
+      const r = await fetch(`/api/events/${id}/join`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, phone }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        setBusy(false);
+        return setError(j.message ?? "No se pudo completar. Intenta de nuevo.");
+      }
+      const t = encodeURIComponent(j.token ?? "");
+      router.push(j.holdId ? `/h/${j.holdId}?t=${t}` : `/w/${j.waitlistId}?t=${t}`);
+    } catch {
       setBusy(false);
-      return setError(j.message ?? "No se pudo completar. Intenta de nuevo.");
+      setError("No se pudo conectar. Revisa tu internet e intenta de nuevo.");
     }
-    router.push(j.holdId ? `/h/${j.holdId}` : `/w/${j.waitlistId}`);
   }
 
   return (

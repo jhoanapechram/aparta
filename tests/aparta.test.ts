@@ -5,6 +5,7 @@ import * as ap from "../src/lib/aparta";
 import { handlePeyEvent } from "../src/lib/webhook";
 import { db } from "../src/lib/db";
 import * as pey from "../src/lib/pey";
+import { allow } from "../src/lib/limite";
 
 let n = 0;
 const phone = () => `55${String(10000000 + ++n * 7919).slice(-8)}`;
@@ -184,4 +185,34 @@ test("si Pey falla al cobrar en cascada, el lugar no se queda atorado", async ()
     p.createQr = orig.qr;
     p.createPush = orig.pn;
   }
+});
+
+test("llave del boleto: sin ella no se puede ver ni ceder un lugar ajeno", async () => {
+  const ev = nuevoEvento(1);
+  const a = await ap.join(ev.id, { name: "Ana López", phone: phone() });
+  pagar(a.holdId!);
+  assert.ok(a.token.length >= 20);
+  assert.doesNotThrow(() => ap.requireHoldAccess(a.holdId!, a.token));
+  assert.throws(() => ap.requireHoldAccess(a.holdId!, null), /No encontramos/);
+  assert.throws(() => ap.requireHoldAccess(a.holdId!, "x".repeat(a.token.length)), /No encontramos/);
+});
+
+test("al pasar de la fila a un lugar, la llave de la fila da acceso al boleto nuevo", async () => {
+  const ev = nuevoEvento(1);
+  const a = await ap.join(ev.id, { name: "Ana López", phone: phone() });
+  const b = await ap.join(ev.id, { name: "Beto Ruiz", phone: phone() });
+  assert.throws(() => ap.requireWaitAccess(b.waitlistId!, "mala"), /No encontramos/);
+  ap.requireWaitAccess(b.waitlistId!, b.token);
+  vencer(a.holdId!);
+  const view = ap.waitlistView(b.waitlistId!)!;
+  assert.equal(view.status, "promovido");
+  assert.ok(view.holdId && view.holdToken);
+  assert.doesNotThrow(() => ap.requireHoldAccess(view.holdId!, view.holdToken));
+});
+
+test("límite de inscripciones por IP", () => {
+  const t0 = 1_000_000;
+  for (let i = 0; i < 12; i++) assert.equal(allow("ip:prueba", 12, 60_000, t0 + i), true);
+  assert.equal(allow("ip:prueba", 12, 60_000, t0 + 100), false);
+  assert.equal(allow("ip:prueba", 12, 60_000, t0 + 61_000), true);
 });

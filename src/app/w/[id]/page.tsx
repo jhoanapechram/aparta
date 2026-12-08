@@ -5,23 +5,40 @@ import { useRouter } from "next/navigation";
 import { useEventStream } from "@/lib/useEventStream";
 import Turnito from "@/components/Turnito";
 import { Encabezado } from "@/components/Marca";
-import { Alerta } from "@/components/ui";
+import { Alerta, NoEncontrado } from "@/components/ui";
+import { fetchWithToken, tokenFor } from "@/lib/acceso";
 
-type WaitView = { id: number; eventId: string; eventName: string; name: string; status: string; position: number | null; holdId: number | null };
+type WaitView = { id: number; eventId: string; eventName: string; name: string; status: string; position: number | null; holdId: number | null; holdToken: string | null };
 
 // La fila: ves quién va antes que tú y la pantalla salta sola cuando te toca.
 export default function Fila({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [w, setW] = useState<WaitView | null>(null);
-  const load = useCallback(() => fetch(`/api/waitlist/${id}`).then((r) => (r.ok ? r.json() : null)).then(setW), [id]);
+  const [missing, setMissing] = useState(false);
+  const [token, setToken] = useState<string | null | undefined>(undefined);
+  useEffect(() => setToken(tokenFor("w", id)), [id]);
+  // Las recargas que fallan conservan el último estado: un error pasajero no debe congelar la pantalla.
+  const load = useCallback(async () => {
+    if (token === undefined) return;
+    const r = await fetchWithToken<WaitView>(`/api/waitlist/${id}`, token);
+    if (r.ok) setW(r.data);
+    else if (r.missing) setMissing(true);
+  }, [id, token]);
   useEffect(() => {
     load();
   }, [load]);
+  useEffect(() => {
+    if (w || missing || token === undefined) return;
+    const t = setInterval(load, 3000);
+    return () => clearInterval(t);
+  }, [w, missing, token, load]);
+  if (missing && !w)
+    return <NoEncontrado claro titulo="No encontramos tu lugar en la fila" detalle="Abre el enlace completo que recibiste al inscribirte, en el mismo celular." />;
   if (!w) return <div className="grid min-h-dvh place-items-center fondo-claro text-tinta-soft">Cargando…</div>;
-  return <Live w={w} reload={load} />;
+  return <Live w={w} reload={load} token={token ?? null} />;
 }
 
-function Live({ w, reload }: { w: WaitView; reload: () => void }) {
+function Live({ w, reload, token }: { w: WaitView; reload: () => void; token: string | null }) {
   const router = useRouter();
   const { snap, connected } = useEventStream(w.eventId);
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -37,12 +54,23 @@ function Live({ w, reload }: { w: WaitView; reload: () => void }) {
       } catch {
         /* sin vibración */
       }
-      router.replace(`/h/${w.holdId}`);
+      router.replace(`/h/${w.holdId}${w.holdToken ? `?t=${encodeURIComponent(w.holdToken)}` : ""}`);
     }
   }, [w, router]);
 
+  const [leaveError, setLeaveError] = useState<string | null>(null);
   const leave = async () => {
-    await fetch(`/api/waitlist/${w.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "leave" }) });
+    setLeaveError(null);
+    try {
+      const r = await fetch(`/api/waitlist/${w.id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(token ? { "x-aparta-t": token } : {}) },
+        body: JSON.stringify({ action: "leave" }),
+      });
+      if (!r.ok) setLeaveError("No se pudo salir de la fila. Intenta de nuevo.");
+    } catch {
+      setLeaveError("No se pudo conectar. Revisa tu internet e intenta de nuevo.");
+    }
     reload();
   };
 
@@ -117,6 +145,11 @@ function Live({ w, reload }: { w: WaitView; reload: () => void }) {
             <button onClick={() => setConfirmLeave(true)} className="btn btn--ghost text-tinta-soft">
               Salir de la fila
             </button>
+          )}
+          {leaveError && (
+            <p role="alert" className="mt-2 text-sm font-semibold text-error">
+              {leaveError}
+            </p>
           )}
         </div>
         </div>

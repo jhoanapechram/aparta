@@ -14,7 +14,7 @@ function Inner() {
   };
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center gap-4 px-6 text-center">
-      <p className="text-smst text-amarillo">Enlace de pago simulado</p>
+      <p className="text-sm text-amarillo">Enlace de pago simulado</p>
       <p>Apartado #{holdId}</p>
       <button onClick={pay} disabled={done} className="rounded-full grad-naranja px-6 py-3 font-semibold text-tinta">
         {done ? "Pagado" : "Pagar"}

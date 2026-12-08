@@ -53,6 +53,7 @@ export type HoldRow = {
   refund_at: number | null;
   charged_at: number | null;
   confirm_ms: number | null;
+  access_token: string | null;
 };
 
 type WaitRow = {
@@ -64,6 +65,7 @@ type WaitRow = {
   hold_id: number | null;
   created_at: number;
   promoted_at: number | null;
+  access_token: string | null;
 };
 
 export class DomainError extends Error {
@@ -151,8 +153,8 @@ function insertHold(ev: EventRow, p: { name: string; phone: string; source: Hold
   const now = Date.now();
   const r = db()
     .prepare(
-      `INSERT INTO holds (event_id,waitlist_id,buyer_name,phone,price,status,source,created_at,expires_at,paid_at,confirmation_code)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?)`
+      `INSERT INTO holds (event_id,waitlist_id,buyer_name,phone,price,status,source,created_at,expires_at,paid_at,confirmation_code,access_token)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`
     )
     .run(
       ev.id,
@@ -165,13 +167,17 @@ function insertHold(ev: EventRow, p: { name: string; phone: string; source: Hold
       now,
       now + ev.hold_seconds * 1000,
       p.paid ? now : null,
-      code4()
+      code4(),
+      newToken()
     );
   return Number(r.lastInsertRowid);
 }
 
 // ---------- Inscribirse: lugar directo o lista de espera ----------
-export async function join(eventId: string, input: { name: string; phone: string }): Promise<{ holdId?: number; waitlistId?: number }> {
+export async function join(
+  eventId: string,
+  input: { name: string; phone: string }
+): Promise<{ holdId?: number; waitlistId?: number; token: string }> {
   const name = (input.name ?? "").trim().replace(/\s+/g, " ");
   const phone = cleanPhone(input.phone);
   const err = v.personName(name) ?? v.mxPhone(phone);
@@ -197,8 +203,8 @@ export async function join(eventId: string, input: { name: string; phone: string
       return { holdId: insertHold(ev, { name, phone, source: "directo" }), isNew: true };
     }
     const r = db()
-      .prepare(`INSERT INTO waitlist (event_id,name,phone,status,created_at) VALUES (?,?,?,'esperando',?)`)
-      .run(eventId, name, phone, Date.now());
+      .prepare(`INSERT INTO waitlist (event_id,name,phone,status,created_at,access_token) VALUES (?,?,?,'esperando',?,?)`)
+      .run(eventId, name, phone, Date.now(), newToken());
     return { waitlistId: Number(r.lastInsertRowid), isNew: true };
   });
 
@@ -208,7 +214,30 @@ export async function join(eventId: string, input: { name: string; phone: string
     const ok = await issueCharges(res.holdId);
     if (!ok) throw new DomainError("pey_error", "No se pudo generar tu cobro CoDi. Intenta de nuevo.", 502);
   }
-  return { holdId: res.holdId, waitlistId: res.waitlistId };
+  // La llave del boleto o del lugar en la fila solo se entrega a quien se inscribe.
+  const token = res.holdId ? getHold(res.holdId)!.access_token : getWait(res.waitlistId!)!.access_token;
+  return { holdId: res.holdId, waitlistId: res.waitlistId, token: token ?? "" };
+}
+
+const sameToken = (expected: string | null, given: string | null | undefined) => {
+  if (!expected) return config.mock; // filas creadas antes de las llaves: solo en modo simulado
+  if (!given) return false;
+  const a = Buffer.from(expected);
+  const b = Buffer.from(given);
+  return a.length === b.length && timingSafeEqual(a, b);
+};
+
+/** Solo quien tiene la llave del boleto puede verlo, cancelarlo, cederlo o pedir el enlace de pago. */
+export function requireHoldAccess(id: number, token: string | null | undefined) {
+  const h = getHold(id);
+  if (!h || !sameToken(h.access_token, token)) throw new DomainError("not_found", "No encontramos este boleto. Revisa el enlace.", 404);
+  return h;
+}
+
+export function requireWaitAccess(id: number, token: string | null | undefined) {
+  const w = getWait(id);
+  if (!w || !sameToken(w.access_token, token)) throw new DomainError("not_found", "No encontramos tu lugar en la fila. Revisa el enlace.", 404);
+  return w;
 }
 
 /**
@@ -361,7 +390,7 @@ export async function ensurePaymentLink(id: number) {
   if (!h) throw new DomainError("not_found", "Apartado no encontrado", 404);
   if (h.status !== "pendiente") throw new DomainError("invalid", "Este apartado ya no está pendiente", 409);
   if (h.payment_link_url) return h.payment_link_url;
-  const back = `${config.appUrl}/h/${h.id}`;
+  const back = `${config.appUrl}/h/${h.id}${h.access_token ? `?t=${encodeURIComponent(h.access_token)}` : ""}`;
   const link = await pey.createPaymentLink({
     amount: h.price,
     successUrl: back,
@@ -611,6 +640,8 @@ export function waitlistView(id: number) {
     status: w.status,
     position: w.status === "esperando" ? ahead + 1 : null,
     holdId: w.hold_id,
+    // Al pasar de la fila a un lugar, quien tiene la llave de la fila recibe la del boleto nuevo.
+    holdToken: w.hold_id ? getHold(w.hold_id)?.access_token ?? null : null,
   };
 }
 

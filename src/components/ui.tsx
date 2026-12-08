@@ -189,3 +189,18 @@ export function EstadoBadge({ status, claro = false, extra }: { status: EstadoAp
     </span>
   );
 }
+
+/** Enlace roto o evento inexistente: dice qué pasó y da una salida. */
+export function NoEncontrado({ titulo, detalle, claro = false }: { titulo: string; detalle: string; claro?: boolean }) {
+  return (
+    <main className={`grid min-h-dvh place-items-center px-6 text-center ${claro ? "fondo-claro text-tinta" : "text-papel"}`}>
+      <div className="max-w-sm">
+        <p className="cond text-4xl">{titulo}</p>
+        <p className={`mt-2 ${claro ? "text-tinta-soft" : "text-papel/70"}`}>{detalle}</p>
+        <Link href="/" className={`btn mt-6 px-6 py-3 ${claro ? "btn--dark" : "btn--quiet"}`}>
+          Ir al inicio
+        </Link>
+      </div>
+    </main>
+  );
+}

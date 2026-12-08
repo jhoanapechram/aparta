@@ -191,14 +191,18 @@ Reglas de Pey que condicionan el diseño (docs.pey.mx/openapi.json): `expiration
 | `/` | Organizador: crear eventos |
 | `/pantalla/:id` | Pantalla grande: lugares, cuentas regresivas, lista de espera, QR de inscripción |
 | `/e/:id` | Asistente: inscribirse |
-| `/w/:id` | Asistente: su lugar en la lista de espera |
-| `/h/:id` | Asistente: su apartado, cobro, cuenta regresiva y código de entrada |
+| `/w/:id?t=…` | Asistente: su lugar en la lista de espera (enlace personal) |
+| `/h/:id?t=…` | Asistente: su apartado, cobro, cuenta regresiva y código de entrada (enlace personal) |
 | `/panel/:id` | Organizador (requiere el enlace con `?k=`): apartados, lista, reembolsos, CSV, agregar confirmados |
 | `/api/events/:id/pagos.csv?k=…` | Organizador: pagos del evento en CSV |
 
 **Seguridad del organizador:** cada evento tiene un token secreto que solo se entrega al crearlo.
 Las acciones del Panel (cerrar, reabrir, agregar, reembolsos, CSV) lo exigen. La pantalla pública y el stream
 no incluyen celulares, errores de cobro ni pagos por devolver.
+
+**Seguridad del asistente:** cada boleto y cada lugar en la fila tienen su propia llave en el enlace (`?t=`),
+que solo recibe quien se inscribe. Sin ella nadie puede ver, cancelar ni ceder ese lugar.
+Las inscripciones tienen un límite de 12 por minuto por red y 60 por minuto por evento.
 
 ## Despliegue (Railway o Render)
 
@@ -209,7 +213,7 @@ Build `npm run build`, start `npm start`. **Una sola instancia.**
 ## Pruebas y verificación
 
 ```
-npm test           # 21 pruebas de la lógica de dinero (cascada, pagos tardíos, reembolsos, llaves, CSV, modo)
+npm test           # 24 pruebas de la lógica de dinero (cascada, pagos tardíos, reembolsos, llaves, CSV, modo)
 npm run typecheck
 npm run build
 ```

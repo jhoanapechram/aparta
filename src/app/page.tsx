@@ -76,7 +76,13 @@ export default function Inicio() {
   );
   const valid = Object.values(errors).every((e) => !e);
 
-  const load = () => fetch("/api/events").then((r) => r.json()).then(setEvents);
+  const load = () =>
+    fetch("/api/events")
+      .then((r) => r.json())
+      .then((j) => Array.isArray(j) && setEvents(j))
+      .catch(() => {
+        /* sin conexión: se conserva la lista anterior */
+      });
   useEffect(() => {
     load();
     setOrigin(window.location.origin);
@@ -90,16 +96,23 @@ export default function Inicio() {
     if (!valid) return;
     setBusy(true);
     setServerError(null);
-    const r = await fetch("/api/events", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...form, price: Number(form.price), capacity: Number(form.capacity), holdSeconds: Number(form.holdSeconds) }),
-    });
-    const j = await r.json();
+    let r: Response;
+    let j: { message?: string; id?: string; adminToken?: string } & Record<string, unknown>;
+    try {
+      r = await fetch("/api/events", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, price: Number(form.price), capacity: Number(form.capacity), holdSeconds: Number(form.holdSeconds) }),
+      });
+      j = await r.json().catch(() => ({}));
+    } catch {
+      setBusy(false);
+      return setServerError("No se pudo conectar con el servidor. Revisa que esté encendido e intenta de nuevo.");
+    }
     setBusy(false);
-    if (!r.ok) return setServerError(j.message ?? "No se pudo crear el evento.");
+    if (!r.ok || !j.id) return setServerError(j.message ?? "No se pudo crear el evento.");
     if (j.adminToken) saveOrgKey(j.id, j.adminToken);
-    setCreated(j);
+    setCreated(j as unknown as Ev);
     t.reset();
     load();
     window.scrollTo({ top: 0, behavior: "smooth" });

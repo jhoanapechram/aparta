@@ -7,20 +7,38 @@ import { clock, mxn } from "@/lib/format";
 import Turnito from "@/components/Turnito";
 import { Encabezado } from "@/components/Marca";
 import { IcAviso, IcCheck } from "@/components/Iconos";
+import { NoEncontrado } from "@/components/ui";
+import { fetchWithToken, tokenFor } from "@/lib/acceso";
 
 // Tu boleto: cobro CoDi, cuenta regresiva y el sello de pagado.
 export default function Boleto({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [hold, setHold] = useState<HoldView | null>(null);
-  const load = useCallback(() => fetch(`/api/holds/${id}`).then((r) => (r.ok ? r.json() : null)).then(setHold), [id]);
+  const [missing, setMissing] = useState(false);
+  const [token, setToken] = useState<string | null | undefined>(undefined);
+  useEffect(() => setToken(tokenFor("h", id)), [id]);
+  // Las recargas que fallan conservan el último boleto: un error pasajero no debe congelar la pantalla.
+  const load = useCallback(async () => {
+    if (token === undefined) return;
+    const r = await fetchWithToken<HoldView>(`/api/holds/${id}`, token);
+    if (r.ok) setHold(r.data);
+    else if (r.missing) setMissing(true);
+  }, [id, token]);
   useEffect(() => {
     load();
   }, [load]);
+  useEffect(() => {
+    if (hold || missing || token === undefined) return;
+    const t = setInterval(load, 3000); // primera carga falló por red: reintentar
+    return () => clearInterval(t);
+  }, [hold, missing, token, load]);
+  if (missing && !hold)
+    return <NoEncontrado claro titulo="No encontramos tu boleto" detalle="Abre el enlace completo que recibiste al inscribirte, en el mismo celular." />;
   if (!hold) return <div className="grid min-h-dvh place-items-center fondo-claro text-tinta-soft">Cargando tu boleto…</div>;
-  return <Live hold={hold} reload={load} />;
+  return <Live hold={hold} reload={load} token={token ?? null} />;
 }
 
-function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
+function Live({ hold, reload, token }: { hold: HoldView; reload: () => void; token: string | null }) {
   const { snap, now } = useEventStream(hold.eventId);
   const [showQr, setShowQr] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -46,15 +64,29 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
 
   const act = async (action: "cancel" | "link" | "release") => {
     setBusy(true);
-    const r = await fetch(`/api/holds/${hold.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
-    const j = await r.json();
-    setBusy(false);
-    if (!r.ok) setActError(j.message ?? "No se pudo completar.");
-    if (action === "link" && j.paymentLinkUrl) window.location.href = j.paymentLinkUrl;
+    setActError(null);
+    try {
+      const r = await fetch(`/api/holds/${hold.id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(token ? { "x-aparta-t": token } : {}) },
+        body: JSON.stringify({ action }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) setActError(j.message ?? "No se pudo completar. Intenta de nuevo.");
+      else if (action === "link" && j.paymentLinkUrl) window.location.href = j.paymentLinkUrl;
+    } catch {
+      setActError("No se pudo conectar. Revisa tu internet e intenta de nuevo.");
+    } finally {
+      setBusy(false);
+    }
     reload();
   };
   const simulate = () =>
-    fetch(`/api/dev/simulate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ holdId: hold.id }) });
+    fetch(`/api/dev/simulate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ holdId: hold.id }) })
+      .then((r) => {
+        if (!r.ok) throw new Error();
+      })
+      .catch(() => setActError("No se pudo simular el pago. Revisa que el servidor siga encendido."));
 
   const first = hold.buyer.split(" ")[0];
 
@@ -270,6 +302,12 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
             <button onClick={() => setConfirmCancel(true)} className="btn btn--ghost py-2 text-tinta-soft lg:order-last">
               Ya no puedo ir: ceder mi lugar
             </button>
+          )}
+
+          {actError && (
+            <p role="alert" className="flex items-center justify-center gap-1.5 text-sm font-semibold text-error lg:order-last">
+              <IcAviso size={15} /> {actError}
+            </p>
           )}
 
           {hold.mock && (

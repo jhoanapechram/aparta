@@ -105,6 +105,8 @@ function open(): Db {
   addColumn("holds", "charged_at", "INTEGER");
   addColumn("holds", "confirm_ms", "INTEGER"); // del pago en el banco a nuestra confirmación
   addColumn("payments", "date_paid", "INTEGER");
+  addColumn("holds", "access_token", "TEXT"); // llave del boleto: solo la tiene quien se inscribió
+  addColumn("waitlist", "access_token", "TEXT");
 
   return {
     exec: (sql) => raw.exec(sql),

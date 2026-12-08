@@ -43,6 +43,7 @@ Con `curl` contra `http://localhost:3199`:
 4. Inscribir a B → queda en la fila. A cede (`{action:"release"}`) → B recibe apartado en cascada.
 5. Simular el pago de B → el reembolso de A pasa a `por_devolver`; marcarlo devuelto con la llave.
 6. La vista pública (`GET /api/events/:id` sin llave) no trae celulares ni `refunds`.
+7. `GET /api/holds/:id` y `POST /api/holds/:id` sin `?t=` → 404; con el `token` que devolvió la inscripción → 200.
 
 Al terminar, detén el servidor (`pkill -f "next start -p 3199"`) y revisa `/tmp/aparta-smoke.log` sin errores.
 Si cambiaste interfaz, toma capturas con Playwright en 1440×900 y 390×844 y míralas.

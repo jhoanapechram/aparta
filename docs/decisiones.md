@@ -44,3 +44,18 @@ corren en cada acción, uno bloquea `npm run dev` y agregan riesgo a 4 días de 
 ## 10. Pruebas con `node --test`, sin dependencias
 Por qué: cubrir la lógica de dinero (cascada, tardíos, idempotencia, reembolsos, llaves) sin instalar nada.
 Descartado por ahora: TDD estricto con 80 % de cobertura y Playwright como dependencia del proyecto.
+
+## 11. Llave por boleto y por lugar en la fila (8 dic)
+Hallazgo de la revisión de seguridad: cualquiera podía ceder o cancelar el lugar de otra persona con solo adivinar el número.
+Ahora cada boleto y cada lugar en la fila tienen una llave aleatoria que solo recibe quien se inscribe (enlace con `?t=`,
+también guardada en su navegador). Sin llave, la API responde 404. Riesgo aceptado: quien conoce el celular exacto de alguien
+e intenta inscribirse con él recibe el enlace de esa persona.
+
+## 12. Límite de inscripciones (8 dic)
+12 por minuto por IP y 60 por minuto por evento, en memoria. Evita que un script llene el cupo o mande cobros CoDi
+a celulares ajenos. El límite por IP deja inscribirse a un grupo en la misma red Wi-Fi durante la demo.
+
+## 13. Interfaz que no se congela (8 dic)
+Hallazgos de la revisión de código: el navegador dejaba de reconectar el tiempo real tras un 502, y un error pasajero
+dejaba el boleto en "Cargando" para siempre. Ahora se reconecta con espera creciente, las recargas fallidas conservan
+el último estado, las acciones muestran el error y los enlaces rotos dicen "no existe" con salida al inicio.

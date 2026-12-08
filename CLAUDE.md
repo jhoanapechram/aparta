@@ -44,6 +44,8 @@ Pantallas: `/` (crear evento), `/pantalla/[id]` (proyector), `/panel/[id]` (orga
    `/api/dev/simulate` y los webhooks sin firma solo existen en modo simulado.
 5. **Llave de organizador**: las acciones del Panel y el CSV exigen el token del evento (comparación en tiempo constante).
    La vista pública y el stream no llevan celulares, errores de cobro ni pagos por devolver. `listEvents` no devuelve el token.
+   Cada boleto y cada lugar en la fila tienen su propia llave (`access_token`, enlace `?t=`); sin ella las rutas
+   `/api/holds/[id]` y `/api/waitlist/[id]` responden 404. Las inscripciones tienen límite por IP y por evento (`src/lib/limite.ts`).
 6. **Secretos**: `PEY_API_KEY` y `PEY_WEBHOOK_SECRET` solo en `.env.local` o en variables de Railway.
    Nunca en el repo, en logs, en respuestas de la API ni en el chat.
 7. La vigencia mínima de un cobro CoDi en Pey es 360 s. Un apartado puede durar menos (demo), por eso existe la regla 3.

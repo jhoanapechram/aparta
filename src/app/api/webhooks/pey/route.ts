@@ -41,6 +41,10 @@ export async function POST(req: Request) {
   try {
     const result = await handlePeyEvent(body);
     console.log("[webhook]", body?.type, JSON.stringify(result));
+    if (result && typeof result === "object" && "ignored" in result) {
+      // Firmado pero sin efecto: dejarlo visible en el log para revisarlo a mano.
+      console.warn(`[webhook] ignorado ${webhookId}: ${(result as { ignored: string }).ignored}`);
+    }
     return NextResponse.json({ ok: true, result });
   } catch (e) {
     console.error("[webhook] error procesando", e);

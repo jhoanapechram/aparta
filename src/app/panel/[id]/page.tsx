@@ -1,11 +1,11 @@
 "use client";
 import CascadaFondo from "@/components/CascadaFondo";
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useState, useRef } from "react";
 import { useEventStream } from "@/lib/useEventStream";
 import { clock, mxn } from "@/lib/format";
 import { loadOrgKey, panelUrl, parseOrgInput, saveOrgKey } from "@/lib/organizador";
 import { personName } from "@/lib/validate";
-import { CopyButton, EstadoBadge, EstadoInscripciones, Field, ShareWhatsApp, TopNav } from "@/components/ui";
+import { CopyButton, EstadoBadge, EstadoInscripciones, Field, ShareWhatsApp, TopNav, NoEncontrado } from "@/components/ui";
 import { IcAviso, IcCheck, IcDescarga, IcDevolver, IcFila, IcLlave } from "@/components/Iconos";
 
 const sourceLabel: Record<string, string> = { directo: "Directo", cascada: "Desde la fila", manual: "Pagó antes" };
@@ -26,13 +26,17 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
     }
     setKey(fromUrl ?? loadOrgKey(id));
   }, [id]);
-  const { snap, now } = useEventStream(id, key);
+  // No conectar hasta saber si hay llave: evita una conexión pública de más.
+  const { snap, now, notFound } = useEventStream(key === undefined ? "" : id, key);
+  const msgTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(msgTimer.current), []);
   const [manual, setManual] = useState("");
   const [manualTouched, setManualTouched] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(window.location.origin), []);
+  if (notFound) return <NoEncontrado titulo="Este evento no existe" detalle="Revisa el enlace del panel." />;
   if (key === undefined || !snap) return <div className="grid min-h-dvh place-items-center text-papel/75">Cargando…</div>;
   if (!snap.admin) return <Candado id={id} name={snap.event.name} hadKey={!!key} onKey={(k) => { saveOrgKey(id, k); setKey(k); }} />;
   const { event } = snap;
@@ -41,21 +45,34 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
   const avgS = snap.stats.avgConfirmMs != null ? Math.max(1, Math.round(snap.stats.avgConfirmMs / 1000)) : null;
 
   const post = async (body: object, okText?: string) => {
-    const r = await fetch(`/api/events/${id}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...(key ? { "x-aparta-key": key } : {}) },
-      body: JSON.stringify(body),
-    });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) setMsg({ tone: "error", text: j.message ?? "No se pudo completar." });
-    else if (okText) setMsg({ tone: "ok", text: okText });
-    setTimeout(() => setMsg(null), 3500);
-    return r.ok;
+    const show = (m: { tone: "ok" | "error"; text: string }) => {
+      setMsg(m);
+      clearTimeout(msgTimer.current);
+      msgTimer.current = setTimeout(() => setMsg(null), 3500);
+    };
+    try {
+      const r = await fetch(`/api/events/${id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(key ? { "x-aparta-key": key } : {}) },
+        body: JSON.stringify(body),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) show({ tone: "error", text: j.message ?? "No se pudo completar." });
+      else if (okText) show({ tone: "ok", text: okText });
+      return r.ok;
+    } catch {
+      show({ tone: "error", text: "No se pudo conectar. Intenta de nuevo." });
+      return false;
+    }
   };
   const manualError = personName(manual);
   const abierto = event.status === "abierto";
   const simulate = (holdId: number) =>
-    fetch(`/api/dev/simulate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ holdId }) });
+    fetch(`/api/dev/simulate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ holdId }) })
+      .then((r) => {
+        if (!r.ok) throw new Error();
+      })
+      .catch(() => setMsg({ tone: "error", text: "No se pudo simular el pago. Revisa que el servidor siga encendido." }));
 
   return (
     <main className="relative isolate min-h-dvh overflow-hidden">

@@ -33,7 +33,6 @@ export const config = {
   // Pey: expiration mínima 360 s para QR (o 0 = sin vencimiento) y para push.
   codiExpirationSeconds: Math.max(360, num(process.env.CODI_EXPIRATION_SECONDS, 360)),
   holdSeconds: num(process.env.HOLD_SECONDS, 420),
-  maxHoldsPerPhone: num(process.env.MAX_HOLDS_PER_PHONE, 1),
 };
 
 /** Problemas de configuración que conviene ver en el log al arrancar. */
@@ -46,5 +45,6 @@ export function configWarnings(c: typeof config = config, env: Record<string, st
   if (!c.peyApiKey) w.push("Falta PEY_API_KEY: los cobros CoDi van a fallar.");
   if (!c.peyWebhookSecret) w.push("Falta PEY_WEBHOOK_SECRET: se rechazarán todos los webhooks y ningún pago se confirmará.");
   if (/localhost|127\.0\.0\.1/.test(c.appUrl)) w.push("APP_URL apunta a localhost: los enlaces de pago y la vista previa no funcionarán fuera de tu computadora.");
+  else if (!c.appUrl.startsWith("https://")) w.push("APP_URL no es HTTPS: Pey rechaza los enlaces de pago sin HTTPS.");
   return w;
 }
