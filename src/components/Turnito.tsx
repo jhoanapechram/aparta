@@ -19,7 +19,7 @@ type Props = {
 // Cuerpo: boleto con muescas a los lados, a la altura de la perforación.
 const BODY = "M34 22 H86 Q95 22 95 31 V54 A7 7 0 0 0 95 68 V91 Q95 100 86 100 H34 Q25 100 25 91 V68 A7 7 0 0 0 25 54 V31 Q25 22 34 22 Z";
 
-export default function Turnito({ mood = "hola", size = 120, className, color = "currentColor", fill = "none", accent = "#f94500", title }: Props) {
+export default function Turnito({ mood = "hola", size = 120, className, color = "currentColor", fill = "none", accent = "#0fa37f", title }: Props) {
   const s = { stroke: color, strokeWidth: 3.2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
   const label = title ?? { hola: "Turnito saluda", espera: "Turnito espera su turno", tetoco: "Turnito brinca de gusto", pagado: "Turnito con su sello de pagado", dormido: "Turnito se quedó dormido" }[mood];
   const jump = mood === "tetoco" ? -6 : 0;

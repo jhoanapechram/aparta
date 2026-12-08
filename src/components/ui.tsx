@@ -46,7 +46,7 @@ export function TopNav({ eventId, current }: { eventId?: string; current?: "pant
 }
 
 /** Alerta pequeña para etiquetas de estado: círculo con "!". `live` la hace avisar con una onda. */
-export function Alerta({ color = "#f94500", ink = "#fffef7", live = false, size = 18 }: { color?: string; ink?: string; live?: boolean; size?: number }) {
+export function Alerta({ color = "#ff9f1c", ink = "#131a33", live = false, size = 18 }: { color?: string; ink?: string; live?: boolean; size?: number }) {
   return (
     <span className={`alerta ${live ? "alerta--live" : ""}`} style={{ color, width: size, height: size }} aria-hidden="true">
       <svg viewBox="0 0 20 20" width={size} height={size}>
@@ -62,11 +62,11 @@ export function Alerta({ color = "#f94500", ink = "#fffef7", live = false, size 
 export function EstadoInscripciones({ abierto, className, dark = false }: { abierto: boolean; className?: string; dark?: boolean }) {
   return abierto ? (
     <span className={`inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 font-bold ${dark ? "grad-indigo text-amarillo" : "grad-amarillo text-indigo"} ${className ?? ""}`} role="status">
-      <Alerta live color="#f94500" /> Inscripciones abiertas
+      <Alerta live color="#ff9f1c" /> Inscripciones abiertas
     </span>
   ) : (
     <span className={`inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 font-bold ${dark ? "grad-indigo text-lila" : "grad-lila text-indigo"} ${className ?? ""}`} role="status">
-      <Alerta color={dark ? "#bcacce" : "#23003f"} ink={dark ? "#23003f" : "#fffef7"} /> Inscripciones cerradas
+      <Alerta color={dark ? "#b7a3f5" : "#131a33"} ink={dark ? "#131a33" : "#ffffff"} /> Inscripciones cerradas
     </span>
   );
 }
@@ -98,7 +98,7 @@ export function Field({
         {counter && <span className={`text-sm font-normal tabular-nums ${dark ? "text-papel/60" : "text-tinta-soft"}`}>{counter}</span>}
       </label>
       {children({ id, "aria-invalid": bad, "aria-describedby": `${id}-msg` })}
-      <p id={`${id}-msg`} className={`min-h-[1.25rem] text-sm ${bad ? "font-semibold text-naranja" : dark ? "text-papel/65" : "text-tinta-soft"}`} aria-live="polite">
+      <p id={`${id}-msg`} className={`min-h-[1.25rem] text-sm ${bad ? "font-semibold text-error" : dark ? "text-papel/65" : "text-tinta-soft"}`} aria-live="polite">
         {bad ? `⚠ ${error}` : hint ?? ""}
       </p>
     </div>

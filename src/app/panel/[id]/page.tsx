@@ -17,11 +17,11 @@ const statusLabel: Record<string, string> = {
 const sourceLabel: Record<string, string> = { directo: "Directo", cascada: "Desde la fila", manual: "Pagó antes" };
 
 const statusStyle: Record<string, string> = {
-  pagado: "text-amarillo",
-  pendiente: "text-amarillo",
+  pagado: "text-[#5fe0bc] font-semibold",
+  pendiente: "text-naranja",
   expirado: "text-papel/55",
   cancelado: "text-papel/55",
-  huerfano: "text-naranja font-bold",
+  huerfano: "text-naranja font-bold underline",
   error: "text-naranja font-bold",
 };
 
@@ -104,7 +104,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
       )}
 
       {msg && (
-        <p role="status" className={`rise mt-5 rounded-2xl px-5 py-3 font-semibold ${msg.tone === "ok" ? "grad-amarillo text-indigo" : "grad-naranja text-papel"}`}>
+        <p role="status" className={`rise mt-5 rounded-2xl px-5 py-3 font-semibold ${msg.tone === "ok" ? "grad-nopal text-papel" : "grad-naranja text-tinta"}`}>
           {msg.text}
         </p>
       )}
@@ -117,9 +117,9 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
       </div>
 
       {snap.orphanPayments.length > 0 && (
-        <section className="rise mt-8 rounded-[24px] grad-naranja p-5 text-papel">
+        <section className="rise mt-8 rounded-[24px] grad-naranja p-5 text-tinta">
           <h2 className="cond text-3xl">Pagos por devolver ({snap.orphanPayments.length})</h2>
-          <p className="text-papel/85">Llegaron cuando ya no había lugar. Devuélvelos por SPEI con estos datos.</p>
+          <p className="text-tinta/80">Llegaron cuando ya no había lugar. Devuélvelos por SPEI con estos datos.</p>
           <ul className="mt-3 space-y-1 text-sm tabular-nums">
             {snap.orphanPayments.map((p) => (
               <li key={p.transaction_id}>
@@ -223,7 +223,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
 function Kpi({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className={`lift-card rounded-2xl p-4 ${accent ? "grad-amarillo text-indigo" : "grad-indigo-deep"}`}>
-      <div className={`cond text-4xl tabular-nums ${accent ? "" : "text-amarillo"}`}>{value}</div>
+      <div className={`cond text-4xl tabular-nums ${accent ? "" : "text-lila"}`}>{value}</div>
       <div className={`text-sm ${accent ? "text-indigo/80" : "text-papel/75"}`}>{label}</div>
     </div>
   );

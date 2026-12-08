@@ -185,7 +185,7 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
         </div>
         </div>
 
-        <div className="mt-5 grid gap-3 lg:mt-0 lg:rounded-[28px] lg:grad-papel lg:p-8 lg:shadow-[0_14px_40px_rgba(35,0,63,0.12)]">
+        <div className="mt-5 grid gap-3 lg:mt-0 lg:rounded-[28px] lg:grad-papel lg:p-8 lg:shadow-[0_14px_40px_rgba(19,26,51,0.12)]">
           <div className="hidden lg:block">
             <h2 className="cond text-4xl">¿Estás en la computadora?</h2>
             <p className="mt-1 text-tinta-soft">Escanea este QR con la app de tu banco, o acepta el cobro que te llegó al celular.</p>

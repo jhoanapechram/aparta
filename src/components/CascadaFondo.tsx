@@ -49,19 +49,19 @@ function Boleto({ kind, ink, accent }: { kind: Kind; ink: string; accent: string
 }
 
 export default function CascadaFondo({ tone = "oscuro", fixed = true }: { tone?: "oscuro" | "claro"; fixed?: boolean }) {
-  const ink = tone === "oscuro" ? "#bcacce" : "#23003f";
-  const accent = "#f94500";
+  const ink = tone === "oscuro" ? "#b7a3f5" : "#131a33";
+  const accent = "#0fa37f";
   const orbes =
     tone === "oscuro"
       ? [
-          { c: "rgba(249,69,0,0.45)", w: 520, top: "-12%", left: "62%", d: "0s" },
-          { c: "rgba(188,172,206,0.35)", w: 460, top: "35%", left: "-12%", d: "-8s" },
-          { c: "rgba(130,52,200,0.55)", w: 640, top: "70%", left: "40%", d: "-16s" },
+          { c: "rgba(183,163,245,0.40)", w: 540, top: "-14%", left: "60%", d: "0s" },
+          { c: "rgba(255,159,28,0.20)", w: 440, top: "38%", left: "-12%", d: "-8s" },
+          { c: "rgba(70,90,200,0.50)", w: 660, top: "70%", left: "40%", d: "-16s" },
         ]
       : [
-          { c: "rgba(188,172,206,0.75)", w: 480, top: "-14%", left: "58%", d: "0s" },
-          { c: "rgba(249,69,0,0.22)", w: 420, top: "68%", left: "-14%", d: "-9s" },
-          { c: "rgba(255,240,150,0.9)", w: 380, top: "30%", left: "35%", d: "-17s" },
+          { c: "rgba(183,163,245,0.6)", w: 480, top: "-14%", left: "58%", d: "0s" },
+          { c: "rgba(255,159,28,0.18)", w: 420, top: "68%", left: "-14%", d: "-9s" },
+          { c: "rgba(15,163,127,0.12)", w: 380, top: "30%", left: "35%", d: "-17s" },
         ];
   return (
     <div className={`cascada pointer-events-none ${fixed ? "fixed" : "absolute"} inset-0 -z-10 overflow-hidden`} aria-hidden="true">

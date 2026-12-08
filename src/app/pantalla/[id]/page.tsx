@@ -85,7 +85,7 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
           <h1 className="cond mt-4 text-6xl lg:text-8xl">{event.name}</h1>
           <p className="mt-3 text-2xl text-papel/80">{event.description}</p>
           <div className="mt-6 flex flex-wrap gap-3 text-lg" aria-label="Resumen">
-            <span className="rounded-full grad-naranja px-5 py-2 font-bold text-papel">{mxn(event.price)} por lugar</span>
+            <span className="rounded-full grad-naranja px-5 py-2 font-bold text-tinta">{mxn(event.price)} por lugar</span>
             <span className="rounded-full grad-papel px-5 py-2 font-bold text-indigo">
               <span className="cond text-2xl tabular-nums">{snap.free}</span> libres
             </span>
@@ -111,7 +111,7 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
             <p
               key={n.id}
               className={`animate-pop flex items-center gap-3 rounded-2xl py-2 pl-3 pr-6 text-2xl font-bold ${
-                n.tone === "ok" ? "grad-naranja text-papel" : n.tone === "free" ? "grad-lila text-tinta" : "grad-papel text-indigo"
+                n.tone === "ok" ? "grad-nopal text-papel" : n.tone === "free" ? "grad-lila text-tinta" : "grad-papel text-indigo"
               }`}
             >
               <Turnito mood={n.tone === "ok" ? "pagado" : n.tone === "free" ? "dormido" : "tetoco"} size={44} accent="#fffefa" />
@@ -122,7 +122,7 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
 
         <p className="mt-auto pt-6 text-2xl text-papel/85">
           La fila ya recuperó{" "}
-          <span key={snap.stats.recovered} className="cond animate-pop inline-block align-baseline text-5xl text-amarillo">
+          <span key={snap.stats.recovered} className="cond animate-pop inline-block align-baseline text-5xl text-naranja">
             {mxn(snap.stats.recovered)}
           </span>{" "}
           de lugares que se iban a quedar vacíos
@@ -155,7 +155,7 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
           <ol className="mt-7 grid grid-cols-3 gap-1 text-sm text-tinta">
             {["Escanea", "Aparta", "Paga en tu banco"].map((t, i) => (
               <li key={t} className="flex flex-col items-center gap-1">
-                <span className="cond grid h-7 w-7 place-items-center rounded-full grad-naranja text-base text-papel">{i + 1}</span>
+                <span className="cond grid h-7 w-7 place-items-center rounded-full grad-naranja text-base text-tinta">{i + 1}</span>
                 <span className="leading-tight">{t}</span>
               </li>
             ))}

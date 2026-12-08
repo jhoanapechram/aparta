@@ -13,7 +13,7 @@ type Ev = { id: string; name: string; description: string; price: number; capaci
 // Cada evento tiene su propio color para no confundirlos. Se asigna por orden de creación:
 // dos eventos seguidos nunca comparten color y un evento conserva el suyo al crear otros.
 const TEMAS = [
-  { card: "grad-naranja text-papel", sub: "text-papel/85", meta: "text-papel/75", primary: "btn--dark", outline: "text-papel", darkBadge: true },
+  { card: "grad-naranja text-tinta", sub: "text-tinta/85", meta: "text-tinta/70", primary: "btn--dark", outline: "text-tinta", darkBadge: true },
   { card: "grad-lila text-indigo", sub: "text-indigo/80", meta: "text-indigo/65", primary: "btn--primary", outline: "text-indigo", darkBadge: true },
   { card: "grad-amarillo text-indigo", sub: "text-indigo/80", meta: "text-indigo/65", primary: "btn--primary", outline: "text-indigo", darkBadge: true },
   { card: "grad-papel text-indigo", sub: "text-indigo/80", meta: "text-indigo/65", primary: "btn--primary", outline: "text-indigo", darkBadge: true },
@@ -112,7 +112,7 @@ export default function Inicio() {
         <header className="flex items-center gap-4">
           <SelloMarca size={72} className="text-papel" />
           <div>
-            <p className="cond text-4xl text-amarillo">Aparta</p>
+            <p className="cond text-4xl text-lila">Aparta</p>
             <p className="text-papel/80">Pagas y es tuyo. Si no, pasa al siguiente.</p>
           </div>
         </header>
@@ -255,7 +255,7 @@ export default function Inicio() {
 
             <div className="mt-6 border-t-2 border-dashed border-lila pt-7">
               {serverError && (
-                <p role="alert" className="mb-4 rounded-2xl bg-naranja/10 px-4 py-3 font-semibold text-naranja">
+                <p role="alert" className="mb-4 rounded-2xl bg-naranja/15 px-4 py-3 font-semibold text-error">
                   ⚠ {serverError}
                 </p>
               )}

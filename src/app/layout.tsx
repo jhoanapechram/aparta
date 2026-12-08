@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "Pagas y es tuyo. Si no, pasa al siguiente.",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#23003f" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#131a33" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

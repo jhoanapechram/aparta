@@ -72,7 +72,7 @@ function Live({ w, reload }: { w: WaitView; reload: () => void }) {
         <Encabezado />
         <div className="flex flex-1 flex-col lg:mt-10 lg:grid lg:flex-none lg:grid-cols-2 lg:items-center lg:gap-14">
         <section className="mt-6 text-center lg:mt-0 lg:rounded-[28px] lg:grad-papel lg:p-10">
-          <Turnito mood="espera" size={120} className="mx-auto text-indigo lg:h-[176px] lg:w-[160px]" fill="#bcacce" />
+          <Turnito mood="espera" size={120} className="mx-auto text-indigo lg:h-[176px] lg:w-[160px]" fill="#b7a3f5" />
           <p className="mt-3 text-lg text-tinta-soft">{w.eventName}</p>
           <p className="mt-1 text-xl">{first}, vas en el</p>
           <p key={pos} className="cond animate-pop text-[8.5rem] leading-none tabular-nums text-indigo" aria-live="polite">
@@ -89,14 +89,14 @@ function Live({ w, reload }: { w: WaitView; reload: () => void }) {
             <span key={i} className="h-12 w-9 rounded-md border-2 border-indigo/40 grad-papel lg:h-20 lg:w-14" />
           ))}
           {ahead > shown && <span className="pb-3 text-tinta-soft">+{ahead - shown}</span>}
-          <span className="grid h-16 w-12 place-items-center rounded-lg border-2 border-indigo grad-naranja text-sm font-bold text-papel lg:h-24 lg:w-[72px] lg:text-lg">Tú</span>
+          <span className="grid h-16 w-12 place-items-center rounded-lg border-2 border-indigo grad-naranja text-sm font-bold text-tinta lg:h-24 lg:w-[72px] lg:text-lg">Tú</span>
         </div>
 
         <p className="mt-7 rounded-2xl grad-papel px-5 py-4 text-center lg:text-left lg:text-lg">
           Deja esta pantalla abierta. Si alguien no paga a tiempo, su lugar pasa a ti: te llega el cobro a tu banco y esta pantalla cambia sola.
         </p>
         <p className="mt-3 flex items-center justify-center gap-2 text-tinta-soft lg:justify-start">
-          <Alerta live={connected} color={connected ? "#23003f" : "#f94500"} />
+          <Alerta live={connected} color={connected ? "#0fa37f" : "#ff9f1c"} ink={connected ? "#ffffff" : "#131a33"} />
           {connected ? "Conectado en vivo" : "Reconectando…"}
         </p>
 
