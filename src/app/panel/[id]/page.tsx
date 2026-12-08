@@ -79,8 +79,10 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <main className="min-h-dvh fondo-claro text-tinta">
-      <header className="border-b border-indigo/10 px-5 py-3 lg:px-10">
-        <TopNav eventId={id} current="panel" tono="claro" />
+      <header className="border-b border-indigo/10 py-3">
+        <div className="mx-auto max-w-6xl px-5 lg:px-10">
+          <TopNav eventId={id} current="panel" tono="claro" />
+        </div>
       </header>
       <div className="mx-auto max-w-6xl px-5 pb-24 pt-10 lg:px-10 lg:pt-12">
         {/* Estado y acciones: lo primero que se lee. */}
@@ -255,11 +257,11 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
               <table className="w-full whitespace-nowrap text-left text-[15px]">
                 <thead className="text-[13px] text-tinta-soft">
                   <tr className="border-b border-tinta/10">
-                    <th className="py-3 pl-5 pr-3 font-semibold">#</th>
-                    <th className="px-3 py-3 font-semibold">Persona</th>
-                    <th className="px-3 py-3 font-semibold">Origen</th>
+                    <th className="py-3 pl-5 pr-3 font-semibold max-sm:hidden">#</th>
+                    <th className="px-3 py-3 font-semibold max-sm:pl-4">Persona</th>
+                    <th className="px-3 py-3 font-semibold max-sm:hidden">Origen</th>
                     <th className="px-3 py-3 font-semibold">Estado</th>
-                    <th className="px-3 py-3 font-semibold">Tiempo</th>
+                    <th className="px-3 py-3 font-semibold max-sm:hidden">Tiempo</th>
                     {snap.mock && <th className="py-3 pl-3 pr-5 font-semibold">Prueba</th>}
                   </tr>
                 </thead>
@@ -273,21 +275,25 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
                   )}
                   {[...snap.holds].reverse().map((h) => (
                     <tr key={h.id} className="align-top transition-colors hover:bg-amarillo/50">
-                      <td className="py-3.5 pl-5 pr-3 tabular-nums text-tinta-soft">{h.id}</td>
-                      <td className="px-3 py-3.5">
+                      <td className="py-3.5 pl-5 pr-3 tabular-nums text-tinta-soft max-sm:hidden">{h.id}</td>
+                      <td className="px-3 py-3.5 max-sm:whitespace-normal max-sm:pl-4">
                         <span className="font-semibold">{h.name}</span>
                         {h.phoneTail && <span className="ml-2 text-tinta-soft tabular-nums">{h.phoneTail}</span>}
                       </td>
-                      <td className="px-3 py-3.5 text-tinta-soft">{sourceLabel[h.source]}</td>
+                      <td className="px-3 py-3.5 text-tinta-soft max-sm:hidden">{sourceLabel[h.source]}</td>
                       <td className="px-3 py-3">
                         <EstadoBadge status={h.status} claro extra={h.late ? "tardío" : undefined} />
+                        {/* En celular el tiempo va bajo el estado (la columna Tiempo se oculta). */}
+                        {h.status === "pendiente" && (
+                          <span className="mt-1 block font-semibold tabular-nums text-indigo sm:hidden">{clock(h.expiresAt - now)}</span>
+                        )}
                         {h.pushError && h.status === "pendiente" && (
                           <p className="mt-1.5 flex items-center gap-1.5 text-[13px] font-semibold text-error">
                             <IcAviso size={14} /> El cobro no llegó a su celular. Puede pagar con QR o enlace.
                           </p>
                         )}
                       </td>
-                      <td className="px-3 py-3.5 tabular-nums">
+                      <td className="px-3 py-3.5 tabular-nums max-sm:hidden">
                         {h.paidAt ? (
                           new Date(h.paidAt).toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" })
                         ) : h.status === "pendiente" ? (
@@ -298,7 +304,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
                         {h.confirmMs != null && <span className="ml-2 text-tinta-soft">en {Math.max(1, Math.round(h.confirmMs / 1000))} s</span>}
                       </td>
                       {snap.mock && (
-                        <td className="py-2.5 pl-3 pr-5">
+                        <td className="py-2.5 pl-3 pr-5 max-sm:pr-4">
                           {h.source !== "manual" && (h.status === "pendiente" || h.status === "expirado") && (
                             <button onClick={() => simulate(h.id)} className="btn btn--outline px-3 py-1 text-[13px] text-indigo">
                               Simular pago
@@ -348,7 +354,7 @@ export default function Panel({ params }: { params: Promise<{ id: string }> }) {
                 }
               }}
             >
-              <h2 className="text-[20px] font-semibold text-indigo">Agregar a alguien que ya pagó</h2>
+              <h2 className="text-balance text-[20px] font-semibold text-indigo">Agregar a alguien que ya pagó</h2>
               <p className="mb-4 mt-1 text-[15px] text-tinta-soft">En efectivo o por transferencia. Ocupa un lugar, pero no cuenta como ingreso CoDi.</p>
               <Field label="Nombre" error={manualError} showError={manualTouched && manual.length > 0}>
                 {(p) => <input {...p} className="field" placeholder="Ej. Lucía Hernández" value={manual} onChange={(e) => setManual(e.target.value)} onBlur={() => setManualTouched(true)} />}
@@ -389,8 +395,10 @@ function Candado({ id, name, hadKey, onKey }: { id: string; name: string; hadKey
   const parsed = parseOrgInput(raw);
   return (
     <main className="min-h-dvh fondo-claro text-tinta">
-      <header className="border-b border-indigo/10 px-5 py-3 lg:px-10">
-        <TopNav eventId={id} current="panel" tono="claro" />
+      <header className="border-b border-indigo/10 py-3">
+        <div className="mx-auto max-w-6xl px-5 lg:px-10">
+          <TopNav eventId={id} current="panel" tono="claro" />
+        </div>
       </header>
       <div className="mx-auto w-full max-w-lg px-5 py-16 lg:py-24">
         <form

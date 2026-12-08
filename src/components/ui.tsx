@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import { SelloMarca } from "./Marca";
+import Turnito from "./Turnito";
 import { IcAtras, IcAviso, IcCheck, IcExterno, IcReloj } from "./Iconos";
 
 /** Asterisco de ocho brazos: el motivo gráfico de la marca. */
@@ -23,23 +24,32 @@ export function TopNav({ eventId, current, tono = "oscuro" }: { eventId?: string
   const claro = tono === "claro";
   const on = claro ? "bg-indigo/10 text-indigo" : "bg-papel/15 text-papel";
   const off = claro ? "text-tinta-soft hover:bg-indigo/[0.06] hover:text-indigo" : "text-papel/75 hover:bg-papel/10 hover:text-papel";
+  // En celular "Inicio" se oculta: el logo ya lleva al inicio. La barra no se parte: se desliza.
   const item = (href: string, label: string, key: string) => (
-    <Link href={href} aria-current={current === key ? "page" : undefined} className={`btn gap-1.5 px-4 py-2 text-sm ${current === key ? on : off}`}>
+    <Link
+      href={href}
+      aria-current={current === key ? "page" : undefined}
+      className={`btn min-h-11 shrink-0 gap-1.5 px-4 py-2 text-sm ${key === "inicio" ? "max-sm:hidden" : ""} ${current === key ? on : off}`}
+    >
       {key === "inicio" && <IcAtras size={16} />}
       {label}
     </Link>
   );
   return (
-    <nav className="flex flex-wrap items-center gap-x-1 gap-y-2" aria-label="Navegación del organizador">
-      <Link href="/" className={`btn mr-3 gap-2 py-1 pr-3 ${claro ? "text-indigo hover:bg-indigo/[0.06]" : "text-papel hover:bg-papel/10"}`} aria-label="Ir al inicio">
+    <nav className="-mx-1 flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto px-1 [scrollbar-width:none]" aria-label="Navegación del organizador">
+      <Link
+        href="/"
+        className={`btn min-h-11 shrink-0 gap-2 py-1 pr-3 sm:mr-3 ${claro ? "text-indigo hover:bg-indigo/[0.06]" : "text-papel hover:bg-papel/10"}`}
+        aria-label="Ir al inicio"
+      >
         <SelloMarca size={34} />
-        <span className="cond text-2xl">Aparta</span>
+        <span className="cond text-2xl max-sm:hidden">Aparta</span>
       </Link>
       {item("/", "Inicio", "inicio")}
       {eventId && item(`/pantalla/${eventId}`, "Pantalla", "pantalla")}
       {eventId && item(`/panel/${eventId}`, "Panel", "panel")}
       {eventId && (
-        <a href={`/e/${eventId}`} target="_blank" rel="noreferrer" className={`btn gap-1.5 px-4 py-2 text-sm ${off}`}>
+        <a href={`/e/${eventId}`} target="_blank" rel="noreferrer" className={`btn min-h-11 shrink-0 gap-1.5 px-4 py-2 text-sm ${off}`}>
           Inscripción <IcExterno size={15} title="se abre en otra pestaña" />
         </a>
       )}
@@ -60,25 +70,24 @@ export function Alerta({ color = "#fd492a", ink = "#1c1c1a", live = false, size 
   );
 }
 
-/** Insignia de estado de inscripciones. `tono="claro"`: versión sobria para superficies hueso (Panel). */
-export function EstadoInscripciones({ abierto, className, dark = false, tono }: { abierto: boolean; className?: string; dark?: boolean; tono?: "claro" }) {
-  if (tono === "claro")
-    return (
-      <span
-        className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold ${abierto ? "bg-lila-soft text-indigo" : "border-[1.5px] border-dashed border-indigo/40 text-indigo"} ${className ?? ""}`}
-        role="status"
-      >
-        <span className={`h-2 w-2 rounded-full ${abierto ? "bg-indigo" : "bg-indigo/35"}`} aria-hidden="true" />
-        {abierto ? "Inscripciones abiertas" : "Inscripciones cerradas"}
-      </span>
-    );
-  return abierto ? (
-    <span className={`inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 font-bold ${dark ? "grad-indigo text-amarillo" : "grad-amarillo text-indigo"} ${className ?? ""}`} role="status">
-      <Alerta live color="#fd492a" /> Inscripciones abiertas
-    </span>
-  ) : (
-    <span className={`inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 font-bold ${dark ? "grad-indigo text-lila" : "grad-lila text-indigo"} ${className ?? ""}`} role="status">
-      <Alerta color={dark ? "#b1bee2" : "#1c1c1a"} ink={dark ? "#1c1c1a" : "#ffffff"} /> Inscripciones cerradas
+/**
+ * Insignia de estado de inscripciones. Informa, no alarma: sin rojo (el rojo es solo para actuar).
+ * Sobre azul (`dark`), versión clara sobre transparente; en lo demás, periwinkle con texto azul.
+ */
+export function EstadoInscripciones({ abierto, className, dark = false }: { abierto: boolean; className?: string; dark?: boolean; tono?: "claro" }) {
+  const base = "inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold";
+  const estilo = dark
+    ? abierto
+      ? "bg-papel/15 text-papel"
+      : "border-[1.5px] border-dashed border-papel/40 text-papel/85"
+    : abierto
+      ? "bg-lila-soft text-indigo"
+      : "border-[1.5px] border-dashed border-indigo/40 text-indigo";
+  const punto = dark ? (abierto ? "bg-papel" : "bg-papel/40") : abierto ? "bg-indigo" : "bg-indigo/35";
+  return (
+    <span className={`${base} ${estilo} ${className ?? ""}`} role="status">
+      <span className={`h-2 w-2 rounded-full ${punto}`} aria-hidden="true" />
+      {abierto ? "Inscripciones abiertas" : "Inscripciones cerradas"}
     </span>
   );
 }
@@ -205,10 +214,14 @@ export function EstadoBadge({ status, claro = false, extra }: { status: EstadoAp
 export function NoEncontrado({ titulo, detalle, claro = false }: { titulo: string; detalle: string; claro?: boolean }) {
   return (
     <main className={`grid min-h-dvh place-items-center px-6 text-center ${claro ? "fondo-claro text-tinta" : "text-papel"}`}>
-      <div className="max-w-sm">
-        <p className="cond text-4xl">{titulo}</p>
-        <p className={`mt-2 ${claro ? "text-tinta-soft" : "text-papel/70"}`}>{detalle}</p>
-        <Link href="/" className={`btn mt-6 px-6 py-3 ${claro ? "btn--dark" : "btn--quiet"}`}>
+      <div className="flex max-w-sm flex-col items-center">
+        {/* Un boleto vacío, punteado: aquí no hay lugar que mostrar. */}
+        <div className={`grid h-40 w-32 place-items-center rounded-[24px] border-2 border-dashed ${claro ? "border-indigo/35 text-indigo" : "border-papel/35 text-papel"}`}>
+          <Turnito mood="dormido" size={84} />
+        </div>
+        <h1 className={`cond mt-8 text-balance text-4xl ${claro ? "text-indigo" : ""}`}>{titulo}</h1>
+        <p className={`mt-3 text-balance ${claro ? "text-tinta-soft" : "text-papel/70"}`}>{detalle}</p>
+        <Link href="/" className={`btn mt-8 px-6 py-3 ${claro ? "btn--dark" : "btn--quiet"}`}>
           Ir al inicio
         </Link>
       </div>

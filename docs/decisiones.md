@@ -62,3 +62,11 @@ a celulares ajenos. El límite por IP deja inscribirse a un grupo en la misma re
 Hallazgos de la revisión de código: el navegador dejaba de reconectar el tiempo real tras un 502, y un error pasajero
 dejaba el boleto en "Cargando" para siempre. Ahora se reconecta con espera creciente, las recargas fallidas conservan
 el último estado, las acciones muestran el error y los enlaces rotos dicen "no existe" con salida al inicio.
+
+## 14. Rediseño visual "El boleto es la página" (8 dic)
+Referencia Apple con la marca intacta. Se eligió entre 3 direcciones la C: el boleto (cuenta regresiva, perforación, sello)
+es el objeto de cada pantalla. Sistema en `docs/diseño/MASTER.md`, textos en `docs/diseño/copy.md`.
+Panel pasa a superficie clara (se opera de día); la Pantalla sigue en azul (proyector). Lo construyeron 3 subagentes por
+pantalla con archivos separados; un auditor con el método impeccable revisó 45 capturas y se corrigieron sus hallazgos:
+botón rojo a un tono más oscuro (texto a 4.6:1), "Inscripciones abiertas" sin rojo, bordes de campos a 3:1, objetivos
+táctiles de 44 px, barra de navegación y tabla del Panel en celular. La lógica no cambió (25 pruebas y prueba de flujo).

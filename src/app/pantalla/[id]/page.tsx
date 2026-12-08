@@ -101,13 +101,13 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
             <p className="mt-[clamp(0.5rem,1.4vh,1rem)] text-[clamp(1.25rem,2.8vh,2rem)] text-papel/75">
               {event.description}
               <span className="mx-3 text-papel/35" aria-hidden="true">/</span>
-              <span className="font-semibold text-papel">{mxn(event.price)} por lugar</span>
+              <span className="whitespace-nowrap font-semibold text-papel">{mxn(event.price)} por lugar</span>
             </p>
             <div className="mt-[clamp(1rem,3vh,2rem)] flex flex-wrap items-center gap-x-[clamp(1.25rem,2.4vw,2.5rem)] gap-y-3 text-[clamp(1.125rem,2.5vh,1.75rem)]" aria-label="Resumen">
               <Cuenta forma="pagado" n={confirmed} texto={`de ${event.capacity} pagados`} />
               <Cuenta forma="pagando" n={pending} texto="pagando" />
               <Cuenta forma="libre" n={snap.free} texto={snap.free === 1 ? "libre" : "libres"} />
-              <EstadoInscripciones abierto={abierto} className="text-[clamp(0.95rem,2vh,1.25rem)]" />
+              <EstadoInscripciones abierto={abierto} dark className="text-[clamp(0.95rem,2vh,1.25rem)]" />
             </div>
           </header>
 
@@ -182,7 +182,7 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
               <ol className="mt-[clamp(1.75rem,4.5vh,2.75rem)] grid grid-cols-3 gap-2 text-[clamp(0.95rem,2vh,1.25rem)] font-semibold text-tinta">
                 {["Escanea", "Aparta", "Paga en tu banco"].map((t, i) => (
                   <li key={t} className="flex flex-col items-center gap-1.5">
-                    <span className="cond grid h-[clamp(1.75rem,3.6vh,2.25rem)] w-[clamp(1.75rem,3.6vh,2.25rem)] place-items-center rounded-full bg-naranja text-[clamp(1rem,2.2vh,1.375rem)] text-tinta">{i + 1}</span>
+                    <span className="cond grid h-[clamp(1.75rem,3.6vh,2.25rem)] w-[clamp(1.75rem,3.6vh,2.25rem)] place-items-center rounded-full bg-indigo text-[clamp(1rem,2.2vh,1.375rem)] text-papel">{i + 1}</span>
                     <span className="leading-tight">{t}</span>
                   </li>
                 ))}
@@ -241,8 +241,11 @@ function Seat({ n, seat, now, compacto }: { n: number; seat: EventSnapshot["seat
           </p>
         </div>
         {seat.source !== "manual" && (
-          <span className={`sello sello--in mr-[clamp(1rem,2vw,2rem)] shrink-0 ${compacto ? "text-[clamp(1.25rem,2.6vh,1.75rem)]" : "text-[clamp(1.5rem,3.4vh,2.5rem)]"}`} role="img" aria-label="Pagado">
-            PAGADO
+          // Envoltorio: .sello no está en una capa y le ganaría a max-sm:hidden. En celular, "Confirmado" ya lo dice.
+          <span className="shrink-0 max-sm:hidden">
+            <span className={`sello sello--in mr-[clamp(1rem,2vw,2rem)] ${compacto ? "text-[clamp(1.25rem,2.6vh,1.75rem)]" : "text-[clamp(1.5rem,3.4vh,2.5rem)]"}`} role="img" aria-label="Pagado">
+              PAGADO
+            </span>
           </span>
         )}
       </div>

@@ -122,13 +122,13 @@ export default function Inicio() {
   ];
   const WRAP = "mx-auto w-full max-w-[1280px] px-6 md:px-10 lg:px-16";
   const H2 = "cond text-[28px] leading-[1] tracking-[-0.025em] text-indigo md:text-[36px]";
-  const ANCLA = "rounded-full px-1 py-2 text-[15px] font-medium text-indigo underline-offset-[6px] decoration-2 decoration-indigo/30 hover:underline";
+  const ANCLA = "rounded-full px-1 py-2 text-[15px] font-medium text-indigo underline-offset-[6px] decoration-2 decoration-indigo/30 hover:underline inline-flex min-h-11 items-center gap-1";
 
   return (
     <main className="min-h-dvh overflow-x-clip bg-amarillo text-tinta">
       {/* Encabezado */}
       <header className={`${WRAP} flex h-[72px] items-center justify-between gap-6 md:h-20`}>
-        <a href="#" className="flex items-center gap-2 rounded-full text-indigo" aria-label="Aparta, ir arriba">
+        <a href="#" className="flex min-h-11 items-center gap-2 rounded-full text-indigo" aria-label="Aparta, ir arriba">
           <Turnito mood="hola" size={30} title="Turnito" />
           <span className="cond text-[26px]">Aparta</span>
         </a>
@@ -136,7 +136,7 @@ export default function Inicio() {
           <a href="#como-funciona" className={ANCLA}>Cómo funciona</a>
           <a href="#estudio" className={ANCLA}>Para el estudio</a>
           <a href="#eventos" className={ANCLA}>
-            Tus eventos{events.length ? <span className="tabular-nums"> ({events.length})</span> : null}
+            Tus eventos{events.length ? <span className="tabular-nums">({events.length})</span> : null}
           </a>
         </nav>
         <a href="#crear" className="btn btn--dark h-11 px-5 text-[15px]">
@@ -151,7 +151,7 @@ export default function Inicio() {
             <div className="flex flex-wrap items-center gap-6 p-6 lg:p-10">
               <Turnito mood="tetoco" size={88} className="shrink-0" />
               <div className="min-w-0 flex-1">
-                <EstadoInscripciones abierto dark />
+                <EstadoInscripciones abierto />
                 <h2 className="cond mt-3 text-[36px] leading-[1] tracking-[-0.025em] lg:text-[48px]">¡Abriste las inscripciones de {created.name}!</h2>
                 <p className="mt-2 text-[17px] text-tinta-soft">
                   {created.capacity} lugares a {mxn(created.price)}. Comparte el enlace o proyecta la pantalla con el QR.
@@ -216,7 +216,7 @@ export default function Inicio() {
             </a>
           </div>
         </div>
-        <div className="mx-auto w-full max-w-[560px] lg:mx-0 lg:justify-self-end">
+        <div className="w-full max-w-[560px] lg:justify-self-end">
           <BoletoHero />
         </div>
       </section>
@@ -424,7 +424,7 @@ export default function Inicio() {
                           <span className="tabular-nums">{mxn(ev.price)}</span> por lugar, {ev.capacity} {ev.capacity === 1 ? "lugar" : "lugares"}. Creado {hora(ev.created_at).replace(/\.$/, "")}.
                         </p>
                       </div>
-                      <EstadoInscripciones abierto={abierto} dark={abierto} className="text-sm" />
+                      <EstadoInscripciones abierto={abierto} className="text-sm" />
                     </div>
                     <div className="mt-5 flex flex-wrap gap-2">
                       <a href={`/pantalla/${ev.id}`} target="_blank" rel="noreferrer" className="btn btn--dark h-11 px-4 text-[15px]">

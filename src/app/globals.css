@@ -223,16 +223,20 @@ body {
 .btn:active:not(:disabled) {
   transform: translateY(1px);
 }
+.btn {
+  min-height: 2.75rem; /* 44 px táctiles */
+}
 .btn:disabled {
   cursor: not-allowed;
 }
+/* Fondo un tono más oscuro que el rojo de marca para que el texto hueso llegue a 4.6:1. */
 .btn--primary {
-  background: var(--color-naranja);
+  background: var(--color-naranja-deep);
   color: var(--color-papel);
   box-shadow: 0 8px 22px rgba(253, 73, 42, 0.26);
 }
 .btn--primary:hover:not(:disabled) {
-  background: #f23d1f;
+  background: var(--color-nopal-deep);
   box-shadow: 0 12px 28px rgba(253, 73, 42, 0.32);
 }
 .btn--primary:active:not(:disabled) {
@@ -290,7 +294,7 @@ body {
 .field {
   width: 100%;
   border-radius: 16px;
-  border: 2px solid var(--color-lila);
+  border: 2px solid #7f8fc0; /* 3:1 sobre papel (WCAG 1.4.11) */
   background: var(--color-papel);
   color: var(--color-tinta);
   padding: 0.85rem 1rem;
@@ -298,7 +302,7 @@ body {
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 .field::placeholder {
-  color: rgba(85, 85, 79, 0.6);
+  color: #6f6f68;
 }
 .field:focus {
   outline: none;

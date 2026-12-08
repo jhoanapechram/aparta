@@ -7,7 +7,7 @@ type Seat = EventSnapshot["seats"][number];
 /** El cupo del evento como una fila de boletos pequeños: sólido = pagado, lila = pagando, punteado = libre. */
 export default function CupoBoletos({ seats, now }: { seats: Seat[]; now: number }) {
   return (
-    <ol className="grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))]" aria-label="Lugares del evento">
+    <ol className="grid grid-cols-2 gap-2.5 max-[479px]:grid-cols-1 sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))]" aria-label="Lugares del evento">
       {seats.map((s, i) => (
         <li key={"holdId" in s ? `h${s.holdId}` : `f${i}`} className="min-w-0">
           <MiniBoleto n={i + 1} seat={s} now={now} />

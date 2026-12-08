@@ -16,6 +16,11 @@ export default function BoletoHero() {
   const [vuelta, setVuelta] = useState(0);
 
   useEffect(() => {
+    // Movimiento reducido: el ejemplo se queda quieto, ya sellado (nada se mueve solo ni en bucle).
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setSellado(true);
+      return;
+    }
     let espera: ReturnType<typeof setTimeout> | undefined;
     let n = 0;
     const tick = setInterval(() => {
@@ -63,7 +68,7 @@ export default function BoletoHero() {
           </div>
           <div aria-hidden="true" className="bh-perf" />
           <div aria-hidden="true" className="bh-talon">
-            <p className="cond max-w-[26ch] text-[26px] leading-[1.02] text-indigo lg:text-[32px]">
+            <p className="cond max-w-[26ch] text-[26px] sm:max-w-none leading-[1.02] text-indigo lg:text-[32px]">
               {sellado ? "Pagado. Tu lugar está confirmado." : "Acepta el cobro en la app de tu banco."}
             </p>
           </div>
@@ -126,13 +131,13 @@ const CSS = `
   100% { transform: rotate(-11deg) scale(1); opacity: 1; }
 }
 @media (min-width: 640px) {
-  .bh-boleto { --corte: 300px; height: 440px; }
+  .bh-boleto { --corte: 300px; height: 412px; }
   .bh-cuerpo { padding: 40px 44px 0; }
   .bh-talon { padding: 28px 44px 0; }
   .bh-sello { font-size: 64px; right: 40px; }
 }
 @media (min-width: 1024px) {
-  .bh-boleto { --corte: 352px; height: 528px; }
+  .bh-boleto { --corte: 352px; height: 472px; }
   .bh-cuenta { font-size: clamp(120px, 11.5vw, 170px); }
 }
 @media (prefers-reduced-motion: reduce) {
