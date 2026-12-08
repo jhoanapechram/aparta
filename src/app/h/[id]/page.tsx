@@ -6,6 +6,7 @@ import type { HoldView } from "@/lib/aparta";
 import { clock, mxn } from "@/lib/format";
 import Turnito from "@/components/Turnito";
 import { Encabezado } from "@/components/Marca";
+import { IcAviso, IcCheck } from "@/components/Iconos";
 
 // Tu boleto: cobro CoDi, cuenta regresiva y el sello de pagado.
 export default function Boleto({ params }: { params: Promise<{ id: string }> }) {
@@ -61,7 +62,7 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
   if (hold.status === "pagado") {
     return (
       <main className="relative isolate min-h-dvh overflow-hidden fondo-claro text-tinta">
-      <CascadaFondo tone="claro" />
+      <CascadaFondo tone="claro" quieto />
         <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-5 lg:max-w-5xl lg:px-10 lg:pt-10">
           <Encabezado />
           <div className="lg:mt-12 lg:grid lg:grid-cols-2 lg:items-center lg:gap-14">
@@ -114,7 +115,11 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
                       Me lo quedo
                     </button>
                   </div>
-                  {actError && <p className="mt-2 text-sm font-semibold text-error">⚠ {actError}</p>}
+                  {actError && (
+                    <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-error">
+                      <IcAviso size={15} /> {actError}
+                    </p>
+                  )}
                 </div>
               ) : (
                 <button onClick={() => setConfirmRelease(true)} className="btn btn--ghost px-4 py-2 text-tinta-soft underline-offset-4 hover:underline">
@@ -153,7 +158,7 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
     const m = msg[hold.status];
     return (
       <main className="relative isolate min-h-dvh overflow-hidden fondo-claro text-tinta">
-      <CascadaFondo tone="claro" />
+      <CascadaFondo tone="claro" quieto />
         <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-5 lg:max-w-xl lg:pt-10">
           <Encabezado />
           <div className="mt-10 text-center">
@@ -178,7 +183,7 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
 
   return (
     <main className="relative isolate min-h-dvh overflow-hidden fondo-claro text-tinta">
-      <CascadaFondo tone="claro" />
+      <CascadaFondo tone="claro" quieto />
       <div className="mx-auto flex max-w-md flex-col px-5 pb-8 pt-5 lg:max-w-6xl lg:px-10 lg:pt-10">
         <Encabezado />
         <div className="lg:mt-8 lg:grid lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-14">
@@ -268,8 +273,8 @@ function Live({ hold, reload }: { hold: HoldView; reload: () => void }) {
           )}
 
           {hold.mock && (
-            <button onClick={simulate} className="btn border-2 border-dashed border-tinta/30 px-4 py-3 font-medium text-tinta-soft lg:order-last">
-              Modo simulado: fingir que pagué
+            <button onClick={simulate} className="btn btn--ghost px-4 py-2 text-sm font-medium text-tinta-soft lg:order-last" title="Solo aparece en modo simulado, sin Pey real">
+              Prueba sin dinero: simular pago
             </button>
           )}
         </div>
@@ -307,7 +312,7 @@ function Reembolso({ estado }: { estado: "espera" | "por_devolver" | "devuelto" 
         <li key={t} className="flex flex-1 flex-col items-center gap-1.5 text-center" aria-current={i === paso ? "step" : undefined}>
           {/* paso = cuántos pasos ya se cumplieron */}
           <span className={`grid h-8 w-8 place-items-center rounded-full font-bold ${i + 1 <= paso ? "bg-indigo text-papel" : i === paso ? "border-2 border-dashed border-indigo text-indigo" : "border-2 border-tinta/20 text-tinta/40"}`}>
-            {i + 1 <= paso ? "✓" : i + 1}
+            {i + 1 <= paso ? <IcCheck size={16} /> : i + 1}
           </span>
           <span className={i + 1 <= paso ? "font-semibold text-indigo" : "text-tinta/50"}>{t}</span>
         </li>

@@ -49,7 +49,7 @@ function Live({ w, reload }: { w: WaitView; reload: () => void }) {
   if (w.status === "retirado")
     return (
       <main className="relative isolate min-h-dvh overflow-hidden fondo-claro text-tinta">
-      <CascadaFondo tone="claro" />
+      <CascadaFondo tone="claro" quieto />
         <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 text-center">
           <Turnito mood="dormido" size={110} className="text-indigo" />
           <p className="mt-4 text-xl">Saliste de la fila de {w.eventName}.</p>
@@ -67,7 +67,7 @@ function Live({ w, reload }: { w: WaitView; reload: () => void }) {
 
   return (
     <main className="relative isolate min-h-dvh overflow-hidden fondo-claro text-tinta">
-      <CascadaFondo tone="claro" />
+      <CascadaFondo tone="claro" quieto />
       <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-5 lg:max-w-5xl lg:px-10 lg:pt-10">
         <Encabezado />
         <div className="flex flex-1 flex-col lg:mt-10 lg:grid lg:flex-none lg:grid-cols-2 lg:items-center lg:gap-14">

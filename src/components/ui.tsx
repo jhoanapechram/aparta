@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import { SelloMarca } from "./Marca";
+import { IcAtras, IcAviso, IcCheck, IcExterno, IcReloj } from "./Iconos";
 
 /** Asterisco de ocho brazos: el motivo gráfico de la marca. */
 export function Asterisco({ size = 120, color = "currentColor", className, spin = false }: { size?: number; color?: string; className?: string; spin?: boolean }) {
@@ -22,8 +23,9 @@ export function TopNav({ eventId, current }: { eventId?: string; current?: "pant
     <Link
       href={href}
       aria-current={current === key ? "page" : undefined}
-      className={`btn px-4 py-2 text-sm ${current === key ? "grad-papel text-indigo" : "text-papel/85 hover:bg-papel/10"}`}
+      className={`btn gap-1.5 px-4 py-2 text-sm ${current === key ? "bg-papel/15 text-papel" : "text-papel/75 hover:bg-papel/10 hover:text-papel"}`}
     >
+      {key === "inicio" && <IcAtras size={16} />}
       {label}
     </Link>
   );
@@ -33,12 +35,12 @@ export function TopNav({ eventId, current }: { eventId?: string; current?: "pant
         <SelloMarca size={36} />
         <span className="cond text-2xl">Aparta</span>
       </Link>
-      {item("/", "← Inicio", "inicio")}
+      {item("/", "Inicio", "inicio")}
       {eventId && item(`/pantalla/${eventId}`, "Pantalla", "pantalla")}
       {eventId && item(`/panel/${eventId}`, "Panel", "panel")}
       {eventId && (
-        <a href={`/e/${eventId}`} target="_blank" rel="noreferrer" className="btn px-4 py-2 text-sm text-papel/85 hover:bg-papel/10">
-          Inscripción ↗
+        <a href={`/e/${eventId}`} target="_blank" rel="noreferrer" className="btn gap-1.5 px-4 py-2 text-sm text-papel/75 hover:bg-papel/10 hover:text-papel">
+          Inscripción <IcExterno size={15} title="se abre en otra pestaña" />
         </a>
       )}
     </nav>
@@ -98,8 +100,9 @@ export function Field({
         {counter && <span className={`text-sm font-normal tabular-nums ${dark ? "text-papel/60" : "text-tinta-soft"}`}>{counter}</span>}
       </label>
       {children({ id, "aria-invalid": bad, "aria-describedby": `${id}-msg` })}
-      <p id={`${id}-msg`} className={`min-h-[1.25rem] text-sm ${bad ? "font-semibold text-error" : dark ? "text-papel/65" : "text-tinta-soft"}`} aria-live="polite">
-        {bad ? `⚠ ${error}` : hint ?? ""}
+      <p id={`${id}-msg`} className={`flex min-h-[1.25rem] items-center gap-1.5 text-sm ${bad ? (dark ? "font-semibold text-[#ff9b85]" : "font-semibold text-error") : dark ? "text-papel/65" : "text-tinta-soft"}`} aria-live="polite">
+        {bad && <IcAviso size={15} />}
+        {bad ? error : hint ?? ""}
       </p>
     </div>
   );
@@ -137,7 +140,13 @@ export function CopyButton({ text, label = "Copiar enlace", className }: { text:
       }}
       className={`btn btn--outline px-4 py-2 text-sm ${className ?? ""}`}
     >
-      {done ? "¡Copiado!" : label}
+      {done ? (
+        <>
+          <IcCheck size={16} /> Copiado
+        </>
+      ) : (
+        label
+      )}
     </button>
   );
 }
@@ -152,5 +161,31 @@ export function ShareWhatsApp({ url, eventName, className }: { url: string; even
       </svg>
       Compartir por WhatsApp
     </a>
+  );
+}
+
+export type EstadoApartado = "pagado" | "pendiente" | "expirado" | "cancelado" | "liberado" | "huerfano" | "error";
+
+const ESTADOS: Record<EstadoApartado, { label: string; kind: "hecho" | "espera" | "fin" | "accion" | "suave" }> = {
+  pagado: { label: "Pagado", kind: "hecho" },
+  pendiente: { label: "Pagando", kind: "espera" },
+  expirado: { label: "Venció", kind: "fin" },
+  cancelado: { label: "Canceló", kind: "fin" },
+  liberado: { label: "Cedió su lugar", kind: "suave" },
+  huerfano: { label: "Pago por devolver", kind: "accion" },
+  error: { label: "Error de cobro", kind: "accion" },
+};
+
+/** Insignia de estado de un apartado. Sólido = pagado; punteado = pagando; rojo = hay que actuar. */
+export function EstadoBadge({ status, claro = false, extra }: { status: EstadoApartado; claro?: boolean; extra?: string }) {
+  const e = ESTADOS[status];
+  return (
+    <span className={`estado estado--${e.kind} ${claro ? "estado--claro" : ""}`}>
+      {e.kind === "hecho" && <IcCheck size={14} />}
+      {e.kind === "espera" && <IcReloj size={14} />}
+      {e.kind === "accion" && <IcAviso size={14} />}
+      {e.label}
+      {extra && <span className="font-normal opacity-80">{extra}</span>}
+    </span>
   );
 }

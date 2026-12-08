@@ -7,6 +7,7 @@ import * as v from "@/lib/validate";
 import Turnito from "@/components/Turnito";
 import { SelloMarca } from "@/components/Marca";
 import { panelUrl, saveOrgKey } from "@/lib/organizador";
+import { IcAviso, IcExterno, IcLlave } from "@/components/Iconos";
 import { CopyButton, EstadoInscripciones, Field, ShareWhatsApp, useTouched } from "@/components/ui";
 
 type Ev = { id: string; name: string; description: string; price: number; capacity: number; hold_seconds: number; status: string; created_at: number; adminToken?: string };
@@ -105,7 +106,6 @@ export default function Inicio() {
   }
 
   const hold = Number(form.holdSeconds);
-  const ultimo = events[0];
 
   return (
     <main className="relative isolate min-h-dvh overflow-hidden">
@@ -123,24 +123,11 @@ export default function Inicio() {
 
           <nav aria-label="Navegación principal" className="flex flex-wrap items-center gap-2">
             <a href="#crear" className="btn btn--primary px-5 py-2.5 text-sm">
-              + Crear evento
+              Crear evento
             </a>
             <a href="#eventos" className="btn btn--outline px-5 py-2.5 text-sm text-papel">
               Mis eventos{events.length ? ` (${events.length})` : ""}
             </a>
-            {ultimo && (
-              <span className="flex items-center gap-1 rounded-full bg-papel/10 py-1 pl-4 pr-1 text-sm">
-                <span className="mr-1 min-w-0 max-w-[11rem] truncate text-papel/80" title={ultimo.name}>
-                  Último: {ultimo.name}
-                </span>
-                <a href={`/pantalla/${ultimo.id}`} target="_blank" rel="noreferrer" className="btn whitespace-nowrap px-3 py-1.5 text-papel hover:bg-papel/15">
-                  Pantalla ↗
-                </a>
-                <Link href={`/panel/${ultimo.id}`} className="btn whitespace-nowrap px-3 py-1.5 text-papel hover:bg-papel/15">
-                  Panel
-                </Link>
-              </span>
-            )}
           </nav>
         </header>
 
@@ -159,10 +146,12 @@ export default function Inicio() {
             </div>
             <div className="mt-6 grid gap-3 sm:grid-cols-3">
               <a href={`/pantalla/${created.id}`} target="_blank" rel="noreferrer" className="lift-card rounded-2xl grad-indigo p-5 text-papel">
-                <span className="cond block text-3xl">Abrir pantalla ↗</span>
+                <span className="cond flex items-center gap-2 text-3xl">
+                  Abrir pantalla <IcExterno size={22} title="se abre en otra pestaña" />
+                </span>
                 <span className="text-papel/80">Para proyectar: lugares, fila y QR.</span>
               </a>
-              <div className="lift-card rounded-2xl grad-papel p-5">
+              <div className="rounded-2xl grad-papel p-5">
                 <span className="cond block text-3xl">Enlace de inscripción</span>
                 <span className="block truncate text-tinta-soft">{origin}/e/{created.id}</span>
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -171,20 +160,18 @@ export default function Inicio() {
                 </div>
               </div>
               <Link href={`/panel/${created.id}`} className="lift-card rounded-2xl grad-papel p-5">
-                <span className="cond block text-3xl">Ir al panel →</span>
+                <span className="cond block text-3xl">Ir al panel</span>
                 <span className="text-tinta-soft">Pagos, fila y asistentes que pagaron antes.</span>
               </Link>
             </div>
             {created.adminToken && origin && (
-              <div className="mt-3 rounded-2xl border-2 border-dashed border-indigo/30 px-5 py-4">
-                <p className="font-semibold">Tu enlace de organizador</p>
-                <p className="text-sm text-indigo/75">
-                  Es la llave de tu panel: guárdalo para abrirlo en otro dispositivo. No lo compartas; con él se pueden cerrar inscripciones y ver pagos.
-                </p>
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className="max-w-full truncate font-mono text-xs">{panelUrl(origin, created.id, created.adminToken)}</span>
-                  <CopyButton text={panelUrl(origin, created.id, created.adminToken)} className="text-indigo" />
+              <div className="mt-3 flex flex-wrap items-center gap-4 rounded-2xl border-2 border-dashed border-indigo/25 px-5 py-4">
+                <IcLlave size={26} className="text-indigo" />
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">Guarda tu enlace de organizador</p>
+                  <p className="text-sm text-indigo/75">Abre tu panel desde otro dispositivo. No lo compartas: con él se cierran inscripciones y se ven pagos.</p>
                 </div>
+                <CopyButton text={panelUrl(origin, created.id, created.adminToken)} label="Copiar enlace de organizador" className="text-indigo" />
               </div>
             )}
             <button onClick={() => setCreated(null)} className="btn btn--ghost mt-4 text-indigo">
@@ -294,8 +281,8 @@ export default function Inicio() {
 
             <div className="mt-6 border-t-2 border-dashed border-lila pt-7">
               {serverError && (
-                <p role="alert" className="mb-4 rounded-2xl bg-naranja/15 px-4 py-3 font-semibold text-error">
-                  ⚠ {serverError}
+                <p role="alert" className="mb-4 flex items-center gap-2 rounded-2xl bg-naranja/12 px-4 py-3 font-semibold text-error">
+                  <IcAviso size={18} /> {serverError}
                 </p>
               )}
               <button disabled={busy} className="btn btn--primary cond w-full py-4 text-3xl">
@@ -329,20 +316,20 @@ export default function Inicio() {
                           <p className="cond truncate text-3xl">{ev.name}</p>
                           <p className={t.sub}>{ev.description}</p>
                           <p className={`mt-1 text-sm ${t.meta}`}>
-                            {mxn(ev.price)} por lugar, {ev.capacity} lugares · creado {hora(ev.created_at)} · código {ev.id.toUpperCase()}
+                            {mxn(ev.price)} por lugar, {ev.capacity} {ev.capacity === 1 ? "lugar" : "lugares"}. Creado {hora(ev.created_at)}, código {ev.id.toUpperCase()}
                           </p>
                         </div>
                         <EstadoInscripciones abierto={abierto} dark={t.darkBadge} className="text-sm" />
                       </div>
                       <div className="mt-4 flex flex-wrap gap-2">
                         <a href={`/pantalla/${ev.id}`} target="_blank" rel="noreferrer" className={`btn ${t.primary} px-4 py-2 text-sm`}>
-                          Pantalla ↗
+                          Pantalla <IcExterno size={15} title="se abre en otra pestaña" />
                         </a>
                         <Link href={`/panel/${ev.id}`} className={`btn btn--outline px-4 py-2 text-sm ${t.outline}`}>
                           Panel
                         </Link>
                         <a href={`/e/${ev.id}`} target="_blank" rel="noreferrer" className={`btn btn--outline px-4 py-2 text-sm ${t.outline}`}>
-                          Inscripción ↗
+                          Inscripción <IcExterno size={15} title="se abre en otra pestaña" />
                         </a>
                       </div>
                     </li>

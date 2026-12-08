@@ -7,6 +7,7 @@ import { clock, mxn } from "@/lib/format";
 import Turnito from "@/components/Turnito";
 import { activarSonido, sonidoCascada, sonidoPago, sonidoVencio } from "@/lib/sonido";
 import { EstadoInscripciones, TopNav } from "@/components/ui";
+import { IcCampana, IcSilencio } from "@/components/Iconos";
 
 type Note = { id: number; text: string; tone: "ok" | "free" | "move" };
 
@@ -76,9 +77,10 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
             if (next) sonidoPago();
           }}
           aria-pressed={sound}
-          className={`btn px-4 py-2 text-sm ${sound ? "grad-amarillo text-indigo" : "btn--outline text-papel"}`}
+          className={`btn px-4 py-2 text-sm ${sound ? "bg-papel text-indigo" : "btn--quiet"}`}
         >
-          {sound ? "🔔 Sonido activado" : "🔕 Activar sonido"}
+          {sound ? <IcCampana size={17} /> : <IcSilencio size={17} />}
+          {sound ? "Sonido activado" : "Activar sonido"}
         </button>
       </div>
 
@@ -115,10 +117,10 @@ export default function Pantalla({ params }: { params: Promise<{ id: string }> }
             <p
               key={n.id}
               className={`animate-pop flex items-center gap-3 rounded-2xl py-2 pl-3 pr-6 text-2xl font-bold ${
-                n.tone === "ok" ? "grad-nopal text-papel" : n.tone === "free" ? "grad-lila text-tinta" : "grad-papel text-indigo"
+                n.tone === "ok" ? "bg-papel text-indigo" : n.tone === "free" ? "bg-papel/10 text-papel ring-1 ring-papel/20" : "grad-lila text-indigo"
               }`}
             >
-              <Turnito mood={n.tone === "ok" ? "pagado" : n.tone === "free" ? "dormido" : "tetoco"} size={44} accent="#fffdf6" />
+              <Turnito mood={n.tone === "ok" ? "pagado" : n.tone === "free" ? "dormido" : "tetoco"} size={44} />
               {n.text}
             </p>
           ))}

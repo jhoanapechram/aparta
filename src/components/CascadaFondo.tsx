@@ -48,9 +48,31 @@ function Boleto({ kind, ink, accent }: { kind: Kind; ink: string; accent: string
   );
 }
 
-export default function CascadaFondo({ tone = "oscuro", fixed = true }: { tone?: "oscuro" | "claro"; fixed?: boolean }) {
+/**
+ * `quieto`: versión sin movimiento para pantallas de trabajo (panel, boleto, inscripción).
+ * Solo unos boletos en los bordes, para que la marca esté presente sin distraer.
+ */
+export default function CascadaFondo({ tone = "oscuro", fixed = true, quieto = false }: { tone?: "oscuro" | "claro"; fixed?: boolean; quieto?: boolean }) {
   const ink = tone === "oscuro" ? "#b1bee2" : "#16336f";
   const accent = "#e83a1c";
+  if (quieto) {
+    const edge = DROPS.filter((d) => d.left < 12 || d.left > 85);
+    return (
+      <div className={`pointer-events-none ${fixed ? "fixed" : "absolute"} inset-0 -z-10 overflow-hidden`} aria-hidden="true">
+        <div className={`absolute inset-0 ${tone === "oscuro" ? "opacity-[0.07]" : "opacity-[0.06]"}`}>
+          {edge.map((d, i) => (
+            <span
+              key={i}
+              className="absolute"
+              style={{ left: `${d.left}%`, top: `${12 + ((i * 29) % 70)}%`, width: d.size * 1.2, height: d.size * 1.28, transform: `translateX(-50%) rotate(${d.r0}deg)` }}
+            >
+              <Boleto kind={d.kind} ink={ink} accent={accent} />
+            </span>
+          ))}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className={`cascada pointer-events-none ${fixed ? "fixed" : "absolute"} inset-0 -z-10 overflow-hidden`} aria-hidden="true">
       <div className={`absolute inset-0 ${tone === "oscuro" ? "opacity-[0.10]" : "opacity-[0.08]"}`}>

@@ -1,5 +1,6 @@
 "use client";
 import CascadaFondo from "@/components/CascadaFondo";
+import { IcAviso } from "@/components/Iconos";
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useEventStream } from "@/lib/useEventStream";
@@ -61,7 +62,7 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
 
   return (
     <main className="relative isolate min-h-dvh overflow-hidden fondo-claro text-tinta">
-      <CascadaFondo tone="claro" />
+      <CascadaFondo tone="claro" quieto />
       <div className="mx-auto flex max-w-md flex-col px-5 pb-10 pt-5 lg:max-w-6xl lg:px-10 lg:pt-10">
         <Encabezado />
         <div className="lg:mt-8 lg:grid lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-14">
@@ -142,9 +143,10 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
             <button disabled={busy} className="btn btn--primary cond mt-1 w-full py-4 text-3xl">
               {busy ? "Un momento…" : full ? "Formarme en la fila" : `Apartar por ${mxn(event.price)}`}
             </button>
+            <p className="text-center text-sm text-tinta-soft">Pagas desde la app de tu banco con CoDi, la plataforma de Banxico. Sin tarjeta.</p>
             {error && (
-              <p role="alert" className="rounded-2xl grad-naranja px-4 py-3 text-center text-tinta">
-                {error}
+              <p role="alert" className="flex items-center justify-center gap-2 rounded-2xl bg-naranja px-4 py-3 text-center font-semibold text-papel">
+                <IcAviso size={18} /> {error}
               </p>
             )}
           </form>

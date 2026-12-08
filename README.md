@@ -89,11 +89,11 @@ extensiones (Grammarly y similares agregan avisos en pantalla).
 | # | Quién | Qué hacer | Qué se ve en la pantalla |
 | --- | --- | --- | --- |
 | 1 | Juez A (incógnito 1) | Abre el enlace, escribe nombre y celular (10 dígitos que no empiecen con 0 o 1), toca **Apartar por $1** | El lugar 5 se pone lila con su cuenta regresiva |
-| 2 | Juez A | Toca **Modo simulado: fingir que pagué** | El lugar 5 recibe el sello naranja **PAGADO** |
+| 2 | Juez A | Toca **Prueba sin dinero: simular pago** | El lugar 5 recibe el sello naranja **PAGADO** |
 | 3 | Juez B (incógnito 2) | Abre el enlace y aparta. **No paga** | El lugar 6 en lila, corriendo los 20 s |
 | 4 | Juez C (incógnito 3) | Abre el enlace: el cupo está lleno, toca **Formarme en la fila** | Juez C aparece en "¿Quién sigue?" |
 | 5 | Nadie | Esperar a que se acabe el tiempo de Juez B | "Juez B no pagó a tiempo…" y "Sigue Juez C…": el lugar 6 pasa solo a Juez C |
-| 6 | Juez C | Su pantalla cambia sola a **¡Te tocó!**. Toca **fingir que pagué** | Sello **PAGADO** y "La fila ya recuperó $1" |
+| 6 | Juez C | Su pantalla cambia sola a **¡Te tocó!**. Toca **simular pago** | Sello **PAGADO** y "La fila ya recuperó $1" |
 
 **Extras para lucir en la demo**
 
@@ -108,7 +108,7 @@ extensiones (Grammarly y similares agregan avisos en pantalla).
 
 **Atajos útiles**
 
-- En el **Panel**, la columna *Simular → pago* finge el pago de cualquier apartado sin abrir su ventana.
+- En el **Panel**, la columna *Prueba → Simular pago* finge el pago de cualquier apartado sin abrir su ventana.
 - **Cerrar inscripciones** / **Reabrir inscripciones** desde el Panel.
 - Para empezar de cero: detén el servidor (`Ctrl + C`), borra la carpeta `data` y vuelve a `npm run dev`.
 - La hoja de marca (Turnito y el sello) está en http://localhost:3000/dev/marca.
