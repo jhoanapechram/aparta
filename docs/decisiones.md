@@ -1,0 +1,46 @@
+# Decisiones de Aparta
+
+Registro corto de decisiones técnicas y de producto. La más reciente va al final.
+Formato: qué decidimos, por qué y qué descartamos.
+
+## 1. Cobro en cascada como idea del hackathon
+Lugares limitados que solo se confirman pagando con CoDi; si no se paga, pasan solos al siguiente.
+Por qué: usa lo que hace único a CoDi (cobro al celular y confirmación inmediata) en un dolor real de estudios con cupo.
+Descartado: "Remate de cierre" y otras ideas con hardware.
+
+## 2. Se paga la clase completa por adelantado
+Por qué: elimina los lugares apartados que nadie usa. Un anticipo parcial no resuelve el problema.
+
+## 3. SQLite con `node:sqlite` y una sola instancia
+Por qué: cero servicios externos y despliegue simple en Railway con volumen.
+Descartado: `better-sqlite3` (requería compilar en Windows con Node 24) y Postgres (más piezas para una demo).
+Consecuencia: no escalar a varias instancias sin cambiar el bus de eventos y la base de datos.
+
+## 4. Tiempo real con SSE y barrido cada 2 s
+Por qué: la Pantalla y el Panel necesitan ver la cascada en vivo sin websockets ni servicios extra.
+
+## 5. Pago tardío respetado o devuelto
+Pey exige que un cobro CoDi dure al menos 360 s, pero un apartado puede vencer antes.
+Decisión: si el pago llega tarde y hay lugar, se respeta; si no, queda "huérfano" para devolverse.
+
+## 6. Llave secreta de organizador por evento
+Por qué: el Panel mostraba celulares y pagos a cualquiera con el enlace.
+Decisión: token por evento que solo se entrega al crearlo; se guarda en el navegador del organizador.
+Descartado: cuentas con contraseña (demasiado para la demo).
+
+## 7. "Ya no puedo ir" después de pagar, con reembolso manual
+El lugar pasa a la fila y el reembolso avanza: en espera → por devolver (cuando alguien paga ese lugar) → devuelto.
+Por qué manual: la API de Pey que usamos no ofrece devoluciones; el organizador devuelve por SPEI y lo marca.
+
+## 8. Modo simulado falla cerrado (8 dic)
+Antes, el modo simulado se activaba si faltaba `PEY_MOCK`, lo que en producción permitía fingir pagos.
+Ahora solo se activa con `PEY_MOCK=1` o en desarrollo sin `PEY_API_KEY`. Al arrancar se registran advertencias de configuración.
+
+## 9. ECC solo en partes, dentro del repo (8 dic)
+Tomamos de Everything Claude Code (MIT) un planner, revisores y skills de verificación, auditoría y demo,
+adaptados al proyecto en `.claude/`. No instalamos sus hooks ni el plugin global:
+corren en cada acción, uno bloquea `npm run dev` y agregan riesgo a 4 días de la entrega.
+
+## 10. Pruebas con `node --test`, sin dependencias
+Por qué: cubrir la lógica de dinero (cascada, tardíos, idempotencia, reembolsos, llaves) sin instalar nada.
+Descartado por ahora: TDD estricto con 80 % de cobertura y Playwright como dependencia del proyecto.

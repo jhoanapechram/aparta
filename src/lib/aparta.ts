@@ -233,6 +233,8 @@ async function issueCharges(holdId: number): Promise<boolean> {
     db().prepare(`UPDATE holds SET status = 'error', pn_error = ? WHERE id = ? AND status = 'pendiente'`).run(errText(pn.reason), h.id);
     eventChanged(ev.id);
     console.error(`[cobro] apartado ${h.id} sin cobro CoDi:`, errText(qr.reason), errText(pn.reason));
+    // El lugar quedó libre: que no se atore, pasa al siguiente de la fila.
+    promoteNext(ev.id);
     return false;
   }
   db()
