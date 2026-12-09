@@ -21,6 +21,7 @@ Define `URL=https://<dominio>` (sin diagonal final).
 ## 2. Superficie pública
 
 ```bash
+curl -s $URL/api/salud                                                        # "modo":"real", sin avisos
 curl -s -o /dev/null -w '%{http_code}\n' $URL/                               # 200
 curl -s -X POST $URL/api/dev/simulate -H 'Content-Type: application/json' -d '{"holdId":1}' -w ' %{http_code}\n'   # 403
 curl -s -X POST $URL/api/webhooks/pey -H 'Content-Type: application/json' -d '{}' -w ' %{http_code}\n'            # 401 (firma inválida)
