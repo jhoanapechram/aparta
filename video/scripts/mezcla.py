@@ -140,9 +140,9 @@ ventana = int(0.25 * SR)
 nivel = np.convolve(nivel, np.ones(ventana) / ventana, "same")
 activo = np.clip(nivel / 0.02, 0, 1)
 suave = np.convolve(activo, np.ones(int(0.4 * SR)) / int(0.4 * SR), "same")
-mus *= 1 - 0.6 * suave
+mus *= 1 - 0.75 * suave
 
-mezcla = voz * 1.0 + mus * spec["musica"]["volumen"] + efectos * spec["volumen_efectos"]
+mezcla = voz * 1.6 + mus * spec["musica"]["volumen"] + efectos * spec["volumen_efectos"]
 mezcla /= max(1.0, np.abs(mezcla).max() / 0.95)
 with wave.open(sys.argv[2], "wb") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)

@@ -52,9 +52,9 @@ cuándo paga Caro). Si se vuelve a grabar, se revisan con unos cuadros sueltos y
 La narración se graba por escenas y se limpia a WAV mono de 48 kHz:
 
 ```bash
-ffmpeg -i grabacion.m4a -af "highpass=f=80,afftdn=nf=-25,acompressor=threshold=-20dB:ratio=3:attack=10:release=120:makeup=2,equalizer=f=3500:t=q:w=1:g=2" -ar 48000 -ac 1 tomas/voz/voz1.wav
+ffmpeg -i grabacion.m4a -af "highpass=f=90,afftdn=nf=-40:nr=8,equalizer=f=250:t=q:w=1.2:g=-3,equalizer=f=3000:t=q:w=1.5:g=4,equalizer=f=6500:t=q:w=1:g=-2,highshelf=f=9000:g=2,acompressor=threshold=-24dB:ratio=4:attack=5:release=100:makeup=4,alimiter=limit=0.9" -ar 48000 -ac 1 tomas/voz/voz1.wav
 python3 scripts/mezcla.py mezcla-ensayo.json salida/audio-ensayo.wav
-ffmpeg -i salida/aparta-demo-ensayo.mp4 -i salida/audio-ensayo.wav -map 0:v -map 1:a -c:v copy -af "loudnorm=I=-15:TP=-1.5:LRA=11" -ac 2 -c:a aac -b:a 192k -shortest salida/aparta-demo-con-voz.mp4
+ffmpeg -i salida/aparta-demo-ensayo.mp4 -i salida/audio-ensayo.wav -map 0:v -map 1:a -c:v copy -af "loudnorm=I=-14:TP=-1:LRA=9" -ac 2 -c:a aac -b:a 192k -shortest salida/aparta-demo-con-voz.mp4
 ```
 
 `mezcla-ensayo.json` dice qué pedazo de cada grabación va en qué segundo del video, y en qué segundo suena cada efecto.

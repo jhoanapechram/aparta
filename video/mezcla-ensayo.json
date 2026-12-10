@@ -3,9 +3,9 @@
  "musica": {
   "groove_desde": 20.9,
   "resuelve_en": 147.0,
-  "volumen": 0.55
+  "volumen": 0.32
  },
- "volumen_efectos": 0.7,
+ "volumen_efectos": 0.5,
  "voz": [
   {
    "archivo": "tomas/voz/voz1.wav",
