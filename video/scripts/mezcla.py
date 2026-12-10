@@ -128,8 +128,9 @@ def fx(nombre):
 
 # ---------- Música ----------
 def musica():
-    """Pad cálido, bajo, arpegio y pulso suave a 90 BPM. Las secciones siguen la historia del video."""
-    bpm = 90; beat = 60 / bpm; compas = 4 * beat
+    """Pista animada a 116 BPM: bombo en cada tiempo, palmas, hi-hats en semicorcheas, bajo sincopado,
+    acordes cortos en los contratiempos y un arpegio brillante. Las secciones siguen la historia del video."""
+    bpm = spec["musica"].get("bpm", 116); beat = 60 / bpm; compas = 4 * beat
     acordes = [[48, 55, 64, 71, 74], [45, 52, 60, 67, 71], [41, 48, 57, 64, 67], [43, 50, 59, 62, 69]]  # Cmaj9 Am9 Fmaj7 G6
     sec = spec["musica"]
     tramos = lambda clave: [(A(*a), A(*b)) for a, b in sec[clave]]
@@ -137,46 +138,68 @@ def musica():
     fin = A(*sec["resuelve"])
     en = lambda t, ts: any(a - 0.01 <= t < b for a, b in ts)
 
-    pad = np.zeros((2, N)); arp = np.zeros((2, N)); bajo = np.zeros((2, N)); pulso = np.zeros((2, N))
+    pad = np.zeros((2, N)); arp = np.zeros((2, N)); bajo = np.zeros((2, N)); bat = np.zeros((2, N)); stab = np.zeros((2, N))
+    def bombo(t, g=0.5):
+        n = int(0.3 * SR); tt = np.arange(n) / SR
+        poner(bat, np.sin(2 * np.pi * (120 * np.exp(-tt * 30) + 48) * tt) * env(n, 0.001, 0.11), t, g)
+    def palma(t, g=0.22):
+        n = int(0.18 * SR)
+        x = filtro(rng.standard_normal(n), "bandpass", [900, 5000]) * env(n, 0.001, 0.045)
+        for d in (0, 0.011, 0.022): poner(bat, x, t + d, g * (0.6 if d else 1))
+    def hat(t, g):
+        n = int(0.04 * SR)
+        poner(bat, filtro(rng.standard_normal(n), "highpass", 7000) * env(n, 0.0008, 0.012), t, g, 0.35)
+
     t = 0.0; k = 0
     while t < DUR:
         ac = acordes[k % 4] if t < fin else acordes[0]
-        d = compas + 0.8 if t < fin else DUR - t
+        d = compas + 0.6 if t < fin else DUR - t
         for mm in ac:
             n = int(d * SR); tt = np.arange(n) / SR; f = hz(mm)
-            e = np.minimum(1, tt / 0.7) * np.minimum(1, np.maximum(0, d - tt) / 0.8)
-            for lado, det in ((-0.7, 0.998), (0.7, 1.002)):
-                w = np.sin(2 * np.pi * f * det * tt) + 0.3 * np.sin(2 * np.pi * 2 * f * det * tt + 1.3)
-                poner(pad, w * e, t, 0.022, lado)
+            e = np.minimum(1, tt / 0.5) * np.minimum(1, np.maximum(0, d - tt) / 0.6)
+            for lado, det in ((-0.7, 0.997), (0.7, 1.003)):
+                w = np.sin(2 * np.pi * f * det * tt) + 0.35 * np.sin(2 * np.pi * 2 * f * det * tt + 1.3)
+                poner(pad, w * e, t, 0.016, lado)
         if t >= fin: break
-        if en(t, groove) or en(t, suave):
-            for b in range(8):
-                mm = ac[[1, 2, 3, 4, 3, 2, 3, 4][b]] + 12
-                poner(arp, tono(hz(mm), 0.6, "pluck", r=0.2), t + b * beat / 2, 0.05, [-0.45, 0.45][b % 2])
-        if en(t, groove):
+        animado = en(t, groove); ligero = en(t, suave)
+        if animado or ligero:
+            patron = [1, 2, 3, 4, 3, 2, 4, 3, 1, 2, 3, 4, 3, 4, 2, 3]
+            for b in range(16 if animado else 8):  # semicorcheas en el groove, corcheas en lo ligero
+                paso = beat / 4 if animado else beat / 2
+                mm = ac[patron[b % 16]] + 12
+                poner(arp, tono(hz(mm), 0.35, "pluck", r=0.11), t + b * paso, 0.04 if animado else 0.05, [-0.5, 0.5][b % 2])
+        if animado:
             for b in range(4):
-                n = int(0.35 * SR); tt = np.arange(n) / SR
-                if b in (0, 2):
-                    poner(pulso, np.sin(2 * np.pi * (95 * np.exp(-tt * 28) + 44) * tt) * env(n, 0.002, 0.13), t + b * beat, 0.4)
-                h = filtro(rng.standard_normal(int(0.05 * SR)), "highpass", 6000) * env(int(0.05 * SR), 0.001, 0.014)
-                poner(pulso, h, t + b * beat + beat / 2, 0.12, 0.3)
+                bombo(t + b * beat)
+                if b in (1, 3): palma(t + b * beat)
+                for q in range(4):
+                    hat(t + b * beat + q * beat / 4, 0.10 if q == 2 else 0.045)
+                # acorde corto en el contratiempo
+                for mm in ac[1:4]:
+                    poner(stab, tono(hz(mm + 12), 0.25, "tri", r=0.07), t + b * beat + beat / 2, 0.05, 0.15)
             raiz = ac[0] - 12
-            for b, dd in ((0, 1.4), (1.5, 0.45), (2, 1.4), (3.5, 0.45)):
-                n = int(dd * SR); tt = np.arange(n) / SR
-                x = (np.sin(2 * np.pi * hz(raiz) * tt) + 0.25 * np.sin(4 * np.pi * hz(raiz) * tt)) * np.minimum(1, tt / 0.01) * np.exp(-tt / 0.6)
-                poner(bajo, x, t + b * beat, 0.16)
+            for b in (0, 0.75, 1.5, 2, 2.75, 3.5):  # bajo sincopado
+                n = int(0.32 * SR); tt = np.arange(n) / SR
+                f = hz(raiz + (12 if b in (1.5, 3.5) else 0))
+                x = (np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(4 * np.pi * f * tt)) * np.minimum(1, tt / 0.005) * np.exp(-tt / 0.18)
+                poner(bajo, np.tanh(1.6 * x), t + b * beat, 0.15)
+        elif ligero:
+            for b in range(4):
+                bombo(t + b * beat, 0.28)
+                hat(t + b * beat + beat / 2, 0.07)
         if en(t, reloj):
             for b in range(4):
-                poner(pulso, fx("tick"), t + b * beat, 0.55, 0.2)
+                poner(bat, fx("tick"), t + b * beat, 0.55, 0.2)
+                poner(bat, fx("tick"), t + b * beat + beat / 2, 0.25, -0.2)
         t += compas; k += 1
 
-    m = reverb(pad * 0.9 + arp, 2.6, 0.35) + bajo + pulso
+    m = reverb(pad + arp + stab * 0.8, 2.2, 0.28) + bajo + bat
     tt = np.arange(N) / SR
     nivel = np.ones(N)
     for a, b in reloj:
-        nivel = np.where((tt >= a) & (tt < b), 0.75, nivel)
+        nivel = np.where((tt >= a) & (tt < b), 0.8, nivel)
     m *= nivel
-    m *= np.minimum(1, tt / 1.2) * np.clip((DUR - tt) / 3.5, 0, 1)
+    m *= np.minimum(1, tt / 1.0) * np.clip((DUR - tt) / 3.5, 0, 1)
     return m
 
 

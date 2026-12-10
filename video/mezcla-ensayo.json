@@ -2,7 +2,7 @@
  "volumen_voz": 1.6,
  "volumen_efectos": 0.5,
  "musica": {
-  "volumen": 0.45,
+  "volumen": 0.5,
   "reloj": [
    [
     [
@@ -72,7 +72,8 @@
   "resuelve": [
    "06",
    0.5
-  ]
+  ],
+  "bpm": 116
  },
  "transiciones": [
   "02b",
