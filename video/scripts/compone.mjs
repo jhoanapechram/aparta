@@ -1,7 +1,11 @@
-// Compone las escenas de producto (tomas grabadas de la app) sobre placas con la marca, y une el corte completo.
+// Compone las escenas de producto sobre placas con la marca, mueve una cámara virtual hacia lo que importa,
+// y une el corte completo con transiciones.
 //   node scripts/compone.mjs ensayo     usa tomas/ensayo (modo simulado, con rótulo)
 //   node scripts/compone.mjs real       usa tomas/real (grabadas con dinero real; ver README)
-// Requiere que ya existan salida/01-caos.mp4, 02-aparta.mp4, 05-detras.mp4 y 06-cierre.mp4 (render-escena.mjs).
+//   node scripts/compone.mjs ensayo 04  compone solo una escena (02b, 03, 04, 05b o 06a)
+//   node scripts/compone.mjs ensayo unir  une las escenas ya compuestas, sin recomponerlas
+// Requiere salida/01-caos.mp4, 02-aparta.mp4, 05-detras.mp4 y 06-cierre.mp4 (render-escena.mjs).
+// Deja salida/escenas-<modo>.json con el segundo en que empieza cada escena (lo usa mezcla.py).
 import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync, renameSync, existsSync, readFileSync } from "node:fs";
@@ -9,21 +13,25 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const MODO = process.argv[2] || "ensayo";
+const SOLO = process.argv[3];
 const TOMAS = `tomas/${MODO}`;
 const TMP = `salida/tmp-${MODO}`;
 mkdirSync(TMP, { recursive: true });
-// Tiempos clave de cada toma (segundos desde el inicio de la toma). El ensayo los trae medidos;
-// para las tomas reales se escriben en tomas/real/tiempos.json (ver README).
 const T = JSON.parse(readFileSync(`${TOMAS}/tiempos.json`, "utf8"));
 const SIMULADO = MODO === "ensayo";
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
-const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-await page.goto(pathToFileURL(resolve("escenas/lienzo.html")).href);
-await page.evaluate(() => document.fonts.ready);
+const lienzo = async (dpr) => {
+  const p = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: dpr });
+  await p.goto(pathToFileURL(resolve("escenas/lienzo.html")).href);
+  await p.evaluate(() => document.fonts.ready);
+  return p;
+};
+const hd = await lienzo(1), uhd = await lienzo(2);
 
-/** Dibuja HTML a un PNG de 1920×1080 (transparente si no se pinta fondo). */
-async function png(nombre, html, { fondo = "transparent" } = {}) {
+/** Dibuja HTML a PNG (1920×1080, o 3840×2160 con k = 2). Transparente si no se pinta fondo. */
+async function png(nombre, html, { fondo = "transparent", k = 1 } = {}) {
+  const page = k === 2 ? uhd : hd;
   await page.evaluate(({ html, fondo }) => { document.body.style.background = fondo; document.body.innerHTML = html; }, { html, fondo });
   await page.evaluate(() => document.fonts.ready);
   const f = `${TMP}/${nombre}.png`;
@@ -32,31 +40,37 @@ async function png(nombre, html, { fondo = "transparent" } = {}) {
 }
 const ff = (args) => execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...args], { stdio: "inherit" });
 const ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-r", "30"];
-function salida(nombre, args) {
+const ENC4K = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", "-r", "30"];
+function salida(nombre, args, enc = ENC) {
   const tmp = `${TMP}/${nombre}.tmp.mp4`, out = `${TMP}/${nombre}.mp4`;
-  ff([...args, ...ENC, "-an", tmp]);
+  ff([...args, ...enc, "-an", tmp]);
   renameSync(tmp, out);
   console.log("  " + out);
   return out;
 }
+function camara(nombre, entrada, espacio, claves) {
+  const cfg = `${TMP}/${nombre}.json`;
+  writeFileSync(cfg, JSON.stringify({ espacio, claves }));
+  const out = `${TMP}/${nombre}.mp4`;
+  execFileSync("python3", ["scripts/camara.py", entrada, out, cfg], { stdio: "inherit" });
+  return out;
+}
 
 // ---------- Piezas gráficas ----------
-// Rótulo de honestidad. pos: CSS de posición (por defecto, arriba a la derecha).
 const rotuloEn = (pos = "right:34px;top:34px;bottom:auto") => SIMULADO
-  ? `<div class="rotulo" style="${pos}">Ensayo en modo simulado: pagos de prueba, sin dinero</div>`
+  ? `<div class="rotulo" style="${pos}">Simulación: mismo flujo, pago de prueba sin dinero</div>`
   : `<div class="rotulo" style="${pos};background:var(--naranja-deep)">Pagos reales con CoDi, de $1</div>`;
-const rotulo = rotuloEn();
 const marco = (x, y, w, h, r, fondo = "var(--crema)") =>
   `<div class="abs" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${r}px;background:${fondo};box-shadow:0 30px 60px -20px rgb(22 51 111 / .35), 0 0 0 1px rgb(22 51 111 / .08)"></div>`;
 const etiqueta = (x, y, t, sub = "") =>
   `<div class="abs" style="left:${x}px;top:${y}px"><div class="cond" style="font-size:30px;color:var(--indigo)">${t}</div>${sub ? `<div style="font:500 22px 'Instrument Sans';color:var(--gris);margin-top:6px">${sub}</div>` : ""}</div>`;
 const pastilla = (t) =>
-  `<div class="abs cond" style="left:50%;bottom:58px;transform:translateX(-50%);max-width:1500px;text-align:center;padding:20px 34px 22px;border-radius:999px;background:var(--indigo);color:var(--papel);font-size:34px;line-height:1.1;white-space:nowrap">${t}</div>`;
-const mascara = async (nombre, w, h, r) =>
-  png(nombre, `<div style="position:absolute;left:0;top:0;width:${w}px;height:${h}px;border-radius:${r}px;background:#fff"></div>`, { fondo: "#000" });
+  `<div class="abs cond" style="left:50%;bottom:58px;transform:translateX(-50%);max-width:1500px;text-align:center;padding:20px 34px 22px;border-radius:999px;background:var(--indigo);color:var(--papel);font-size:34px;line-height:1.1;white-space:nowrap;box-shadow:0 18px 40px -12px rgb(22 51 111 / .5)">${t}</div>`;
+const mascara = async (nombre, w, h, r, k = 1) =>
+  png(nombre, `<div style="position:absolute;left:0;top:0;width:${w}px;height:${h}px;border-radius:${r}px;background:#fff"></div>`, { fondo: "#000", k });
 
-/** Superpone PNG de 1920×1080 con aparición suave en el segundo indicado. */
-function capas(entradas, base, lista, primeraEntrada) {
+/** Cadena de capas PNG (1920×1080) que aparecen y se van con fundido. */
+function capas(base, lista, primeraEntrada) {
   let f = "", prev = base;
   lista.forEach(({ desde, hasta }, i) => {
     const k = primeraEntrada + i;
@@ -68,13 +82,39 @@ function capas(entradas, base, lista, primeraEntrada) {
 }
 const loopPng = (f, dur) => ["-loop", "1", "-framerate", "30", "-t", String(dur), "-i", f];
 
-// ---------- 02b · El estudio abre inscripciones (pantalla completa) ----------
-async function completa(nombre, toma, fondo, desde, dur) {
-  const r = await png(`${nombre}-rotulo`, rotuloEn("left:50%;right:auto;transform:translateX(-50%);bottom:14px;top:auto"));
-  return salida(nombre, [
-    "-ss", String(desde), "-t", String(dur), "-i", `${TOMAS}/${toma}.mp4`, ...loopPng(r, dur),
-    "-filter_complex", `[0:v]scale=1600:1000:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:8:color=${fondo},setsar=1[v];[v][1:v]overlay=0:0[o]`, "-map", "[o]", "-t", String(dur),
-  ]);
+/** Pega tomas con esquinas redondeadas sobre una placa 4K. slots: [{toma, x, y, w, h, r}] en coordenadas 1080. */
+async function placa4k(nombre, placaHtml, slots, dur) {
+  const fondo = await png(`${nombre}-placa`, placaHtml, { fondo: "var(--papel)", k: 2 });
+  const inputs = [...loopPng(fondo, dur)];
+  let f = "", prev = "0:v";
+  for (const [i, s] of slots.entries()) {
+    const m = await mascara(`${nombre}-mascara${i}`, s.w, s.h, s.r, 2);
+    inputs.push("-t", String(dur), "-i", `${TOMAS}/${s.toma}.mp4`, ...loopPng(m, dur));
+    const v = 1 + i * 2, mk = 2 + i * 2, W = s.w * 2, H = s.h * 2;
+    f += `[${v}:v]scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H}:0:0,format=rgba[v${i}];` +
+      `[${mk}:v]crop=${W}:${H}:0:0,format=gray[m${i}];[v${i}][m${i}]alphamerge[a${i}];[${prev}][a${i}]overlay=${s.x * 2}:${s.y * 2}[p${i}];`;
+    prev = `p${i}`;
+  }
+  return salida(`${nombre}-4k`, [...inputs, "-filter_complex", f.replace(/;$/, ""), "-map", `[${prev}]`, "-t", String(dur)], ENC4K);
+}
+
+/** Subtítulos en pastilla, avisos y rótulo encima de un video 1080 que ya tiene cámara. */
+async function rotular(nombre, entrada, dur, subs, extras = []) {
+  const inputs = [], lista = [];
+  for (const [i, s] of subs.entries()) { inputs.push(...loopPng(await png(`${nombre}-sub${i}`, pastilla(s.texto)), dur)); lista.push(s); }
+  for (const [i, e] of extras.entries()) { inputs.push(...loopPng(await png(`${nombre}-extra${i}`, e.html), dur)); lista.push(e); }
+  inputs.push(...loopPng(await png(`${nombre}-rotulo`, rotuloEn()), dur)); lista.push({ desde: 0 });
+  const c = capas("0:v", lista, 1);
+  return salida(nombre, ["-i", entrada, ...inputs, "-filter_complex", c.f.replace(/;$/, ""), "-map", `[${c.ultimo}]`, "-t", String(dur)]);
+}
+
+// ---------- 02b · El estudio abre inscripciones ----------
+async function organizador() {
+  const t = T.A, dur = t.fin - t.desde;
+  const corte = salida("02b-corte", ["-ss", String(t.desde), "-t", String(dur), "-i", `${TOMAS}/A-organizador.mp4`]);
+  const cam = camara("02b-camara", corte, [1920, 1200], t.camara);
+  const r = await png("02b-rotulo", rotuloEn("left:50%;right:auto;transform:translateX(-50%);bottom:30px;top:auto"));
+  return salida("02b-organizador", ["-i", cam, ...loopPng(r, dur), "-filter_complex", "[0:v][1:v]overlay=0:0[o]", "-map", "[o]", "-t", String(dur)]);
 }
 
 // ---------- 03 · Inscripción: un celular y tres pasos ----------
@@ -92,107 +132,103 @@ async function inscripcion() {
   const placas = [];
   for (let k = 0; k < 3; k++) placas.push(await png(`03-placa${k}`, placa(k), { fondo: "var(--papel)" }));
   const m = await mascara("03-mascara", PH.w, PH.h, PH.r);
-  const { f, ultimo } = capas(null, "0:v", [{ desde: t.cobro }, { desde: t.pagado }], 4);
+  const { f, ultimo } = capas("0:v", [{ desde: t.cobro }, { desde: t.pagado }], 3);
   return salida("03-inscripcion", [
-    ...loopPng(placas[0], dur), "-t", String(dur), "-i", `${TOMAS}/B-ana.mp4`, ...loopPng(m, dur), ...loopPng(placas[0], dur),
+    ...loopPng(placas[0], dur), "-t", String(dur), "-i", `${TOMAS}/B-ana.mp4`, ...loopPng(m, dur),
     ...loopPng(placas[1], dur), ...loopPng(placas[2], dur),
     "-filter_complex",
-    `${f}[1:v]scale=${PH.w}:${PH.h}:force_original_aspect_ratio=increase,crop=${PH.w}:${PH.h}:0:0,format=rgba[ph];[2:v]crop=${PH.w}:${PH.h}:0:0,format=gray[mk];[ph][mk]alphamerge[phm];[${ultimo}][phm]overlay=${PH.x}:${PH.y}[out]`,
+    `${f}[1:v]scale=${PH.w}:${PH.h}:force_original_aspect_ratio=increase:flags=lanczos,crop=${PH.w}:${PH.h}:0:0,format=rgba[ph];[2:v]crop=${PH.w}:${PH.h}:0:0,format=gray[mk];[ph][mk]alphamerge[phm];[${ultimo}][phm]overlay=${PH.x}:${PH.y}[out]`,
     "-map", "[out]", "-t", String(dur),
   ]);
 }
 
-// ---------- 04 · La cascada: tres pantallas a la vez ----------
+// ---------- 04 · La cascada: tres pantallas a la vez, con cámara ----------
 async function cascada() {
   const t = T.C;
-  const P = { x: 60, y: 232, w: 1100, h: 688, r: 18 };
-  const B = { x: 1206, y: 222, w: 323, h: 700, r: 30 };
-  const C = { x: 1563, y: 222, w: 323, h: 700, r: 30 };
-  const placa = `${marco(P.x, P.y, P.w, P.h, P.r, "var(--indigo)")}${marco(B.x, B.y, B.w, B.h, B.r)}${marco(C.x, C.y, C.w, C.h, C.r)}
-    ${etiqueta(P.x, 118, "La pantalla del estudio", "Proyectada en la recepción")}${etiqueta(B.x, 118, "Beto", "Aparta el último lugar")}${etiqueta(C.x, 118, "Caro", "Llega después")}${rotulo}`;
-  const fondo = await png("04-placa", placa, { fondo: "var(--papel)" });
-  const mB = await mascara("04-mascara-cel", B.w, B.h, B.r);
-  const mP = await mascara("04-mascara-pant", P.w, P.h, P.r);
-  const dur = t.fin;
-  // Primero, las tres tomas sincronizadas sobre la placa, en tiempo real.
-  const crudo = salida("04-crudo", [
-    ...loopPng(fondo, dur), "-t", String(dur), "-i", `${TOMAS}/C-pantalla.mp4`, "-t", String(dur), "-i", `${TOMAS}/C-beto.mp4`, "-t", String(dur), "-i", `${TOMAS}/C-caro.mp4`,
-    ...loopPng(mB, dur), ...loopPng(mP, dur),
-    "-filter_complex",
-    `[1:v]scale=${P.w}:${P.h}:force_original_aspect_ratio=increase,crop=${P.w}:${P.h}:0:0,format=rgba[p];[5:v]crop=${P.w}:${P.h}:0:0,format=gray[mp];[p][mp]alphamerge[pm];` +
-    `[2:v]scale=${B.w}:${B.h}:force_original_aspect_ratio=increase,crop=${B.w}:${B.h}:0:0,format=rgba[b];[4:v]crop=${B.w}:${B.h}:0:0,format=gray[mb];[b][mb]alphamerge[bm];` +
-    `[3:v]scale=${C.w}:${C.h}:force_original_aspect_ratio=increase,crop=${C.w}:${C.h}:0:0,format=rgba[c];[4:v]crop=${C.w}:${C.h}:0:0,format=gray[mc];[c][mc]alphamerge[cm];` +
-    `[0:v][pm]overlay=${P.x}:${P.y}[o1];[o1][bm]overlay=${B.x}:${B.y}[o2];[o2][cm]overlay=${C.x}:${C.y}[out]`,
-    "-map", "[out]", "-t", String(dur),
-  ]);
-  // Luego, los tramos de espera se aceleran (con aviso en pantalla) y se agregan los subtítulos.
-  const tramos = t.tramos; // [{desde, hasta, vel}]
-  let f = "", partes = [];
-  tramos.forEach((s, i) => {
-    f += `[0:v]trim=${s.desde}:${s.hasta},setpts=(PTS-STARTPTS)/${s.vel}[s${i}];`;
-    partes.push(`[s${i}]`);
-  });
-  f += `${partes.join("")}concat=n=${tramos.length}:v=1:a=0[v];`;
-  // Tiempo de salida de cada tramo, para los subtítulos y el aviso de "acelerado".
-  let acc = 0; const out = tramos.map((s) => { const a = acc; acc += (s.hasta - s.desde) / s.vel; return { ...s, a, b: acc }; });
+  const P = { toma: "C-pantalla", x: 60, y: 232, w: 1100, h: 688, r: 18 };
+  const B = { toma: "C-beto", x: 1206, y: 222, w: 323, h: 700, r: 30 };
+  const C = { toma: "C-caro", x: 1563, y: 222, w: 323, h: 700, r: 30 };
+  const html = `${marco(P.x, P.y, P.w, P.h, P.r, "var(--indigo)")}${marco(B.x, B.y, B.w, B.h, B.r)}${marco(C.x, C.y, C.w, C.h, C.r)}
+    ${etiqueta(P.x, 118, "La pantalla del estudio", "Proyectada en la recepción")}${etiqueta(B.x, 118, "Beto", "Aparta el último lugar")}${etiqueta(C.x, 118, "Caro", "Llega después")}`;
+  const crudo = await placa4k("04", html, [P, B, C], t.fin);
+  let acc = 0;
+  const out = t.tramos.map((s) => { const a = acc; acc += (s.hasta - s.desde) / s.vel; return { ...s, a, b: acc }; });
+  // Un solo setpts por tramos (sin dividir el video en ramas: en 4K se acabaría la memoria).
+  const expr = out.reduceRight((resto, o) => `if(lt(T,${o.hasta}),${o.a}+(T-${o.desde})/${o.vel},${resto})`, `${acc}`);
+  const rampa = salida("04-rampa", ["-i", crudo, "-vf", `setpts='(${expr})/TB',fps=30`, "-t", String(acc)], ENC4K);
+  const cam = camara("04-camara", rampa, [1920, 1080], t.camara);
   const aSalida = (ts) => { const s = out.find((o) => ts >= o.desde && ts <= o.hasta) ?? out.at(-1); return s.a + (ts - s.desde) / s.vel; };
   const subs = t.subtitulos.map((s) => ({ texto: s.texto, desde: aSalida(s.desde), hasta: s.hasta ? aSalida(s.hasta) : null }));
-  const capasLista = [];
-  const inputs = [];
-  for (const [i, s] of subs.entries()) {
-    inputs.push(...loopPng(await png(`04-sub${i}`, pastilla(s.texto)), acc));
-    capasLista.push({ desde: s.desde, hasta: s.hasta });
-  }
-  for (const [i, o] of out.entries()) {
-    if (o.vel === 1) continue;
-    const badge = `<div class="abs" style="left:50%;transform:translateX(-50%);top:36px;padding:10px 20px;border-radius:999px;background:var(--lila);color:var(--indigo);font:700 24px 'Instrument Sans'">${o.etiqueta ?? `Acelerado ×${o.vel}`}</div>`;
-    inputs.push(...loopPng(await png(`04-vel${i}`, badge), acc));
-    capasLista.push({ desde: o.a, hasta: o.b });
-  }
-  const c = capas(null, "v", capasLista, 1);
-  return salida("04-cascada", ["-i", crudo, ...inputs, "-filter_complex", f + c.f.replace(/;$/, ""), "-map", `[${c.ultimo}]`, "-t", String(acc)]);
+  const extras = out.filter((o) => o.vel !== 1).map((o) => ({
+    desde: o.a, hasta: o.b,
+    html: `<div class="abs" style="left:50%;transform:translateX(-50%);top:36px;padding:10px 20px;border-radius:999px;background:var(--lila);color:var(--indigo);font:700 24px 'Instrument Sans'">Acelerado ×${o.vel}</div>`,
+  }));
+  return rotular("04-cascada", cam, acc, subs, extras);
 }
 
 // ---------- 05b · Ceder un lugar pagado: queda por devolver ----------
 async function ceder() {
   const t = T.D, dur = t.fin;
-  const P = { x: 60, y: 232, w: 1100, h: 688, r: 18 };
-  const A = { x: 1400, y: 222, w: 323, h: 700, r: 30 };
-  const placa = `${marco(P.x, P.y, P.w, P.h, P.r)}${marco(A.x, A.y, A.w, A.h, A.r)}
-    ${etiqueta(P.x, 118, "El panel del estudio", "Pagos, fila y devoluciones")}${etiqueta(A.x, 118, "Ana", "Pagó, pero ya no puede ir")}${rotulo}`;
-  const fondo = await png("05b-placa", placa, { fondo: "var(--papel)" });
-  const mA = await mascara("05b-mascara-cel", A.w, A.h, A.r);
-  const mP = await mascara("05b-mascara-panel", P.w, P.h, P.r);
-  const s1 = await png("05b-sub0", pastilla("Ana cede su lugar pagado."));
-  const s2 = await png("05b-sub1", pastilla("Pasa a la fila, y el panel marca su devolución."));
-  const c = capas(null, "o2", [{ desde: 0.3, hasta: t.cedido + 1.5 }, { desde: t.cedido + 1.5 }], 5);
-  return salida("05b-ceder", [
-    ...loopPng(fondo, dur), "-t", String(dur), "-i", `${TOMAS}/D-panel.mp4`, "-t", String(dur), "-i", `${TOMAS}/D-ana.mp4`,
-    ...loopPng(mA, dur), ...loopPng(mP, dur), ...loopPng(s1, dur), ...loopPng(s2, dur),
-    "-filter_complex",
-    `[1:v]scale=${P.w}:${P.h}:force_original_aspect_ratio=increase,crop=${P.w}:${P.h}:0:0,format=rgba[p];[4:v]crop=${P.w}:${P.h}:0:0,format=gray[mp];[p][mp]alphamerge[pm];` +
-    `[2:v]scale=${A.w}:${A.h}:force_original_aspect_ratio=increase,crop=${A.w}:${A.h}:0:0,format=rgba[a];[3:v]crop=${A.w}:${A.h}:0:0,format=gray[ma];[a][ma]alphamerge[am];` +
-    `[0:v][pm]overlay=${P.x}:${P.y}[o1];[o1][am]overlay=${A.x}:${A.y}[o2];${c.f.replace(/;$/, "")}`,
-    "-map", `[${c.ultimo}]`, "-t", String(dur),
+  const P = { toma: "D-panel", x: 60, y: 232, w: 1100, h: 688, r: 18 };
+  const A = { toma: "D-ana", x: 1400, y: 222, w: 323, h: 700, r: 30 };
+  const html = `${marco(P.x, P.y, P.w, P.h, P.r)}${marco(A.x, A.y, A.w, A.h, A.r)}
+    ${etiqueta(P.x, 118, "El panel del estudio", "Pagos, fila y devoluciones")}${etiqueta(A.x, 118, "Ana", "Pagó, pero ya no puede ir")}`;
+  const crudo = await placa4k("05b", html, [P, A], dur);
+  const cam = camara("05b-camara", crudo, [1920, 1080], t.camara);
+  return rotular("05b-ceder", cam, dur, [
+    { texto: "Ana cede su lugar pagado.", desde: 0.3, hasta: t.cedido + 1.5 },
+    { texto: "Pasa a la fila, y el panel marca su devolución.", desde: t.cedido + 1.5 },
   ]);
 }
 
+// ---------- 06a · La pantalla al final, con un acercamiento lento ----------
+async function final() {
+  const t = T.E;
+  const corte = salida("06a-corte", ["-t", String(t.fin), "-i", `${TOMAS}/E-pantalla.mp4`]);
+  const cam = camara("06a-camara", corte, [1920, 1200], t.camara);
+  const r = await png("06a-rotulo", rotuloEn("left:50%;right:auto;transform:translateX(-50%);bottom:30px;top:auto"));
+  return salida("06a-final", ["-i", cam, ...loopPng(r, t.fin), "-filter_complex", "[0:v][1:v]overlay=0:0[o]", "-map", "[o]", "-t", String(t.fin)]);
+}
+
 console.log(`Componiendo (${MODO})`);
-const partes = [
-  "salida/01-caos.mp4",
-  "salida/02-aparta.mp4",
-  await completa("02b-organizador", "A-organizador", "0xEFEDDE", T.A.desde, T.A.fin - T.A.desde),
-  await inscripcion(),
-  await cascada(),
-  "salida/05-detras.mp4",
-  await ceder(),
-  await completa("06a-final", "E-pantalla", "0x16336F", 0, T.E.fin),
-  "salida/06-cierre.mp4",
+const pasos = { "02b": organizador, "03": inscripcion, "04": cascada, "05b": ceder, "06a": final };
+if (SOLO && SOLO !== "unir") { await pasos[SOLO](); await browser.close(); process.exit(0); }
+// "unir": solo une las escenas ya compuestas (no vuelve a componer).
+const hecha = (id, nombre) => (SOLO === "unir" ? `${TMP}/${nombre}.mp4` : pasos[id]());
+const escenas = [
+  ["01", "salida/01-caos.mp4", null],
+  ["02", "salida/02-aparta.mp4", null], // continúa el último cuadro de 01: corte directo
+  ["02b", await hecha("02b", "02b-organizador"), "slideleft"],
+  ["03", await hecha("03", "03-inscripcion"), "slideleft"],
+  ["04", await hecha("04", "04-cascada"), "slideleft"],
+  ["05", "salida/05-detras.mp4", "slideleft"],
+  ["05b", await hecha("05b", "05b-ceder"), "slideleft"],
+  ["06a", await hecha("06a", "06a-final"), "slideleft"],
+  ["06", "salida/06-cierre.mp4", "fade"],
 ];
 await browser.close();
-for (const p of partes) if (!existsSync(p)) throw new Error(`Falta ${p}`);
-writeFileSync(`${TMP}/lista.txt`, partes.map((p) => `file '${resolve(p)}'`).join("\n"));
-const final = `salida/aparta-demo-${MODO}.mp4`;
-ff(["-f", "concat", "-safe", "0", "-i", `${TMP}/lista.txt`, "-c", "copy", final.replace(".mp4", ".tmp.mp4")]);
-renameSync(final.replace(".mp4", ".tmp.mp4"), final);
-console.log("Listo:", final);
+for (const [, p] of escenas) if (!existsSync(p)) throw new Error(`Falta ${p}`);
+
+// Transiciones: cada una traslapa 0.5 s el final de una escena con el inicio de la siguiente.
+const XF = 0.5;
+const dur = (p) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p]).toString());
+const inicios = {};
+// Todas las entradas a la misma base de tiempo y cuadros, para que xfade las acepte.
+let f = escenas.map((_, i) => `[${i}:v]fps=30,settb=AVTB,setpts=PTS-STARTPTS,format=yuv420p[n${i}];`).join("");
+let prev = "n0", acc = 0;
+escenas.forEach(([id, p, tr], i) => {
+  const d = dur(p);
+  if (i === 0) { inicios[id] = 0; acc = d; return; }
+  const x = tr ? XF : 0;
+  inicios[id] = +(acc - x).toFixed(3);
+  f += tr
+    ? `[${prev}][n${i}]xfade=transition=${tr}:duration=${XF}:offset=${(acc - XF).toFixed(3)}[x${i}];`
+    : `[${prev}][n${i}]concat=n=2:v=1:a=0[x${i}];`;
+  prev = `x${i}`;
+  acc += d - x;
+});
+const destino = `salida/aparta-demo-${MODO}.mp4`;
+ff([...escenas.flatMap(([, p]) => ["-i", p]), "-filter_complex", f.replace(/;$/, ""), "-map", `[${prev}]`, ...ENC, destino.replace(".mp4", ".tmp.mp4")]);
+renameSync(destino.replace(".mp4", ".tmp.mp4"), destino);
+writeFileSync(`salida/escenas-${MODO}.json`, JSON.stringify({ duracion: +acc.toFixed(3), inicios }, null, 1));
+console.log("Listo:", destino, `${acc.toFixed(1)} s`, inicios);

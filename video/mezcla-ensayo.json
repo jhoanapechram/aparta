@@ -1,277 +1,425 @@
 {
- "duracion": 156.97,
- "musica": {
-  "groove_desde": 20.9,
-  "resuelve_en": 147.0,
-  "volumen": 0.32
- },
+ "volumen_voz": 1.6,
  "volumen_efectos": 0.5,
+ "musica": {
+  "volumen": 0.45,
+  "reloj": [
+   [
+    [
+     "01",
+     0
+    ],
+    [
+     "02",
+     0.9
+    ]
+   ],
+   [
+    [
+     "04",
+     12.0
+    ],
+    [
+     "04",
+     17.1
+    ]
+   ]
+  ],
+  "groove": [
+   [
+    [
+     "02",
+     0.9
+    ],
+    [
+     "04",
+     12.0
+    ]
+   ],
+   [
+    [
+     "04",
+     17.1
+    ],
+    [
+     "05",
+     0.5
+    ]
+   ],
+   [
+    [
+     "05b",
+     0
+    ],
+    [
+     "06",
+     0.5
+    ]
+   ]
+  ],
+  "suave": [
+   [
+    [
+     "05",
+     0.5
+    ],
+    [
+     "05b",
+     0
+    ]
+   ]
+  ],
+  "resuelve": [
+   "06",
+   0.5
+  ]
+ },
+ "transiciones": [
+  "02b",
+  "03",
+  "04",
+  "05",
+  "05b",
+  "06a",
+  "06"
+ ],
  "voz": [
   {
    "archivo": "tomas/voz/voz1.wav",
    "desde": 0,
    "hasta": 16.15,
+   "escena": "01",
    "en": 0.0
   },
   {
    "archivo": "tomas/voz/voz2.wav",
    "desde": 0,
    "hasta": 9.4,
-   "en": 20.6
+   "escena": "02",
+   "en": 0.6
   },
   {
    "archivo": "tomas/voz/voz2.wav",
    "desde": 9.4,
    "hasta": 19.8,
-   "en": 32.6
+   "escena": "02b",
+   "en": 0.6
   },
   {
    "archivo": "tomas/voz/voz3.wav",
    "desde": 0,
    "hasta": 2.65,
-   "en": 44.0
+   "escena": "03",
+   "en": 0.5
   },
   {
    "archivo": "tomas/voz/voz3.wav",
    "desde": 2.65,
    "hasta": 6.2,
-   "en": 49.6
+   "escena": "03",
+   "en": 6.1
   },
   {
    "archivo": "tomas/voz/voz3.wav",
    "desde": 6.2,
    "hasta": 11.43,
-   "en": 53.8
+   "escena": "03",
+   "en": 10.3
   },
   {
    "archivo": "tomas/voz/voz4.wav",
    "desde": 0,
    "hasta": 7.6,
-   "en": 59.0
+   "escena": "04",
+   "en": 1.3
   },
   {
    "archivo": "tomas/voz/voz4.wav",
    "desde": 7.6,
    "hasta": 12.85,
-   "en": 74.0
+   "escena": "04",
+   "en": 16.1
   },
   {
    "archivo": "tomas/voz/voz4.wav",
    "desde": 12.85,
    "hasta": 16.9,
-   "en": 80.15
+   "escena": "04",
+   "en": 22.25
   },
   {
    "archivo": "tomas/voz/voz5.wav",
    "desde": 0,
    "hasta": 15.36,
-   "en": 86.0
+   "escena": "05",
+   "en": 1.2
   },
   {
    "archivo": "tomas/voz/voz6.wav",
    "desde": 0,
    "hasta": 19.0,
-   "en": 104.5
+   "escena": "05",
+   "en": 19.7
   },
   {
    "archivo": "tomas/voz/voz6.wav",
    "desde": 19.0,
    "hasta": 29.7,
-   "en": 124.6
+   "escena": "05b",
+   "en": 0.3
   },
   {
    "archivo": "tomas/voz/voz6.wav",
    "desde": 29.7,
    "hasta": 34.6,
-   "en": 141.1
+   "escena": "06a",
+   "en": 0.4
   },
   {
    "archivo": "tomas/voz/voz6.wav",
    "desde": 34.6,
    "hasta": 38.68,
-   "en": 148.0
+   "escena": "06",
+   "en": 1.0
   }
  ],
  "efectos": [
   {
    "tipo": "pop",
+   "escena": "01",
    "en": 0.45,
    "g": 0.6
   },
   {
    "tipo": "pop",
+   "escena": "01",
    "en": 1.45,
    "g": 0.6
   },
   {
    "tipo": "pop",
-   "en": 2.4499999999999997,
+   "escena": "01",
+   "en": 2.45,
    "g": 0.6
   },
   {
    "tipo": "pop",
-   "en": 3.4499999999999997,
+   "escena": "01",
+   "en": 3.45,
    "g": 0.6
   },
   {
    "tipo": "pop",
-   "en": 4.6499999999999995,
+   "escena": "01",
+   "en": 4.65,
    "g": 0.6
   },
   {
    "tipo": "pop",
+   "escena": "01",
    "en": 5.55,
    "g": 0.6
   },
   {
    "tipo": "pop",
-   "en": 6.6499999999999995,
+   "escena": "01",
+   "en": 6.65,
    "g": 0.6
   },
   {
    "tipo": "pop",
+   "escena": "01",
    "en": 7.95,
    "g": 0.6
   },
   {
    "tipo": "pop",
+   "escena": "01",
    "en": 9.05,
    "g": 0.6
   },
   {
    "tipo": "pop",
+   "escena": "01",
    "en": 10.15,
    "g": 0.6
   },
   {
    "tipo": "pop",
-   "en": 11.850000000000001,
+   "escena": "01",
+   "en": 11.85,
    "g": 0.6
   },
   {
    "tipo": "pop",
-   "en": 12.850000000000001,
+   "escena": "01",
+   "en": 12.85,
    "g": 0.6
   },
   {
    "tipo": "pop",
-   "en": 13.950000000000001,
+   "escena": "01",
+   "en": 13.95,
    "g": 0.6
   },
   {
    "tipo": "vence",
+   "escena": "01",
    "en": 15.2
   },
   {
    "tipo": "abrir",
-   "en": 20.9
+   "escena": "02",
+   "en": 0.9
   },
   {
    "tipo": "vence",
-   "en": 24.6
+   "escena": "02",
+   "en": 4.6
   },
   {
    "tipo": "vuelo",
-   "en": 25.1
+   "escena": "02",
+   "en": 5.1
   },
   {
    "tipo": "vuelo",
-   "en": 26.1
+   "escena": "02",
+   "en": 6.1
   },
   {
    "tipo": "vuelo",
-   "en": 26.3,
+   "escena": "02",
+   "en": 6.3,
    "g": 0.7
   },
   {
    "tipo": "sello",
-   "en": 26.6
+   "escena": "02",
+   "en": 6.6
   },
   {
    "tipo": "sello",
-   "en": 27.6
+   "escena": "02",
+   "en": 7.6
   },
   {
    "tipo": "sello",
-   "en": 28.0
+   "escena": "02",
+   "en": 8.0
   },
   {
    "tipo": "abrir",
-   "en": 40.6
+   "escena": "02b",
+   "en": 8.6
   },
   {
    "tipo": "timbre",
-   "en": 50.1
+   "escena": "03",
+   "en": 6.6
   },
   {
    "tipo": "sello",
-   "en": 54.5
+   "escena": "03",
+   "en": 11.0
   },
   {
    "tipo": "vence",
-   "en": 74.8
+   "escena": "04",
+   "en": 16.9
   },
   {
    "tipo": "timbre",
-   "en": 75.4
+   "escena": "04",
+   "en": 17.5
   },
   {
    "tipo": "sello",
-   "en": 80.5
+   "escena": "04",
+   "en": 22.6
   },
   {
    "tipo": "tick",
-   "en": 87.0,
+   "escena": "05",
+   "en": 2.2,
    "g": 0.8
   },
   {
    "tipo": "tick",
-   "en": 88.35,
+   "escena": "05",
+   "en": 3.55,
    "g": 0.8
   },
   {
    "tipo": "tick",
-   "en": 89.7,
+   "escena": "05",
+   "en": 4.9,
    "g": 0.8
   },
   {
    "tipo": "tick",
-   "en": 91.05,
+   "escena": "05",
+   "en": 6.25,
    "g": 0.8
   },
   {
    "tipo": "tick",
-   "en": 92.4,
+   "escena": "05",
+   "en": 7.6,
    "g": 0.8
   },
   {
    "tipo": "tick",
-   "en": 93.75,
+   "escena": "05",
+   "en": 8.95,
    "g": 0.8
   },
   {
    "tipo": "rechazo",
-   "en": 100.25
+   "escena": "05",
+   "en": 15.45
   },
   {
    "tipo": "rechazo",
-   "en": 106.1
+   "escena": "05",
+   "en": 21.3
   },
   {
    "tipo": "vuelo",
-   "en": 130.3
+   "escena": "05b",
+   "en": 5.5
   },
   {
    "tipo": "sello",
-   "en": 133.4
+   "escena": "05b",
+   "en": 8.6
   },
   {
    "tipo": "abrir",
-   "en": 147.2
+   "escena": "06",
+   "en": 0.2
   },
   {
    "tipo": "sello",
-   "en": 149.6
+   "escena": "06",
+   "en": 2.6
+  },
+  {
+   "tipo": "impacto",
+   "escena": "02",
+   "en": 0.9,
+   "g": 0.55
+  },
+  {
+   "tipo": "subida",
+   "escena": "04",
+   "en": 14.1
+  },
+  {
+   "tipo": "impacto",
+   "escena": "04",
+   "en": 17.1,
+   "g": 0.8
   }
  ]
 }

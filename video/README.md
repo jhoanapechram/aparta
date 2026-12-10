@@ -15,7 +15,8 @@ El guion de narración, la guía de grabación y el checklist están en el doc d
 | `escenas/comun.css`, `comun.js` | Tokens de la marca, Turnito en SVG y el reloj de cada escena |
 | `scripts/render-escena.mjs` | Dibuja una escena cuadro por cuadro a MP4 1920×1080, 30 fps |
 | `scripts/grabar-ensayo.mjs` | Graba la app real en modo simulado (tomas A a E) |
-| `scripts/compone.mjs` | Pone las tomas sobre placas con la marca y une el corte completo |
+| `scripts/compone.mjs` | Pone las tomas sobre placas con la marca (04 y 05b en 4K), mueve la cámara y une todo con transiciones |
+| `scripts/camara.py` | Cámara virtual: acerca y recorre un video según puntos clave (`camara` en `tiempos.json`) |
 | `scripts/reiniciar-ensayo.sh` | Levanta la app en modo simulado con una base limpia en :3100 |
 
 Cada escena HTML se puede abrir en el navegador y se reproduce sola; con `?t=12.5` se queda en ese segundo.
@@ -53,9 +54,10 @@ La narración se graba por escenas y se limpia a WAV mono de 48 kHz:
 
 ```bash
 ffmpeg -i grabacion.m4a -af "highpass=f=90,afftdn=nf=-40:nr=8,equalizer=f=250:t=q:w=1.2:g=-3,equalizer=f=3000:t=q:w=1.5:g=4,equalizer=f=6500:t=q:w=1:g=-2,highshelf=f=9000:g=2,acompressor=threshold=-24dB:ratio=4:attack=5:release=100:makeup=4,alimiter=limit=0.9" -ar 48000 -ac 1 tomas/voz/voz1.wav
-python3 scripts/mezcla.py mezcla-ensayo.json salida/audio-ensayo.wav
+python3 scripts/mezcla.py mezcla-ensayo.json salida/escenas-ensayo.json salida/audio-ensayo.wav
 ffmpeg -i salida/aparta-demo-ensayo.mp4 -i salida/audio-ensayo.wav -map 0:v -map 1:a -c:v copy -af "loudnorm=I=-14:TP=-1:LRA=9" -ac 2 -c:a aac -b:a 192k -shortest salida/aparta-demo-con-voz.mp4
 ```
 
-`mezcla-ensayo.json` dice qué pedazo de cada grabación va en qué segundo del video, y en qué segundo suena cada efecto.
+`mezcla-ensayo.json` ancla cada pedazo de voz y cada efecto a una escena (segundos desde que empieza), así las transiciones no los desfasan.
+También dice en qué tramos la música va completa, suave o en tensión (solo pad y reloj).
 La música y los efectos se sintetizan en `mezcla.py` (originales, sin archivos de terceros); la música baja sola cuando hay voz.

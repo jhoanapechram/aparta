@@ -24,7 +24,11 @@
   #rama .op { margin-top: 18px; font: 500 27px/1.35 "Instrument Sans"; color: var(--lila); }
   #rama .op b { color: var(--papel); font-weight: 700; }
 
-  #pruebas { left: 120px; top: 760px; width: 880px; }
+  #pruebas { left: 120px; top: 760px; width: 820px; }
+  #captura { left: 1000px; top: 760px; width: 800px; }
+  #captura .marco { width: 800px; height: 214px; overflow: hidden; border-radius: 14px; box-shadow: 0 20px 50px -14px rgb(0 0 0 / .5), 0 0 0 2px rgb(177 190 226 / .45); }
+  #captura img { width: 800px; display: block; margin-top: -26px; }
+  #captura .pie2 { font: 500 22px "Instrument Sans"; color: var(--lila); margin-top: 12px; }
   #pruebas .tit { font-size: 34px; margin-bottom: 22px; }
   .prueba { margin-top: 14px; font: 500 26px/1.3 "Instrument Sans"; color: var(--lila); }
   .prueba b { color: var(--papel); font-weight: 700; }
@@ -55,6 +59,10 @@
     <div class="prueba"><b>Pago real de $1 con CoDi,</b> confirmado hoy en producción:</div>
     <div class="log">[webhook] payment_link.status_updated {"outcome":"aplicado","duplicate":false}</div>
     <div class="prueba"><b>27 pruebas automáticas</b> de pagos, cascada y reembolsos pasan.</div>
+  </div>
+  <div id="captura" class="abs">
+    <div class="marco"><img src="recursos/produccion-pagado.png" alt=""></div>
+    <div class="pie2">La Pantalla en producción, después del pago real. 9 de diciembre, 17:51.</div>
   </div>
 
 <script src="comun.js"></script>
@@ -126,8 +134,9 @@
     $("e3b").style.opacity = seg(t, T3 + 2 * PASO, T3 + 2 * PASO + 0.3) * (1 - seg(t, T3 + 2 * PASO + 2, T3 + 2 * PASO + 2.5));
 
     // Pago tardío y pruebas
-    const r = seg(t, 25.5, 26.4); $("rama").style.opacity = r; $("rama").style.transform = `translateY(${(1 - r) * 24}px)`;
-    const pr = seg(t, 31, 31.9); $("pruebas").style.opacity = pr; $("pruebas").style.transform = `translateY(${(1 - pr) * 24}px)`;
+    const r = seg(t, 25.5, 26.4) * (1 - seg(t, 30.4, 31)); $("rama").style.opacity = r; $("rama").style.transform = `translateY(${(1 - seg(t, 25.5, 26.4)) * 24}px)`;
+    const cp = seg(t, 32, 32.9); $("captura").style.opacity = cp; $("captura").style.transform = `translateY(${(1 - cp) * 24}px) rotate(${-1.2 * cp}deg)`;
+    const pr = seg(t, 31.2, 32); $("pruebas").style.opacity = pr; $("pruebas").style.transform = `translateY(${(1 - pr) * 24}px)`;
   }
   escena({ dur: 40, draw });
 </script>

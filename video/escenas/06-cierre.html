@@ -5,21 +5,30 @@
 <title>06 · Cierre</title>
 <link rel="stylesheet" href="comun.css">
 <style>
-  #centro { left: 0; right: 0; top: 250px; text-align: center; }
+  #centro { left: 0; right: 0; top: 170px; text-align: center; }
   #lema { font-size: 64px; line-height: 1.08; color: var(--indigo); margin-top: 56px; }
-  #creditos { left: 0; right: 0; top: 860px; text-align: center; font: 500 28px/1.5 "Instrument Sans"; color: var(--gris); }
+  #creditos { left: 0; right: 0; top: 800px; display: flex; justify-content: center; align-items: center; gap: 34px; font: 500 26px/1.45 "Instrument Sans"; color: var(--gris); }
+  #qr { width: 170px; height: 170px; padding: 14px; background: var(--crema); border-radius: 18px; }
+  #qr svg { width: 100%; height: 100%; display: block; }
+  #creditos .prueba { font-size: 34px; color: var(--indigo); margin-bottom: 4px; }
   #creditos b { color: var(--indigo); font-weight: 700; }
 </style>
 </head>
 <body>
   <div id="centro" class="abs"><div id="logo"></div><div id="lema" class="cond">Pagas y es tuyo.<br>Si no, pasa al siguiente.</div></div>
   <div id="creditos" class="abs">
-    <div><b>aparta-production.up.railway.app</b></div>
-    <div>Hecho con la API de Pey y CoDi. Dúo Binario, Hackatón México 2026.</div>
+    <div id="qr"></div>
+    <div>
+      <div class="prueba cond">Escanéalo y aparta un lugar.</div>
+      <div><b style="color:var(--indigo)">aparta-production.up.railway.app</b></div>
+      <div>Hecho con la API de Pey y CoDi. Dúo Binario, Hackatón México 2026.</div>
+    </div>
   </div>
 <script src="comun.js"></script>
+<script src="recursos/qr-sitio.js"></script>
 <script>
   const $logo = document.getElementById("logo");
+  document.getElementById("qr").innerHTML = QR;
   const html = (m) => logoAparta(220, { mood: m });
   let actual = "";
   function draw(t) {

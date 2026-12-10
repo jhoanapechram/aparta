@@ -1,17 +1,22 @@
-"""Mezcla de audio del video: narración acomodada a cada escena, música de fondo y efectos.
+"""Mezcla de audio del video: narración acomodada a cada escena, música de fondo y efectos. Estéreo, 48 kHz.
 
-Todo se sintetiza aquí (música y efectos son originales, sin archivos de terceros).
-Uso:  python3 scripts/mezcla.py mezcla-ensayo.json salida/audio.wav
-La narración llega ya limpia en WAV mono a 48 kHz (filtros en el README).
+Todo se sintetiza aquí (música y efectos originales, sin archivos de terceros).
+Uso:  python3 scripts/mezcla.py mezcla-ensayo.json salida/escenas-ensayo.json salida/audio.wav
+- mezcla-*.json: voz y efectos, cada uno anclado a una escena ("escena" + "en" segundos desde que empieza).
+- escenas-*.json: lo deja compone.mjs; dice en qué segundo empieza cada escena del corte final.
 """
 import json, sys, wave
 import numpy as np
+from scipy.signal import fftconvolve, butter, sosfilt
 
 SR = 48000
 spec = json.load(open(sys.argv[1]))
-DUR = spec["duracion"]
+esc = json.load(open(sys.argv[2]))
+DUR = esc["duracion"]
 N = int(DUR * SR)
+INI = esc["inicios"]
 rng = np.random.default_rng(7)
+A = lambda escena, en: INI[escena] + en  # segundo absoluto
 
 
 def leer(path):
@@ -22,129 +27,184 @@ def leer(path):
 
 def env(n, a=0.005, r=0.3):
     t = np.arange(n) / SR
-    return np.minimum(1, t / a) * np.exp(-t / r)
+    return np.minimum(1, t / max(a, 1e-4)) * np.exp(-t / r)
 
 
-def nota(f, d, tipo="sine", a=0.005, r=0.4):
+def tono(f, d, tipo="sine", a=0.005, r=0.4):
     n = int(d * SR); t = np.arange(n) / SR
     if tipo == "tri":
         w = 2 / np.pi * np.arcsin(np.sin(2 * np.pi * f * t))
     elif tipo == "bell":
         w = np.sin(2 * np.pi * f * t) + 0.35 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t / 0.15) + 0.2 * np.sin(2 * np.pi * f * 5.4 * t) * np.exp(-t / 0.06)
+    elif tipo == "pluck":
+        w = np.sin(2 * np.pi * f * t) + 0.3 * np.sin(4 * np.pi * f * t) * np.exp(-t / 0.08)
     else:
         w = np.sin(2 * np.pi * f * t)
     return w * env(n, a, r)
 
 
-def poner(buf, x, t, g=1.0):
+def poner(buf, x, t, g=1.0, pan=0.0):
+    """Suma x en buf (estéreo, forma (2, N)) desde el segundo t, con paneo -1..1."""
     i = int(t * SR)
-    if i >= len(buf): return
-    x = x[: len(buf) - i]
-    buf[i : i + len(x)] += g * x
+    if i >= buf.shape[1] or i + len(x) <= 0: return
+    if i < 0: x = x[-i:]; i = 0
+    x = x[: buf.shape[1] - i]
+    buf[0, i : i + len(x)] += g * x * np.sqrt((1 - pan) / 2) * 1.414
+    buf[1, i : i + len(x)] += g * x * np.sqrt((1 + pan) / 2) * 1.414
+
+
+def filtro(x, tipo, f, orden=2):
+    return sosfilt(butter(orden, f, tipo, fs=SR, output="sos"), x, axis=-1)
+
+
+def reverb(x, segundos=2.2, mezcla=0.25):
+    """Reverb por convolución con una cola de ruido que decae (distinta en cada canal)."""
+    n = int(segundos * SR); t = np.arange(n) / SR
+    ir = np.stack([rng.standard_normal(n), rng.standard_normal(n)]) * np.exp(-t / (segundos / 6.9))
+    ir = filtro(ir, "lowpass", 5000)
+    ir[:, : int(0.012 * SR)] = 0  # predelay
+    ir /= np.sqrt((ir ** 2).sum(axis=1, keepdims=True))
+    mojado = np.stack([fftconvolve(x[c], ir[c])[: x.shape[1]] for c in range(2)])
+    return x * (1 - mezcla) + mojado * mezcla * 2.2
 
 
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 
 # ---------- Efectos ----------
 def fx(nombre):
-    if nombre == "pop":  # mensaje que llega al chat
-        n = int(0.06 * SR); t = np.arange(n) / SR
-        return np.sin(2 * np.pi * (900 + 3000 * t) * t) * env(n, 0.002, 0.02) * 0.5
-    if nombre == "tick":  # el pulso llega a un nodo
+    if nombre == "pop":
+        n = int(0.07 * SR); t = np.arange(n) / SR
+        return np.sin(2 * np.pi * (700 + 2600 * t) * t) * env(n, 0.002, 0.025) * 0.5
+    if nombre == "tick":
         n = int(0.03 * SR)
-        return rng.standard_normal(n) * env(n, 0.0005, 0.004) * 0.25 + nota(2000, 0.03, r=0.01) * 0.3
-    if nombre == "sello":  # golpe del sello PAGADO
-        n = int(0.35 * SR); t = np.arange(n) / SR
-        golpe = np.sin(2 * np.pi * (140 * np.exp(-t * 18) + 55) * t) * env(n, 0.001, 0.09)
-        click = rng.standard_normal(n) * env(n, 0.0005, 0.008) * 0.4
+        return rng.standard_normal(n) * env(n, 0.0005, 0.004) * 0.25 + tono(2200, 0.03, r=0.01) * 0.25
+    if nombre == "sello":
+        n = int(0.45 * SR); t = np.arange(n) / SR
+        golpe = np.sin(2 * np.pi * (150 * np.exp(-t * 18) + 52) * t) * env(n, 0.001, 0.11)
+        click = filtro(rng.standard_normal(n), "bandpass", [800, 4000]) * env(n, 0.0005, 0.012) * 0.6
         return (golpe + click) * 0.9
-    if nombre == "abrir":  # sonido de marca: Do5, Sol5, Do6 en triangular
-        out = np.zeros(int(1.2 * SR))
-        for k, m in enumerate([72, 79, 84]):
-            poner(out, nota(hz(m), 0.9, "tri", r=0.35), k * 0.09, 0.35)
-        return out
-    if nombre == "timbre":  # llega el cobro CoDi: dos campanitas
+    if nombre == "abrir":  # sonido de marca de la app: Do5, Sol5, Do6
         out = np.zeros(int(1.4 * SR))
-        poner(out, nota(hz(88), 1.0, "bell", r=0.35), 0, 0.3)
-        poner(out, nota(hz(84), 1.2, "bell", r=0.45), 0.16, 0.3)
+        for k, m in enumerate([72, 79, 84]):
+            i = int(k * 0.09 * SR); x = tono(hz(m), 1.2, "tri", r=0.4) * 0.35
+            out[i : i + len(x)] += x[: len(out) - i]
         return out
-    if nombre == "vence":  # se acabó el tiempo
-        out = np.zeros(int(0.9 * SR))
-        poner(out, nota(hz(67), 0.5, "tri", r=0.2), 0, 0.25)
-        poner(out, nota(hz(60), 0.7, "tri", r=0.3), 0.14, 0.25)
+    if nombre == "timbre":  # llega el cobro CoDi
+        out = np.zeros(int(1.5 * SR))
+        for d, m in [(0, 88), (0.16, 84)]:
+            i = int(d * SR); x = tono(hz(m), 1.2, "bell", r=0.4) * 0.3
+            out[i : i + len(x)] += x[: len(out) - i]
+        return out
+    if nombre == "vence":
+        out = np.zeros(int(1.0 * SR))
+        for d, m in [(0, 67), (0.14, 60)]:
+            i = int(d * SR); x = tono(hz(m), 0.7, "tri", r=0.25) * 0.25
+            out[i : i + len(x)] += x[: len(out) - i]
         return out
     if nombre == "rechazo":
-        n = int(0.18 * SR); t = np.arange(n) / SR
-        return np.sign(np.sin(2 * np.pi * (170 - 200 * t) * t)) * env(n, 0.002, 0.06) * 0.12
-    if nombre == "vuelo":  # una persona de la fila pasa a su lugar
-        n = int(0.4 * SR); t = np.arange(n) / SR
-        ruido = np.convolve(rng.standard_normal(n), np.ones(30) / 30, "same")
-        return ruido * np.sin(np.pi * t / 0.4) ** 2 * 0.6
+        n = int(0.22 * SR); t = np.arange(n) / SR
+        return filtro(np.sign(np.sin(2 * np.pi * (180 - 220 * t) * t)), "lowpass", 1800) * env(n, 0.002, 0.07) * 0.22
+    if nombre in ("vuelo", "transicion"):
+        d = 0.4 if nombre == "vuelo" else 0.7
+        n = int(d * SR); t = np.arange(n) / SR
+        ruido = rng.standard_normal(n + 2000)
+        out = np.zeros(n); paso = int(0.02 * SR)
+        for i in range(0, n, paso):  # un pasabanda que sube y baja
+            fc = 400 + 3000 * np.sin(np.pi * i / n)
+            out[i : i + paso] = filtro(ruido[i : i + paso + 400], "bandpass", [fc * 0.7, fc * 1.4])[: min(paso, n - i)]
+        return out * np.sin(np.pi * t / d) ** 2 * (0.7 if nombre == "vuelo" else 0.45)
+    if nombre == "subida":  # tensión antes de que el lugar pase a la fila
+        d = 3.0; n = int(d * SR); t = np.arange(n) / SR
+        ruido = filtro(rng.standard_normal(n), "highpass", 2500) * (t / d) ** 2 * 0.25
+        sube = np.sin(2 * np.pi * (200 * t + 300 * t ** 2 / d)) * (t / d) ** 2 * 0.12
+        return ruido + sube
+    if nombre == "impacto":
+        n = int(1.6 * SR); t = np.arange(n) / SR
+        sub = np.sin(2 * np.pi * (70 * np.exp(-t * 4) + 38) * t) * env(n, 0.002, 0.45)
+        golpe = filtro(rng.standard_normal(n), "lowpass", 3000) * env(n, 0.001, 0.08) * 0.5
+        return (sub + golpe) * 0.8
     raise ValueError(nombre)
 
 
-# ---------- Música: pad cálido, arpegio y pulso suave, 90 BPM ----------
+# ---------- Música ----------
 def musica():
+    """Pad cálido, bajo, arpegio y pulso suave a 90 BPM. Las secciones siguen la historia del video."""
     bpm = 90; beat = 60 / bpm; compas = 4 * beat
-    acordes = [[48, 55, 64, 71, 74], [45, 52, 60, 67, 71], [41, 48, 57, 64, 67], [43, 50, 59, 64, 69]]  # Cmaj9 Am9 Fmaj7 G6
-    m = np.zeros(N)
-    pad = np.zeros(N); arp = np.zeros(N); kick = np.zeros(N); hat = np.zeros(N)
-    inicio_groove = spec["musica"]["groove_desde"]
-    fin = spec["musica"]["resuelve_en"]
+    acordes = [[48, 55, 64, 71, 74], [45, 52, 60, 67, 71], [41, 48, 57, 64, 67], [43, 50, 59, 62, 69]]  # Cmaj9 Am9 Fmaj7 G6
+    sec = spec["musica"]
+    tramos = lambda clave: [(A(*a), A(*b)) for a, b in sec[clave]]
+    groove, suave, reloj = tramos("groove"), tramos("suave"), tramos("reloj")
+    fin = A(*sec["resuelve"])
+    en = lambda t, ts: any(a - 0.01 <= t < b for a, b in ts)
+
+    pad = np.zeros((2, N)); arp = np.zeros((2, N)); bajo = np.zeros((2, N)); pulso = np.zeros((2, N))
     t = 0.0; k = 0
     while t < DUR:
         ac = acordes[k % 4] if t < fin else acordes[0]
-        dur = compas + 0.6
+        d = compas + 0.8 if t < fin else DUR - t
         for mm in ac:
-            n = int(dur * SR); tt = np.arange(n) / SR
-            f = hz(mm)
-            w = (np.sin(2 * np.pi * f * tt) + 0.5 * np.sin(2 * np.pi * f * 1.003 * tt) + 0.25 * np.sin(2 * np.pi * 2 * f * tt))
-            e = np.minimum(1, tt / 0.6) * np.minimum(1, (dur - tt) / 0.6)
-            poner(pad, w * e, t, 0.035)
-        if t >= inicio_groove - 0.01 and t < fin:
-            for b in range(8):  # arpegio en octavos
+            n = int(d * SR); tt = np.arange(n) / SR; f = hz(mm)
+            e = np.minimum(1, tt / 0.7) * np.minimum(1, np.maximum(0, d - tt) / 0.8)
+            for lado, det in ((-0.7, 0.998), (0.7, 1.002)):
+                w = np.sin(2 * np.pi * f * det * tt) + 0.3 * np.sin(2 * np.pi * 2 * f * det * tt + 1.3)
+                poner(pad, w * e, t, 0.022, lado)
+        if t >= fin: break
+        if en(t, groove) or en(t, suave):
+            for b in range(8):
                 mm = ac[[1, 2, 3, 4, 3, 2, 3, 4][b]] + 12
-                poner(arp, nota(hz(mm), 0.5, "tri", r=0.18), t + b * beat / 2, 0.045)
+                poner(arp, tono(hz(mm), 0.6, "pluck", r=0.2), t + b * beat / 2, 0.05, [-0.45, 0.45][b % 2])
+        if en(t, groove):
             for b in range(4):
-                n = int(0.3 * SR); tt = np.arange(n) / SR
+                n = int(0.35 * SR); tt = np.arange(n) / SR
                 if b in (0, 2):
-                    poner(kick, np.sin(2 * np.pi * (100 * np.exp(-tt * 25) + 45) * tt) * env(n, 0.002, 0.12), t + b * beat, 0.35)
-                h = np.diff(rng.standard_normal(int(0.05 * SR)), prepend=0) * env(int(0.05 * SR), 0.001, 0.012)
-                poner(hat, h, t + b * beat + beat / 2, 0.05)
-        elif t < inicio_groove:  # antes de Aparta: solo un reloj que marca el tiempo
+                    poner(pulso, np.sin(2 * np.pi * (95 * np.exp(-tt * 28) + 44) * tt) * env(n, 0.002, 0.13), t + b * beat, 0.4)
+                h = filtro(rng.standard_normal(int(0.05 * SR)), "highpass", 6000) * env(int(0.05 * SR), 0.001, 0.014)
+                poner(pulso, h, t + b * beat + beat / 2, 0.12, 0.3)
+            raiz = ac[0] - 12
+            for b, dd in ((0, 1.4), (1.5, 0.45), (2, 1.4), (3.5, 0.45)):
+                n = int(dd * SR); tt = np.arange(n) / SR
+                x = (np.sin(2 * np.pi * hz(raiz) * tt) + 0.25 * np.sin(4 * np.pi * hz(raiz) * tt)) * np.minimum(1, tt / 0.01) * np.exp(-tt / 0.6)
+                poner(bajo, x, t + b * beat, 0.16)
+        if en(t, reloj):
             for b in range(4):
-                poner(hat, fx("tick"), t + b * beat, 0.5)
+                poner(pulso, fx("tick"), t + b * beat, 0.55, 0.2)
         t += compas; k += 1
-    m = pad + arp + kick + hat
-    # Entrada y salida suaves
+
+    m = reverb(pad * 0.9 + arp, 2.6, 0.35) + bajo + pulso
     tt = np.arange(N) / SR
-    m *= np.minimum(1, tt / 1.5) * np.clip((DUR - tt) / 4, 0, 1)
+    nivel = np.ones(N)
+    for a, b in reloj:
+        nivel = np.where((tt >= a) & (tt < b), 0.75, nivel)
+    m *= nivel
+    m *= np.minimum(1, tt / 1.2) * np.clip((DUR - tt) / 3.5, 0, 1)
     return m
 
 
-voz = np.zeros(N)
+# ---------- Voz ----------
+voz = np.zeros((2, N))
 for s in spec["voz"]:
     a = leer(s["archivo"])
     seg = a[int(s["desde"] * SR) : int(s["hasta"] * SR)].copy()
     f = int(0.02 * SR); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
-    poner(voz, seg, s["en"])
+    poner(voz, seg, A(s["escena"], s["en"]))
+voz = reverb(voz, 0.6, 0.06)  # un toque de sala para que la voz no suene "en seco"
 
-efectos = np.zeros(N)
+efectos = np.zeros((2, N))
 for e in spec["efectos"]:
-    poner(efectos, fx(e["tipo"]), e["en"], e.get("g", 1.0))
+    poner(efectos, fx(e["tipo"]), A(e["escena"], e["en"]), e.get("g", 1.0), e.get("pan", 0.0))
+for esc_id in spec.get("transiciones", []):  # un whoosh en cada transición
+    poner(efectos, fx("transicion"), INI[esc_id] - 0.35, 0.8)
+efectos = reverb(efectos, 1.4, 0.2)
 
 mus = musica()
-# La música baja cuando hablas (sidechain con envolvente suave).
-nivel = np.abs(voz)
-ventana = int(0.25 * SR)
-nivel = np.convolve(nivel, np.ones(ventana) / ventana, "same")
+nivel = np.convolve(np.abs(voz[0]), np.ones(int(0.25 * SR)) / int(0.25 * SR), "same")
 activo = np.clip(nivel / 0.02, 0, 1)
-suave = np.convolve(activo, np.ones(int(0.4 * SR)) / int(0.4 * SR), "same")
-mus *= 1 - 0.75 * suave
+suavizado = np.convolve(activo, np.ones(int(0.45 * SR)) / int(0.45 * SR), "same")
+mus *= 1 - 0.72 * suavizado  # la música baja cuando hablas
 
-mezcla = voz * 1.6 + mus * spec["musica"]["volumen"] + efectos * spec["volumen_efectos"]
+mezcla = voz * spec["volumen_voz"] + mus * spec["musica"]["volumen"] + efectos * spec["volumen_efectos"]
 mezcla /= max(1.0, np.abs(mezcla).max() / 0.95)
-with wave.open(sys.argv[2], "wb") as w:
-    w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
-    w.writeframes((mezcla * 32767).astype(np.int16).tobytes())
-print("listo", sys.argv[2], f"{DUR:.1f} s")
+with wave.open(sys.argv[3], "wb") as w:
+    w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
+    w.writeframes((mezcla.T * 32767).astype(np.int16).tobytes())
+print("listo", sys.argv[3], f"{DUR:.1f} s")
