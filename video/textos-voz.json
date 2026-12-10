@@ -1,0 +1,16 @@
+[
+ "Si das clases con cupo, esto te va a sonar. Seis lugares, un chat y un “ahorita te transfiero”. Unos pagan, otros ya no contestan, y tú persigues comprobantes. Llega el martes: tres lugares vacíos… y cuatro personas que sí querían ir.",
+ "Con Aparta, el lugar se aparta pagando. Si alguien no paga a tiempo, o ya no puede ir, su lugar pasa solo al siguiente de la fila, con su propio cobro.",
+ "Para el estudio es un formulario: precio, lugares y cuánto tiempo hay para pagar. Abres inscripciones y compartes el enlace, o proyectas la pantalla con el QR.",
+ "Ana aparta con su nombre y su celular.",
+ "Le llega un cobro CoDi a la app de su banco, a través de Pey.",
+ "Lo acepta… y su lugar queda confirmado. Sin tarjeta y sin comprobantes.",
+ "Ahora, lo importante. Beto aparta el último lugar, pero no paga. Caro llega después y se forma en la fila.",
+ "Se acaba su tiempo… y el lugar pasa solo a Caro, con su propio cobro.",
+ "Paga, y listo. Nadie del estudio mandó un solo mensaje.",
+ "Detrás del sello de pagado no hay una animación: hay un pago verificado. Cuando tu banco confirma, Pey le avisa a Aparta con un webhook firmado. Si la firma no es de Pey, no pasa. Y cada aviso cuenta una sola vez, aunque llegue repetido.",
+ "El lugar se guarda, y todas las pantallas se enteran al instante. ¿Y si alguien paga tarde? Si hay lugar, se respeta. Si ya no, queda por devolver, a la vista del estudio. Ningún peso se pierde en silencio. Y no es teoría: hoy hicimos un pago real de un peso con CoDi, en producción.",
+ "Un caso difícil: Ana ya pagó, pero no puede ir. Cede su lugar, pasa a la fila, y el panel marca su devolución, con el monto y a quién.",
+ "La clase llena, pagada, y sin perseguir a nadie. Esto es Aparta.",
+ "Pagas y es tuyo. Si no, pasa al siguiente."
+]

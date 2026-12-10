@@ -110,21 +110,21 @@
    "desde": 0,
    "hasta": 2.65,
    "escena": "03",
-   "en": 0.5
+   "en": 0.4
   },
   {
    "archivo": "tomas/voz/voz3.wav",
    "desde": 2.65,
    "hasta": 6.2,
    "escena": "03",
-   "en": 6.1
+   "en": 2.6
   },
   {
    "archivo": "tomas/voz/voz3.wav",
    "desde": 6.2,
    "hasta": 11.43,
    "escena": "03",
-   "en": 10.3
+   "en": 12.6
   },
   {
    "archivo": "tomas/voz/voz4.wav",
@@ -314,16 +314,6 @@
    "en": 8.6
   },
   {
-   "tipo": "timbre",
-   "escena": "03",
-   "en": 6.6
-  },
-  {
-   "tipo": "sello",
-   "escena": "03",
-   "en": 11.0
-  },
-  {
    "tipo": "vence",
    "escena": "04",
    "en": 16.9
@@ -420,6 +410,16 @@
    "escena": "04",
    "en": 17.1,
    "g": 0.8
+  },
+  {
+   "tipo": "timbre",
+   "escena": "03",
+   "en": 2.8
+  },
+  {
+   "tipo": "sello",
+   "escena": "03",
+   "en": 15.7
   }
  ]
 }

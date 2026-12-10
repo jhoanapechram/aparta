@@ -278,5 +278,108 @@
   "congelar": 3.6,
   "cobro": 14.3,
   "pagado": 18.4
+ },
+ "B_pago": {
+  "celular": "tomas/real/B-pago-celular.mp4",
+  "pantalla": "tomas/real/B-pago-pantalla.mp4",
+  "desfase_pantalla": 144.0,
+  "recorte_pantalla": {
+   "y": 215,
+   "h": 1140
+  },
+  "tramos": [
+   [
+    26.4,
+    29.1,
+    1
+   ],
+   [
+    29.3,
+    31.9,
+    1
+   ],
+   [
+    32.0,
+    40.6,
+    4
+   ],
+   [
+    42.2,
+    44.6,
+    1
+   ],
+   [
+    45.0,
+    46.8,
+    1
+   ],
+   [
+    46.8,
+    52.0,
+    4
+   ],
+   [
+    56.3,
+    64.0,
+    1
+   ]
+  ],
+  "tapar": [
+   [
+    60,
+    1010,
+    1060,
+    205,
+    26.0,
+    29.2
+   ],
+   [
+    0,
+    300,
+    1180,
+    2256,
+    31.85,
+    40.7
+   ],
+   [
+    0,
+    370,
+    1180,
+    290,
+    42.0,
+    52.1
+   ],
+   [
+    120,
+    110,
+    960,
+    390,
+    56.0,
+    59.2
+   ]
+  ],
+  "congelar": 1.5,
+  "subtitulos": [
+   [
+    "Ana aparta con su celular.",
+    0.2,
+    2.6
+   ],
+   [
+    "Le llega el cobro CoDi a la app de su banco.",
+    2.7,
+    7.4
+   ],
+   [
+    "Lo acepta con su clave del banco.",
+    7.45,
+    12.9
+   ],
+   [
+    "Pey avisa a Aparta y su lugar queda pagado, en 3 segundos.",
+    15.5,
+    null
+   ]
+  ]
  }
 }
