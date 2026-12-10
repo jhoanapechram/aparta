@@ -142,6 +142,52 @@ async function inscripcion() {
   ]);
 }
 
+
+// ---------- 03 · Inscripción con la grabación REAL del celular (producción, cobro CoDi verdadero) ----------
+async function inscripcionReal() {
+  const t = T.B_real;
+  const PH = { x: 1236, y: 60, w: 444, h: 960, r: 40 };
+  let acc = 0;
+  const out = t.tramos.map((s) => { const a = acc; acc += (s.hasta - s.desde) / s.vel; return { ...s, a, b: acc }; });
+  const dur = acc + t.congelar;
+  const sel = out.map((o) => `between(t,${o.desde},${o.hasta})`).join("+");
+  const expr = out.reduceRight((resto, o) => `if(lt(T,${o.hasta}),${o.a}+(T-${o.desde})/${o.vel},${resto})`, `${acc}`);
+  const tp = t.tapar;
+  // Tapa el número de celular mientras se escribe, quita los tiempos muertos, acelera el tecleo y congela el final.
+  const cel = salida("03r-celular", ["-i", t.archivo, "-filter_complex",
+    `[0:v]split[a][b];[b]crop=${tp.w}:${tp.h}:${tp.x}:${tp.y},boxblur=24:3[bl];[a][bl]overlay=${tp.x}:${tp.y}:enable='between(t,${tp.desde},${tp.hasta})'[c];` +
+    `[c]select='${sel}',setpts='(${expr})/TB',fps=30,scale=888:1920:flags=lanczos,tpad=stop_mode=clone:stop_duration=${t.congelar}[v]`,
+    "-map", "[v]", "-t", String(dur)]);
+  const pasos = ["Aparta con su nombre y su celular.", "Le llega el cobro CoDi a la app de su banco.", "Paga, y su lugar queda confirmado."];
+  const captura = `<div class="abs" style="left:140px;top:760px;width:900px">
+      <div style="width:900px;height:242px;overflow:hidden;border-radius:16px;box-shadow:0 24px 50px -16px rgb(22 51 111 / .45)"><img src="recursos/produccion-pagado.png" style="width:900px;display:block;margin-top:-30px"></div>
+      <div style="font:500 22px 'Instrument Sans';color:var(--gris);margin-top:12px">La Pantalla del estudio después de un pago real con CoDi, el 9 de diciembre a las 17:51.</div></div>`;
+  const placa = (k) => `${marco(PH.x, PH.y, PH.w, PH.h, PH.r)}
+    <div class="abs" style="left:140px;top:${k === 2 ? 150 : 250}px;width:920px">
+      <div style="font:600 26px 'Instrument Sans';color:var(--gris);margin-bottom:34px">Grabado en un celular real, en producción</div>
+      ${pasos.map((p, i) => `<div style="display:flex;gap:28px;align-items:baseline;margin-bottom:40px;opacity:${i <= k ? 1 : 0.28}">
+        <div class="cond num" style="font-size:40px;color:${i === k ? "var(--naranja-deep)" : "var(--indigo)"}">${i + 1}</div>
+        <div class="cond" style="font-size:52px;line-height:1.05;color:var(--indigo)">${p}</div></div>`).join("")}
+    </div>${k === 2 ? captura : ""}
+    <div class="rotulo" style="left:auto;right:${1920 - PH.x - PH.w}px;top:${PH.y - 50}px;bottom:auto;background:var(--naranja-deep)">Cobro CoDi real</div>
+    ${k === 1 ? `<div class="abs" style="left:140px;top:952px;font:500 22px 'Instrument Sans';color:var(--gris)">La notificación real de CoDi, en la app de Santander.</div>` : ""}`;
+  const placas = [];
+  for (let k = 0; k < 3; k++) placas.push(await png(`03r-placa${k}`, placa(k), { fondo: "var(--papel)" }));
+  const m = await mascara("03r-mascara", PH.w, PH.h, PH.r);
+  const vel = out.find((o) => o.vel !== 1);
+  const badge = await png("03r-vel", `<div class="abs" style="left:${PH.x + PH.w / 2}px;transform:translateX(-50%);top:${PH.y + 70}px;padding:10px 20px;border-radius:999px;background:var(--lila);color:var(--indigo);font:700 24px 'Instrument Sans'">Acelerado ×${vel.vel}</div>`);
+  const { f, ultimo } = capas("0:v", [{ desde: t.cobro }, { desde: t.pagado }], 3);
+  return salida("03-inscripcion", [
+    ...loopPng(placas[0], dur), "-i", cel, ...loopPng(m, dur), ...loopPng(placas[1], dur), ...loopPng(placas[2], dur), ...loopPng(badge, dur), "-i", cel,
+    "-filter_complex",
+    `${f}[1:v]scale=${PH.w}:${PH.h}:flags=lanczos,format=rgba[ph];[2:v]crop=${PH.w}:${PH.h}:0:0,format=gray[mk];[ph][mk]alphamerge[phm];[${ultimo}][phm]overlay=${PH.x}:${PH.y}[o1];` +
+    `[5:v]format=rgba,fade=in:st=${vel.a}:d=0.3:alpha=1,fade=out:st=${vel.b - 0.3}:d=0.3:alpha=1[bd];[o1][bd]overlay=0:0[o2];` +
+    // La notificación del banco, ampliada a la izquierda mientras se explica el paso 2.
+    `[6:v]crop=842:146:23:128,scale=900:-2:flags=lanczos,format=rgba,fade=in:st=${t.cobro + 0.2}:d=0.3:alpha=1,fade=out:st=${t.pagado - 0.35}:d=0.3:alpha=1[nt];[o2][nt]overlay=140:770[out]`,
+    "-map", "[out]", "-t", String(dur),
+  ]);
+}
+
 // ---------- 04 · La cascada: tres pantallas a la vez, con cámara ----------
 async function cascada() {
   const t = T.C;
@@ -191,7 +237,7 @@ async function final() {
 }
 
 console.log(`Componiendo (${MODO})`);
-const pasos = { "02b": organizador, "03": inscripcion, "04": cascada, "05b": ceder, "06a": final };
+const pasos = { "02b": organizador, "03": () => (T.B_real ? inscripcionReal() : inscripcion()), "04": cascada, "05b": ceder, "06a": final };
 if (SOLO && SOLO !== "unir") { await pasos[SOLO](); await browser.close(); process.exit(0); }
 // "unir": solo une las escenas ya compuestas (no vuelve a componer).
 const hecha = (id, nombre) => (SOLO === "unir" ? `${TMP}/${nombre}.mp4` : pasos[id]());

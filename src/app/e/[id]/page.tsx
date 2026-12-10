@@ -57,9 +57,26 @@ export default function Inscripcion({ params }: { params: Promise<{ id: string }
         setBusy(false);
         return setError(j.message ?? "No se pudo completar. Intenta de nuevo.");
       }
-      // Si ya estaba inscrito no llega llave: el boleto la toma de este navegador, o pide el enlace original.
-      const q = j.token ? `?t=${encodeURIComponent(j.token)}` : "";
-      router.push(j.holdId ? `/h/${j.holdId}${q}` : `/w/${j.waitlistId}${q}`);
+      // Si ya estaba inscrito no llega llave (por seguridad): sirve la de este navegador, si la tiene.
+      const kind = j.holdId ? "h" : "w";
+      const destino = j.holdId ?? j.waitlistId;
+      let llave: string | null = j.token || null;
+      if (!llave) {
+        try {
+          llave = localStorage.getItem(`aparta:t:${kind}:${destino}`);
+        } catch {
+          /* sin almacenamiento */
+        }
+      }
+      if (!llave) {
+        setBusy(false);
+        return setError(
+          j.holdId
+            ? "Este celular ya tiene un lugar en esta clase. Ábrelo con el enlace de tu boleto, en el navegador donde apartaste."
+            : "Este celular ya está en la fila de esta clase. Ábrela con el enlace que recibiste, en el navegador donde te formaste."
+        );
+      }
+      router.push(`/${kind}/${destino}?t=${encodeURIComponent(llave)}`);
     } catch {
       setBusy(false);
       setError("No se pudo conectar. Revisa tu internet e intenta de nuevo.");

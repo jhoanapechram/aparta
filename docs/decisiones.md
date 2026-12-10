@@ -107,3 +107,9 @@ Escenas de marca en HTML con un `draw(t)` puro, dibujadas cuadro por cuadro con 
 tomas de la app real grabadas con el screencast de Chrome. Todo en `video/`, con su propio `package.json`,
 excluido de `tsc` y fuera del despliegue: no toca pagos, webhooks, llaves ni la base. Las tomas del ensayo son modo
 simulado y lo dicen en pantalla; las reales se graban a mano con 7 min para pagar (el cobro CoDi vive al menos 360 s).
+
+## 21. Inscribirse dos veces con el mismo celular (9 dic)
+En una toma real, la persona apartó desde el lector de QR del iPhone (su propio almacenamiento) y luego volvió a
+apartar desde Safari con el mismo celular. Por seguridad la API no devuelve la llave en un registro repetido, y el
+boleto salía "No encontramos tu boleto". Ahora la Inscripción usa la llave guardada en ese navegador si la hay; si no,
+dice que ese celular ya tiene lugar y que lo abra con su enlace. La API no cambia.

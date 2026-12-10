@@ -247,5 +247,36 @@
     1.14
    ]
   ]
+ },
+ "B_real": {
+  "archivo": "tomas/real/B-real.mov",
+  "tramos": [
+   {
+    "desde": 1.8,
+    "hasta": 5.3,
+    "vel": 1
+   },
+   {
+    "desde": 6.0,
+    "hasta": 24.0,
+    "vel": 2
+   },
+   {
+    "desde": 24.0,
+    "hasta": 31.0,
+    "vel": 1
+   }
+  ],
+  "tapar": {
+   "x": 72,
+   "y": 800,
+   "w": 1036,
+   "h": 200,
+   "desde": 17.5,
+   "hasta": 24.6
+  },
+  "congelar": 3.6,
+  "cobro": 14.3,
+  "pagado": 18.4
  }
 }
