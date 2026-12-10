@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>02 · Lo mismo, con Aparta</title>
+<link rel="stylesheet" href="comun.css">
+<style>
+  #clase { left: 120px; top: 110px; width: 780px; }
+  #clase .cuando { font: 500 26px "Instrument Sans"; color: var(--gris); }
+  #clase h1 { font-size: 68px; color: var(--indigo); margin-top: 10px; }
+  #lugares { position: absolute; left: 120px; top: 300px; width: 780px; height: 560px; }
+  .lugar { width: 376px; height: 150px; overflow: hidden; }
+  .lugar .n { position: absolute; left: 30px; top: 50%; transform: translateY(-50%); font-size: 40px; }
+  .lugar .quien { position: absolute; left: 116px; top: 38px; font-size: 32px; white-space: nowrap; }
+  .lugar .nota { position: absolute; left: 116px; top: 86px; font: 500 22px "Instrument Sans"; color: var(--gris); white-space: nowrap; }
+  .lugar .marco { position: absolute; inset: 0; border-radius: 22px; border: 3px dashed var(--naranja-deep); }
+  .lugar .barra { position: absolute; left: 116px; right: 30px; bottom: 22px; height: 6px; border-radius: 3px; background: rgb(22 51 111 / 0.18); }
+  .lugar .barra i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--naranja); }
+  .lugar .sello { right: 24px; top: 80px; font-size: 19px; padding: 4px 12px 6px; border-width: 4px; border-radius: 10px; }
+  #espera { left: 120px; top: 900px; font: 500 24px "Instrument Sans"; color: var(--gris); display: flex; gap: 12px; align-items: center; height: 48px; }
+  .p { padding: 8px 18px; border-radius: 999px; border: 2px dashed rgb(22 51 111 / 0.45); color: var(--indigo); font: 600 24px "Instrument Sans"; background: var(--papel); }
+  .vuela { position: absolute; z-index: 5; }
+
+  #viejo { left: 1040px; top: 360px; width: 780px; }
+  #viejo .grande { font-size: 104px; line-height: 1.02; color: var(--indigo); }
+  #viejo .sub { font-size: 50px; color: var(--indigo); margin-top: 26px; line-height: 1.05; }
+
+  #marca { left: 1040px; top: 300px; width: 800px; }
+  #lema { font-size: 52px; line-height: 1.08; color: var(--indigo); margin-top: 48px; }
+  #pey { font: 500 28px "Instrument Sans"; color: var(--gris); margin-top: 34px; }
+  #resumen { left: 120px; top: 900px; font-size: 34px; color: var(--indigo); }
+</style>
+</head>
+<body>
+  <div id="clase" class="abs"><div class="cuando">Martes 7:00 a.m.</div><h1 class="cond">Pilates Reformer</h1></div>
+  <div id="lugares"></div>
+  <div id="espera" class="abs"><span>En la fila</span></div>
+  <div id="resumen" class="abs cond">6 de 6 pagados. Nadie persiguió a nadie.</div>
+  <div id="viejo" class="abs">
+    <div class="grande cond">3 lugares<br>vacíos.</div>
+    <div class="sub cond">Y 4 personas que sí querían ir.</div>
+  </div>
+  <div id="marca" class="abs">
+    <div id="logo"></div>
+    <div id="lema" class="cond">Pagas y es tuyo.<br>Si no, pasa al siguiente.</div>
+    <div id="pey">Cobros con CoDi, a través de Pey.</div>
+  </div>
+
+<script src="comun.js"></script>
+<script>
+  document.getElementById("logo").innerHTML = logoAparta(150);
+  // [persona original, estado original, quién entra de la fila, cuándo se va la original, cuándo paga quien entra]
+  const L = [
+    { a: "Ana", pago: true },
+    { a: "Beto", sale: 4.6, motivo: "No pagó a tiempo", b: "Dani", paga: 6.6 },
+    { a: "Caro", sale: 5.6, motivo: "Cedió su lugar", b: "Luis", paga: 7.6 },
+    { a: "Su hermana", sale: 5.8, motivo: "Cedió su lugar", b: "Sofi", paga: 8.0 },
+    { a: "Mar", pago: true },
+    { a: "Eli", pago: true },
+  ];
+  const FILA = ["Dani", "Luis", "Sofi", "Pau"];
+
+  const $lug = document.getElementById("lugares");
+  const els = L.map((_, i) => {
+    const el = document.createElement("div");
+    el.className = "lugar boleto";
+    el.style.cssText = `left:${(i % 2) * 404}px;top:${Math.floor(i / 2) * 178}px;--perf:88px`;
+    el.innerHTML = `<div class="marco"></div><div class="perf" style="left:88px"></div><div class="n cond num">${i + 1}</div><div class="quien cond"></div><div class="nota"></div><div class="barra"><i></i></div><div class="sello">PAGADO</div>`;
+    $lug.appendChild(el);
+    return el;
+  });
+  const $esp = document.getElementById("espera");
+  const pills = FILA.map((n) => { const s = document.createElement("span"); s.className = "p"; s.textContent = n; $esp.appendChild(s); return s; });
+  // Las pastillas que vuelan de la fila al lugar: copia absoluta encima de todo.
+  const vuelan = {};
+  L.forEach((l, i) => {
+    if (!l.b) return;
+    const v = document.createElement("span"); v.className = "p vuela"; v.textContent = l.b; document.body.appendChild(v); vuelan[i] = v;
+  });
+  const rect = (el) => el.getBoundingClientRect();
+  const origen = {}; FILA.forEach((n, i) => (origen[n] = rect(pills[i])));
+  const destino = (i) => { const r = rect(els[i]); return { x: r.left + 108, y: r.top + 30 }; };
+
+  const $viejo = document.getElementById("viejo"), $marca = document.getElementById("marca"), $logo = document.getElementById("logo");
+  const $lema = document.getElementById("lema"), $pey = document.getElementById("pey"), $res = document.getElementById("resumen");
+  const VENCE = [1.2, 4.6]; // la cuenta regresiva de Beto
+
+  function draw(t) {
+    // Del cierre anterior a la marca
+    const fuera = seg(t, 0.2, 0.9);
+    $viejo.style.opacity = 1 - fuera; $viejo.style.transform = `translateY(${-30 * fuera}px)`;
+    const lp = seg(t, 0.9, 1.7, ease.back);
+    $logo.style.opacity = seg(t, 0.9, 1.3); $logo.style.transform = `translateY(${(1 - lp) * 40}px)`;
+    const lm = seg(t, 1.8, 2.5); $lema.style.opacity = lm; $lema.style.transform = `translateY(${(1 - lm) * 20}px)`;
+    const pp = seg(t, 9.2, 9.8); $pey.style.opacity = pp;
+    document.querySelector("#clase .cuando").textContent = t < 0.9 ? "Martes 7:00 a.m. Empieza la clase." : "Un día antes de la clase";
+
+    L.forEach((l, i) => {
+      const el = els[i], q = el.querySelector(".quien"), nota = el.querySelector(".nota"), barra = el.querySelector(".barra"), fill = barra.firstChild;
+      const marco = el.querySelector(".marco"), sello = el.querySelector(".sello"), n = el.querySelector(".n");
+      n.style.color = "var(--tinta)"; q.style.color = "var(--indigo)"; marco.style.opacity = 0; sello.style.opacity = 0; barra.style.opacity = 0;
+      el.style.background = "var(--crema)"; el.style.transform = "none";
+      if (l.pago) { q.textContent = l.a; nota.textContent = "Pagó"; return; }
+      // Antes de 0.9 s seguimos en la escena anterior: el lugar está vacío.
+      if (t < 0.6) {
+        el.style.background = "transparent"; marco.style.opacity = 1; n.style.color = q.style.color = "var(--naranja-deep)";
+        q.textContent = "Vacío"; nota.textContent = `${l.a} no llegó`; return;
+      }
+      const rebobina = seg(t, 0.6, 1.0);
+      if (t < l.sale) {
+        el.style.background = "var(--lila)"; q.textContent = l.a; nota.textContent = "Pagando con CoDi"; q.style.opacity = rebobina;
+        barra.style.opacity = rebobina;
+        const resto = i === 1 ? 1 - seg(t, VENCE[0], VENCE[1], (p) => p) : 1 - 0.22 * seg(t, 1.2, l.sale, (p) => p);
+        fill.style.width = resto * 100 + "%";
+        return;
+      }
+      // Se va la persona original y entra la siguiente de la fila.
+      const sale = seg(t, l.sale, l.sale + 0.45);
+      const entra = seg(t, l.sale + 0.5, l.sale + 1.2, ease.inOut);
+      q.style.opacity = 1;
+      if (entra < 1) {
+        el.style.background = sale < 1 ? "var(--lila)" : "transparent";
+        marco.style.opacity = sale; marco.style.borderColor = "rgb(22 51 111 / 0.35)";
+        q.textContent = l.a; q.style.opacity = 1 - sale; nota.textContent = l.motivo;
+        if (sale >= 1) { q.textContent = ""; nota.textContent = "Pasa al siguiente"; }
+        return;
+      }
+      if (t < l.paga) {
+        el.style.background = "var(--lila)"; q.textContent = l.b; nota.textContent = "Le llegó su cobro CoDi";
+        barra.style.opacity = 1; fill.style.width = (1 - 0.3 * seg(t, l.sale + 1.2, l.paga, (p) => p)) * 100 + "%";
+        return;
+      }
+      q.textContent = l.b; nota.textContent = "Pagó";
+      const s = seg(t, l.paga, l.paga + 0.35, ease.back);
+      sello.style.opacity = seg(t, l.paga, l.paga + 0.12);
+      sello.style.transform = `rotate(-8deg) scale(${1.6 - 0.6 * s})`;
+    });
+
+    // Fila: cada pastilla vuela a su lugar.
+    FILA.forEach((nombre, k) => { pills[k].style.opacity = t < 0.9 ? 1 : 1; });
+    L.forEach((l, i) => {
+      if (!l.b) return;
+      const v = vuelan[i], o = origen[l.b], d = destino(i);
+      const p = seg(t, l.sale + 0.5, l.sale + 1.2, ease.inOut);
+      const k = FILA.indexOf(l.b);
+      pills[k].style.opacity = p > 0 ? 0 : 1;
+      v.style.display = p > 0 && p < 1 ? "block" : "none";
+      v.style.left = lerp(o.left, d.x, p) + "px";
+      v.style.top = lerp(o.top, d.y, p) - Math.sin(p * Math.PI) * 60 + "px";
+    });
+    // Resumen final, en lugar de la fila.
+    const r = seg(t, 8.8, 9.4);
+    $esp.style.opacity = 1 - r; $res.style.opacity = r;
+  }
+  escena({ dur: 12, draw });
+</script>
+</body>
+</html>

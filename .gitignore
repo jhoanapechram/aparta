@@ -6,3 +6,8 @@ data
 *.tsbuildinfo
 next-env.d.ts
 .test-build/
+video/salida/
+video/tomas/**
+!video/tomas/*/
+!video/tomas/*/tiempos.json
+video/node_modules/

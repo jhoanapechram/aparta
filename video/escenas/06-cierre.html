@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>06 · Cierre</title>
+<link rel="stylesheet" href="comun.css">
+<style>
+  #centro { left: 0; right: 0; top: 250px; text-align: center; }
+  #lema { font-size: 64px; line-height: 1.08; color: var(--indigo); margin-top: 56px; }
+  #creditos { left: 0; right: 0; top: 860px; text-align: center; font: 500 28px/1.5 "Instrument Sans"; color: var(--gris); }
+  #creditos b { color: var(--indigo); font-weight: 700; }
+</style>
+</head>
+<body>
+  <div id="centro" class="abs"><div id="logo"></div><div id="lema" class="cond">Pagas y es tuyo.<br>Si no, pasa al siguiente.</div></div>
+  <div id="creditos" class="abs">
+    <div><b>aparta-production.up.railway.app</b></div>
+    <div>Hecho con la API de Pey y CoDi. Dúo Binario, Hackatón México 2026.</div>
+  </div>
+<script src="comun.js"></script>
+<script>
+  const $logo = document.getElementById("logo");
+  const html = (m) => logoAparta(220, { mood: m });
+  let actual = "";
+  function draw(t) {
+    const m = t < 2.6 ? "hola" : "pagado";
+    if (m !== actual) { $logo.innerHTML = html(m); actual = m; }
+    const p = seg(t, 0.2, 1.1, ease.back);
+    $logo.style.opacity = seg(t, 0.2, 0.6);
+    $logo.style.transform = `translateY(${(1 - p) * 50}px)`;
+    const l = seg(t, 1.2, 1.9); const $l = document.getElementById("lema");
+    $l.style.opacity = l; $l.style.transform = `translateY(${(1 - l) * 20}px)`;
+    document.getElementById("creditos").style.opacity = seg(t, 3.2, 4);
+  }
+  escena({ dur: 10, draw });
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "A": { "desde": 0.3, "fin": 11.8 },
+  "B": { "cobro": 6.6, "pagado": 11.0, "fin": 14.4 },
+  "C": {
+    "fin": 38.4,
+    "tramos": [
+      { "desde": 0, "hasta": 9, "vel": 1 },
+      { "desde": 9, "hasta": 16.5, "vel": 2 },
+      { "desde": 16.5, "hasta": 28.2, "vel": 3 },
+      { "desde": 28.2, "hasta": 38.4, "vel": 1 }
+    ],
+    "subtitulos": [
+      { "texto": "Beto aparta el último lugar. Tiene un tiempo para pagar.", "desde": 0.5, "hasta": 9 },
+      { "texto": "Caro llega tarde y se forma en la fila.", "desde": 9, "hasta": 17.5 },
+      { "texto": "Beto no paga. Su tiempo sigue corriendo.", "desde": 17.5, "hasta": 28.6 },
+      { "texto": "Se acabó: el lugar pasa solo a Caro, con su propio cobro.", "desde": 28.8, "hasta": 34 },
+      { "texto": "Caro paga. Nadie del estudio movió nada.", "desde": 34.2 }
+    ]
+  },
+  "D": { "cedido": 5.5, "fin": 16.2 },
+  "E": { "fin": 6.0 }
+}

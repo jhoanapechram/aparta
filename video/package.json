@@ -1,0 +1,7 @@
+{
+  "name": "aparta-video",
+  "private": true,
+  "type": "module",
+  "description": "Escenas y scripts del video de la demo. Independiente de la app: no se instala ni se despliega con ella.",
+  "devDependencies": { "playwright": "1.63.0" }
+}

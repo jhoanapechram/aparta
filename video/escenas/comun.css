@@ -1,0 +1,57 @@
+/* Base compartida de las escenas del video. Mismos tokens que la app (src/app/globals.css). */
+@font-face { font-family: "Unbounded"; src: url("fuentes/unbounded-var.woff2") format("woff2"); font-weight: 200 900; }
+@font-face { font-family: "Instrument Sans"; src: url("fuentes/instrument-sans.woff2") format("woff2"); font-weight: 400 700; font-stretch: 75% 100%; }
+
+:root {
+  --indigo: #16336f;
+  --naranja: #fd492a;
+  --naranja-deep: #d8361a;
+  --lila: #b1bee2;
+  --papel: #efedde;
+  --crema: #fbf9f0;
+  --tinta: #1c1c1a;
+  --gris: #5f5f58;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body {
+  font-family: "Instrument Sans", system-ui, sans-serif;
+  color: var(--tinta);
+  background: var(--papel);
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+}
+.cond { font-family: "Unbounded", sans-serif; font-weight: 800; letter-spacing: -0.015em; line-height: 0.92; }
+.abs { position: absolute; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Boleto: talón con muescas a la altura de la perforación (igual que en la app). */
+.boleto {
+  position: absolute;
+  border-radius: 22px;
+  background: var(--crema);
+  --muesca: 14px;
+  -webkit-mask:
+    radial-gradient(circle var(--muesca) at var(--perf, 120px) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--muesca) at var(--perf, 120px) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+.perf { position: absolute; top: 18px; bottom: 18px; border-left: 2px dashed rgb(28 28 26 / 0.22); }
+
+.sello {
+  position: absolute;
+  font-family: "Unbounded", sans-serif; font-weight: 800;
+  color: var(--naranja-deep);
+  border: 5px solid var(--naranja-deep);
+  border-radius: 14px;
+  padding: 6px 18px 8px;
+  letter-spacing: 0.02em;
+}
+
+/* Rótulo de honestidad: dice qué es real y qué es simulado. */
+.rotulo {
+  position: absolute; right: 48px; bottom: 40px;
+  font: 600 20px "Instrument Sans";
+  padding: 10px 18px; border-radius: 999px;
+  background: rgb(28 28 26 / 0.82); color: var(--papel);
+}

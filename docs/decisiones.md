@@ -94,3 +94,16 @@ Inspiración de la persona (GAZU, sitios con la marca enorme y una figura metida
 La portada del Inicio es ese logotipo a todo el ancho con el lema y tres botones para empezar
 (Crear un evento, Ver cómo funciona, Tus eventos); "El lugar se aparta pagando" con el boleto pasa a la siguiente sección.
 El mismo logotipo, en chico, reemplaza al sello en los encabezados de Panel, Pantalla, Inscripción, Boleto y Fila.
+
+## 19. Producción en Railway y primer pago real (9 dic)
+`railway.json` (build, start, una réplica, healthcheck en `/api/salud`). El primer cobro falló con
+"API key does not have CoDi enabled": la llave no tenía cuenta CoDi vinculada. Registrar una cuenta propia ante Banxico
+tarda 5 días hábiles, así que la llave usa la cuenta de prueba de Pey (se activa al momento; lo cobrado ahí no se devuelve,
+por eso las pruebas son de $1). El primer pago real de $1 se confirmó el 9 dic a las 17:51 por `payment_link.status_updated`
+(Aparta consulta el enlace por GET antes de confirmar). Falta ver en logs un `codi.pn.payment_received` directo.
+
+## 20. Video de la demo en `video/` (9 dic)
+Escenas de marca en HTML con un `draw(t)` puro, dibujadas cuadro por cuadro con Playwright y unidas con ffmpeg;
+tomas de la app real grabadas con el screencast de Chrome. Todo en `video/`, con su propio `package.json`,
+excluido de `tsc` y fuera del despliegue: no toca pagos, webhooks, llaves ni la base. Las tomas del ensayo son modo
+simulado y lo dicen en pantalla; las reales se graban a mano con 7 min para pagar (el cobro CoDi vive al menos 360 s).

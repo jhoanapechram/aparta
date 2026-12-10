@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>05 · Lo que pasa detrás</title>
+<link rel="stylesheet" href="comun.css">
+<style>
+  body { background: var(--indigo); color: var(--papel); }
+  #titulo { left: 120px; top: 96px; font-size: 64px; line-height: 1.02; }
+  #bajada { left: 120px; top: 250px; font: 500 30px "Instrument Sans"; color: var(--lila); }
+  #linea { left: 254px; top: 590px; height: 4px; width: 1410px; background: repeating-linear-gradient(90deg, rgb(177 190 226 / .5) 0 14px, transparent 14px 26px); }
+  .nodo { width: 256px; height: 150px; top: 392px; transform: translateX(-50%); }
+  .nodo .k { position: absolute; left: 22px; top: 22px; font: 700 20px "Instrument Sans"; color: var(--gris); }
+  .nodo .t { position: absolute; left: 22px; right: 18px; top: 56px; font-size: 27px; line-height: 1.05; color: var(--indigo); }
+  .pie { width: 262px; top: 630px; transform: translateX(-50%); font: 500 23px/1.3 "Instrument Sans"; color: var(--lila); text-align: center; }
+  .pulso { width: 64px; height: 40px; border-radius: 9px; background: var(--naranja); top: 572px; transform: translateX(-50%); z-index: 4; }
+  .pulso::after { content: ""; position: absolute; left: 50%; top: 6px; bottom: 6px; border-left: 2px dashed rgb(255 255 255 / .6); }
+  .etq { font: 700 22px "Instrument Sans"; padding: 8px 16px; border-radius: 999px; white-space: nowrap; transform: translateX(-50%); z-index: 5; }
+  .etq.mala { background: var(--papel); color: var(--naranja-deep); }
+  .etq.neutra { background: var(--lila); color: var(--indigo); }
+
+  #rama { left: 1112px; top: 760px; width: 760px; }
+  #rama .tit { font-size: 34px; }
+  #rama .op { margin-top: 18px; font: 500 27px/1.35 "Instrument Sans"; color: var(--lila); }
+  #rama .op b { color: var(--papel); font-weight: 700; }
+
+  #pruebas { left: 120px; top: 760px; width: 880px; }
+  #pruebas .tit { font-size: 34px; margin-bottom: 22px; }
+  .prueba { margin-top: 14px; font: 500 26px/1.3 "Instrument Sans"; color: var(--lila); }
+  .prueba b { color: var(--papel); font-weight: 700; }
+  .log { font: 500 20px ui-monospace, "DejaVu Sans Mono", monospace; color: var(--papel); background: rgb(0 0 0 / .25); padding: 10px 14px; border-radius: 10px; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <div id="titulo" class="abs cond">Detrás del sello PAGADO</div>
+  <div id="bajada" class="abs">Ningún lugar se confirma con una animación: se confirma con un pago verificado.</div>
+  <div id="linea" class="abs"></div>
+  <div id="nodos"></div>
+  <div class="pulso abs" id="p1"></div>
+  <div class="pulso abs" id="p2"></div>
+  <div class="pulso abs" id="p3" style="background: var(--lila)"></div>
+  <div class="etq abs neutra" id="e2">Mismo aviso, otra vez</div>
+  <div class="etq abs mala" id="e2b">Ya se procesó. No cuenta dos veces.</div>
+  <div class="etq abs neutra" id="e3">Aviso sin firma de Pey</div>
+  <div class="etq abs mala" id="e3b">Rechazado</div>
+
+  <div id="rama" class="abs">
+    <div class="tit cond">Y si el pago llega tarde</div>
+    <div class="op"><b>Hay lugar:</b> se respeta y queda confirmado.</div>
+    <div class="op"><b>Ya no hay:</b> queda por devolver, a la vista en el Panel y en el CSV. Ningún peso se pierde en silencio.</div>
+  </div>
+
+  <div id="pruebas" class="abs">
+    <div class="tit cond">Probado de verdad</div>
+    <div class="prueba"><b>Pago real de $1 con CoDi,</b> confirmado hoy en producción:</div>
+    <div class="log">[webhook] payment_link.status_updated {"outcome":"aplicado","duplicate":false}</div>
+    <div class="prueba"><b>27 pruebas automáticas</b> de pagos, cascada y reembolsos pasan.</div>
+  </div>
+
+<script src="comun.js"></script>
+<script>
+  const NODOS = [
+    ["1", "Pey y CoDi", "Tu banco confirma el pago"],
+    ["2", "Aviso firmado", "Pey avisa a Aparta con un webhook"],
+    ["3", "Firma revisada", "Si no viene de Pey, no pasa"],
+    ["4", "Una sola vez", "Cada aviso se procesa una vez"],
+    ["5", "Lugar confirmado", "Se guarda en SQLite"],
+    ["6", "En vivo", "Pantalla y celulares al instante, con SSE"],
+  ];
+  const X = NODOS.map((_, i) => 254 + i * 282);
+  const $n = document.getElementById("nodos");
+  const nodos = NODOS.map(([k, t, pie], i) => {
+    const el = document.createElement("div");
+    el.className = "nodo boleto abs";
+    el.style.cssText = `left:${X[i]}px;--perf:9999px`;
+    el.innerHTML = `<div class="k">${k}</div><div class="t cond">${t}</div>`;
+    const p = document.createElement("div"); p.className = "pie abs"; p.style.left = X[i] + "px"; p.textContent = pie;
+    $n.append(el, p);
+    return [el, p];
+  });
+  const $ = (id) => document.getElementById(id);
+
+  // Un pulso recorre la línea; cada nodo se enciende cuando llega.
+  const T0 = 2.2, PASO = 1.35;
+  const llega = (i) => T0 + i * PASO;
+  const posPulso = (t, t0, hasta) => {
+    // de nodo en nodo, con una pausa corta en cada uno
+    const k = clamp((t - t0) / PASO, 0, hasta);
+    const i = Math.floor(k), f = k - i;
+    const g = ease.inOut(clamp(f / 0.7));
+    return i >= hasta ? X[hasta] : lerp(X[i], X[i + 1], g);
+  };
+
+  function draw(t) {
+    const a = seg(t, 0, 0.8); $("titulo").style.opacity = a; $("bajada").style.opacity = seg(t, 0.6, 1.4);
+    nodos.forEach(([el, pie], i) => {
+      const on = seg(t, llega(i) - 0.1, llega(i) + 0.3);
+      el.style.background = `rgb(${lerp(177, 251, on)} ${lerp(190, 249, on)} ${lerp(226, 240, on)} / ${lerp(0.25, 1, on)})`;
+      el.style.transform = `translateX(-50%) scale(${1 + 0.05 * Math.sin(Math.PI * on)})`;
+      el.querySelector(".t").style.color = on > 0.5 ? "var(--indigo)" : "var(--papel)";
+      el.querySelector(".k").style.color = on > 0.5 ? "var(--gris)" : "var(--lila)";
+      pie.style.opacity = 0.35 + 0.65 * on;
+    });
+
+    // Pulso 1: el pago bueno, de punta a punta.
+    const p1 = $("p1");
+    p1.style.opacity = seg(t, T0 - 0.4, T0) * (1 - seg(t, llega(5) + 0.6, llega(5) + 1));
+    p1.style.left = posPulso(t, T0, 5) + "px";
+
+    // Pulso 2: el mismo aviso repetido rebota en "Una sola vez".
+    const T2 = 11.4, p2 = $("p2");
+    const x2 = posPulso(t, T2, 3) - (t > T2 + 3 * PASO ? 40 * ease.out(clamp((t - T2 - 3 * PASO) / 0.4)) : 0);
+    p2.style.left = x2 + "px";
+    p2.style.opacity = seg(t, T2 - 0.4, T2) * (1 - seg(t, T2 + 3 * PASO + 2.2, T2 + 3 * PASO + 2.7));
+    $("e2").style.left = x2 + "px"; $("e2").style.top = "326px"; $("e2").style.opacity = p2.style.opacity * (t < T2 + 3 * PASO ? 1 : 0);
+    const r2 = seg(t, T2 + 3 * PASO, T2 + 3 * PASO + 0.3) * (1 - seg(t, T2 + 3 * PASO + 2.2, T2 + 3 * PASO + 2.7));
+    $("e2b").style.left = X[3] + "px"; $("e2b").style.top = "326px"; $("e2b").style.opacity = r2;
+
+    // Pulso 3: un aviso falso se queda en "Firma revisada".
+    const T3 = 18.6, p3 = $("p3");
+    const x3 = posPulso(t, T3, 2) - (t > T3 + 2 * PASO ? 40 * ease.out(clamp((t - T3 - 2 * PASO) / 0.4)) : 0);
+    p3.style.left = x3 + "px";
+    p3.style.opacity = seg(t, T3 - 0.4, T3) * (1 - seg(t, T3 + 2 * PASO + 2, T3 + 2 * PASO + 2.5));
+    $("e3").style.left = x3 + "px"; $("e3").style.top = "326px"; $("e3").style.opacity = p3.style.opacity * (t < T3 + 2 * PASO ? 1 : 0);
+    $("e3b").style.left = X[2] + "px"; $("e3b").style.top = "326px";
+    $("e3b").style.opacity = seg(t, T3 + 2 * PASO, T3 + 2 * PASO + 0.3) * (1 - seg(t, T3 + 2 * PASO + 2, T3 + 2 * PASO + 2.5));
+
+    // Pago tardío y pruebas
+    const r = seg(t, 25.5, 26.4); $("rama").style.opacity = r; $("rama").style.transform = `translateY(${(1 - r) * 24}px)`;
+    const pr = seg(t, 31, 31.9); $("pruebas").style.opacity = pr; $("pruebas").style.transform = `translateY(${(1 - pr) * 24}px)`;
+  }
+  escena({ dur: 40, draw });
+</script>
+</body>
+</html>
