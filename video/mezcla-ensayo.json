@@ -1,0 +1,277 @@
+{
+ "duracion": 156.97,
+ "musica": {
+  "groove_desde": 20.9,
+  "resuelve_en": 147.0,
+  "volumen": 0.55
+ },
+ "volumen_efectos": 0.7,
+ "voz": [
+  {
+   "archivo": "tomas/voz/voz1.wav",
+   "desde": 0,
+   "hasta": 16.15,
+   "en": 0.0
+  },
+  {
+   "archivo": "tomas/voz/voz2.wav",
+   "desde": 0,
+   "hasta": 9.4,
+   "en": 20.6
+  },
+  {
+   "archivo": "tomas/voz/voz2.wav",
+   "desde": 9.4,
+   "hasta": 19.8,
+   "en": 32.6
+  },
+  {
+   "archivo": "tomas/voz/voz3.wav",
+   "desde": 0,
+   "hasta": 2.65,
+   "en": 44.0
+  },
+  {
+   "archivo": "tomas/voz/voz3.wav",
+   "desde": 2.65,
+   "hasta": 6.2,
+   "en": 49.6
+  },
+  {
+   "archivo": "tomas/voz/voz3.wav",
+   "desde": 6.2,
+   "hasta": 11.43,
+   "en": 53.8
+  },
+  {
+   "archivo": "tomas/voz/voz4.wav",
+   "desde": 0,
+   "hasta": 7.6,
+   "en": 59.0
+  },
+  {
+   "archivo": "tomas/voz/voz4.wav",
+   "desde": 7.6,
+   "hasta": 12.85,
+   "en": 74.0
+  },
+  {
+   "archivo": "tomas/voz/voz4.wav",
+   "desde": 12.85,
+   "hasta": 16.9,
+   "en": 80.15
+  },
+  {
+   "archivo": "tomas/voz/voz5.wav",
+   "desde": 0,
+   "hasta": 15.36,
+   "en": 86.0
+  },
+  {
+   "archivo": "tomas/voz/voz6.wav",
+   "desde": 0,
+   "hasta": 19.0,
+   "en": 104.5
+  },
+  {
+   "archivo": "tomas/voz/voz6.wav",
+   "desde": 19.0,
+   "hasta": 29.7,
+   "en": 124.6
+  },
+  {
+   "archivo": "tomas/voz/voz6.wav",
+   "desde": 29.7,
+   "hasta": 34.6,
+   "en": 141.1
+  },
+  {
+   "archivo": "tomas/voz/voz6.wav",
+   "desde": 34.6,
+   "hasta": 38.68,
+   "en": 148.0
+  }
+ ],
+ "efectos": [
+  {
+   "tipo": "pop",
+   "en": 0.45,
+   "g": 0.6
+  },
+  {
+   "tipo": "pop",
+   "en": 1.45,
+   "g": 0.6
+  },
+  {
+   "tipo": "pop",
+   "en": 2.4499999999999997,
+   "g": 0.6
+  },
+  {
+   "tipo": "pop",
+   "en": 3.4499999999999997,
+   "g": 0.6
+  },
+  {
+   "tipo": "pop",
+   "en": 4.6499999999999995,
+   "g": 0.6
+  },
+  {
+   "tipo": "pop",
+   "en": 5.55,
+   "g": 0.6
+  },
+  {
+   "tipo": "pop",
+   "en": 6.6499999999999995,
+   "g": 0.6
+  },
+  {
+   "tipo": "pop",
+   "en": 7.95,
+   "g": 0.6
+  },
+  {
+   "tipo": "pop",
+   "en": 9.05,
+   "g": 0.6
+  },
+  {
+   "tipo": "pop",
+   "en": 10.15,
+   "g": 0.6
+  },
+  {
+   "tipo": "pop",
+   "en": 11.850000000000001,
+   "g": 0.6
+  },
+  {
+   "tipo": "pop",
+   "en": 12.850000000000001,
+   "g": 0.6
+  },
+  {
+   "tipo": "pop",
+   "en": 13.950000000000001,
+   "g": 0.6
+  },
+  {
+   "tipo": "vence",
+   "en": 15.2
+  },
+  {
+   "tipo": "abrir",
+   "en": 20.9
+  },
+  {
+   "tipo": "vence",
+   "en": 24.6
+  },
+  {
+   "tipo": "vuelo",
+   "en": 25.1
+  },
+  {
+   "tipo": "vuelo",
+   "en": 26.1
+  },
+  {
+   "tipo": "vuelo",
+   "en": 26.3,
+   "g": 0.7
+  },
+  {
+   "tipo": "sello",
+   "en": 26.6
+  },
+  {
+   "tipo": "sello",
+   "en": 27.6
+  },
+  {
+   "tipo": "sello",
+   "en": 28.0
+  },
+  {
+   "tipo": "abrir",
+   "en": 40.6
+  },
+  {
+   "tipo": "timbre",
+   "en": 50.1
+  },
+  {
+   "tipo": "sello",
+   "en": 54.5
+  },
+  {
+   "tipo": "vence",
+   "en": 74.8
+  },
+  {
+   "tipo": "timbre",
+   "en": 75.4
+  },
+  {
+   "tipo": "sello",
+   "en": 80.5
+  },
+  {
+   "tipo": "tick",
+   "en": 87.0,
+   "g": 0.8
+  },
+  {
+   "tipo": "tick",
+   "en": 88.35,
+   "g": 0.8
+  },
+  {
+   "tipo": "tick",
+   "en": 89.7,
+   "g": 0.8
+  },
+  {
+   "tipo": "tick",
+   "en": 91.05,
+   "g": 0.8
+  },
+  {
+   "tipo": "tick",
+   "en": 92.4,
+   "g": 0.8
+  },
+  {
+   "tipo": "tick",
+   "en": 93.75,
+   "g": 0.8
+  },
+  {
+   "tipo": "rechazo",
+   "en": 100.25
+  },
+  {
+   "tipo": "rechazo",
+   "en": 106.1
+  },
+  {
+   "tipo": "vuelo",
+   "en": 130.3
+  },
+  {
+   "tipo": "sello",
+   "en": 133.4
+  },
+  {
+   "tipo": "abrir",
+   "en": 147.2
+  },
+  {
+   "tipo": "sello",
+   "en": 149.6
+  }
+ ]
+}
